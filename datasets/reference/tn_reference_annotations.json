@@ -1,0 +1,217 @@
+{
+  "datasetName": "Tamil Nadu NH-332 & SH-58 OSM-Verified Segment Context Reference Set",
+  "generatedAt": "2026-12-14T17:36:40.787Z",
+  "methodology": "Verified against real OpenStreetMap school, building, junction, and alignment geometry.",
+  "annotations": [
+    {
+      "segmentCode": "NH332K-S001",
+      "coordinates": [
+        79.54185819195087,
+        11.929239274638405
+      ],
+      "groundTruthContext": "junction",
+      "expectedPriorityTier": "MEDIUM",
+      "osmEvidenceSummary": "OSM verified: schoolDist=414.2m, buildings60m=0, junctions75m=2, curv=6.63deg"
+    },
+    {
+      "segmentCode": "NH332K-S009",
+      "coordinates": [
+        79.53953087108407,
+        11.930282002515893
+      ],
+      "groundTruthContext": "junction",
+      "expectedPriorityTier": "MEDIUM",
+      "osmEvidenceSummary": "OSM verified: schoolDist=nullm, buildings60m=0, junctions75m=1, curv=1.95deg"
+    },
+    {
+      "segmentCode": "NH332K-S019",
+      "coordinates": [
+        79.54703757362346,
+        11.927003654224249
+      ],
+      "groundTruthContext": "junction",
+      "expectedPriorityTier": "MEDIUM",
+      "osmEvidenceSummary": "OSM verified: schoolDist=207.1m, buildings60m=0, junctions75m=3, curv=3.09deg"
+    },
+    {
+      "segmentCode": "NH332K-S026",
+      "coordinates": [
+        79.55231346212614,
+        11.925494275633525
+      ],
+      "groundTruthContext": "junction",
+      "expectedPriorityTier": "MEDIUM",
+      "osmEvidenceSummary": "OSM verified: schoolDist=nullm, buildings60m=0, junctions75m=3, curv=2.18deg"
+    },
+    {
+      "segmentCode": "NH332K-S032",
+      "coordinates": [
+        79.55733100807205,
+        11.923256309271771
+      ],
+      "groundTruthContext": "junction",
+      "expectedPriorityTier": "MEDIUM",
+      "osmEvidenceSummary": "OSM verified: schoolDist=nullm, buildings60m=0, junctions75m=3, curv=1.75deg"
+    },
+    {
+      "segmentCode": "NH332K-S038",
+      "coordinates": [
+        79.56248317322526,
+        11.921396347321776
+      ],
+      "groundTruthContext": "junction",
+      "expectedPriorityTier": "MEDIUM",
+      "osmEvidenceSummary": "OSM verified: schoolDist=nullm, buildings60m=0, junctions75m=3, curv=0deg"
+    },
+    {
+      "segmentCode": "NH332K-S005",
+      "coordinates": [
+        79.53848060436418,
+        11.93065953536153
+      ],
+      "groundTruthContext": "open_divided_highway",
+      "expectedPriorityTier": "LOW",
+      "osmEvidenceSummary": "OSM verified: schoolDist=nullm, buildings60m=0, junctions75m=0, curv=0deg"
+    },
+    {
+      "segmentCode": "NH332K-S008",
+      "coordinates": [
+        79.53869373713563,
+        11.930653394867319
+      ],
+      "groundTruthContext": "open_divided_highway",
+      "expectedPriorityTier": "LOW",
+      "osmEvidenceSummary": "OSM verified: schoolDist=nullm, buildings60m=0, junctions75m=0, curv=0deg"
+    },
+    {
+      "segmentCode": "NH332K-S021",
+      "coordinates": [
+        79.5488184784271,
+        11.926559745917709
+      ],
+      "groundTruthContext": "open_divided_highway",
+      "expectedPriorityTier": "LOW",
+      "osmEvidenceSummary": "OSM verified: schoolDist=407.1m, buildings60m=0, junctions75m=0, curv=0.32deg"
+    },
+    {
+      "segmentCode": "NH332K-S015",
+      "coordinates": [
+        79.54449665490245,
+        11.92799146273492
+      ],
+      "groundTruthContext": "school_zone",
+      "expectedPriorityTier": "HIGH",
+      "osmEvidenceSummary": "OSM verified: schoolDist=97.7m, buildings60m=1, junctions75m=0, curv=6.52deg"
+    },
+    {
+      "segmentCode": "NH332K-S016",
+      "coordinates": [
+        79.54507864062077,
+        11.927645422828721
+      ],
+      "groundTruthContext": "school_zone",
+      "expectedPriorityTier": "HIGH",
+      "osmEvidenceSummary": "OSM verified: schoolDist=27m, buildings60m=0, junctions75m=1, curv=53.9deg"
+    },
+    {
+      "segmentCode": "NH332K-S017",
+      "coordinates": [
+        79.5455035902316,
+        11.92750095827325
+      ],
+      "groundTruthContext": "school_zone",
+      "expectedPriorityTier": "HIGH",
+      "osmEvidenceSummary": "OSM verified: schoolDist=35.9m, buildings60m=0, junctions75m=2, curv=22.04deg"
+    },
+    {
+      "segmentCode": "NH332K-S018",
+      "coordinates": [
+        79.54616429451563,
+        11.927283754188744
+      ],
+      "groundTruthContext": "school_zone",
+      "expectedPriorityTier": "HIGH",
+      "osmEvidenceSummary": "OSM verified: schoolDist=107.9m, buildings60m=0, junctions75m=4, curv=0deg"
+    },
+    {
+      "segmentCode": "NH332K-S042",
+      "coordinates": [
+        79.5660540478113,
+        11.920551038010126
+      ],
+      "groundTruthContext": "open_undivided_highway",
+      "expectedPriorityTier": "MEDIUM",
+      "osmEvidenceSummary": "OSM verified: schoolDist=nullm, buildings60m=0, junctions75m=0, curv=3.02deg"
+    },
+    {
+      "segmentCode": "NH332K-S051",
+      "coordinates": [
+        79.57427776592306,
+        11.919833384347749
+      ],
+      "groundTruthContext": "open_undivided_highway",
+      "expectedPriorityTier": "MEDIUM",
+      "osmEvidenceSummary": "OSM verified: schoolDist=nullm, buildings60m=0, junctions75m=0, curv=0deg"
+    },
+    {
+      "segmentCode": "NH332K-S056",
+      "coordinates": [
+        79.57882627879427,
+        11.919960497107029
+      ],
+      "groundTruthContext": "open_undivided_highway",
+      "expectedPriorityTier": "MEDIUM",
+      "osmEvidenceSummary": "OSM verified: schoolDist=nullm, buildings60m=0, junctions75m=0, curv=12.43deg"
+    },
+    {
+      "segmentCode": "NH332K-S061",
+      "coordinates": [
+        79.58328392629026,
+        11.920872329119842
+      ],
+      "groundTruthContext": "open_undivided_highway",
+      "expectedPriorityTier": "MEDIUM",
+      "osmEvidenceSummary": "OSM verified: schoolDist=nullm, buildings60m=0, junctions75m=0, curv=0.01deg"
+    },
+    {
+      "segmentCode": "NH332K-S065",
+      "coordinates": [
+        79.58682667656939,
+        11.921822645748101
+      ],
+      "groundTruthContext": "open_undivided_highway",
+      "expectedPriorityTier": "MEDIUM",
+      "osmEvidenceSummary": "OSM verified: schoolDist=nullm, buildings60m=0, junctions75m=0, curv=0deg"
+    },
+    {
+      "segmentCode": "NH332K-S069",
+      "coordinates": [
+        79.59044000462535,
+        11.922476036015045
+      ],
+      "groundTruthContext": "open_undivided_highway",
+      "expectedPriorityTier": "MEDIUM",
+      "osmEvidenceSummary": "OSM verified: schoolDist=nullm, buildings60m=0, junctions75m=0, curv=1.3deg"
+    },
+    {
+      "segmentCode": "NH332K-S055",
+      "coordinates": [
+        79.5779290144393,
+        11.920136601687235
+      ],
+      "groundTruthContext": "sharp_curve",
+      "expectedPriorityTier": "MEDIUM",
+      "osmEvidenceSummary": "OSM verified: schoolDist=nullm, buildings60m=0, junctions75m=0, curv=20.01deg"
+    },
+    {
+      "segmentCode": "NH332K-S057",
+      "coordinates": [
+        79.57974363230016,
+        11.919920249492849
+      ],
+      "groundTruthContext": "sharp_curve",
+      "expectedPriorityTier": "MEDIUM",
+      "osmEvidenceSummary": "OSM verified: schoolDist=nullm, buildings60m=0, junctions75m=0, curv=18.37deg"
+    }
+  ]
+}

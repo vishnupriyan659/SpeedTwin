@@ -1,0 +1,270 @@
+import React, { useEffect, useState } from 'react';
+import { FlaskConical, Play, AlertTriangle } from 'lucide-react';
+import {
+  LineChart,
+  Line,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip,
+  CartesianGrid,
+  ResponsiveContainer,
+  Legend
+} from 'recharts';
+import { useAppStore } from '../store/useAppStore.js';
+import { validationApi } from '../api/client.js';
+
+export default function ValidationPage() {
+  const { activeCorridorId, setBusyMessage } = useAppStore();
+  const [latest, setLatest] = useState(null);
+  const [running, setRunning] = useState(false);
+
+  const loadRuns = async () => {
+    const res = await validationApi.list();
+    setLatest(res.latest || null);
+  };
+
+  useEffect(() => {
+    loadRuns();
+  }, []);
+
+  const handleRunValidation = async () => {
+    setRunning(true);
+    setBusyMessage('Running scientific evaluation, TF.js cross-check & 6-component ablation...');
+    try {
+      const res = await validationApi.run(activeCorridorId);
+      setLatest(res.validationResult);
+    } catch (err) {
+      alert(err.response?.data?.error || err.message);
+    } finally {
+      setRunning(false);
+      setBusyMessage(null);
+    }
+  };
+
+  const ctx = latest?.contextClassificationMetrics;
+  const spd = latest?.speedEstimationMetrics;
+  const sel = latest?.selectivePredictionAnalysis;
+  const stress = latest?.missingDataStressTest;
+  const voi = latest?.verificationStrategyComparison;
+  const ablat = latest?.ablationStudies || [];
+  const voiStrategies = Array.isArray(voi?.strategies) ? voi.strategies : [];
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-900/70 border border-slate-800 rounded-xl p-4">
+        <div>
+          <h1 className="text-base font-bold text-slate-50 flex items-center gap-2">
+            <FlaskConical className="w-4 h-4 text-emerald-400" />
+            Scientific Validation, Stress-Testing &amp; Ablation Suite
+          </h1>
+          <p className="text-xs text-slate-400 mt-0.5">
+            All metrics are computed live from backend database &amp; Tamil Nadu reference annotations.
+            Unverified real-world speed dimensions are explicitly marked NOT_EVALUATED.
+          </p>
+        </div>
+        <button
+          onClick={handleRunValidation}
+          disabled={running}
+          className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold disabled:opacity-50"
+        >
+          <Play className="w-3.5 h-3.5" />
+          {running ? 'Evaluating...' : 'Run Scientific Evaluation'}
+        </button>
+      </div>
+
+      {!latest ? (
+        <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-12 text-center text-xs text-slate-400">
+          No scientific evaluation runs persisted yet. Click <strong>Run Scientific Evaluation</strong> above
+          to compute precision/recall/F1, selective prediction curves, missing-data stress tests, and
+          ablation studies.
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {/* Summary KPI Row */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <StatCard
+              label="Context Macro F1 (Rule Baseline)"
+              value={ctx?.status === 'EVALUATED' ? `${Math.round((ctx.macroF1 || 0) * 100)}%` : 'N/A'}
+              sub={`Sample: ${ctx?.sampleSize || 0} segs · Multi-label recall: ${
+                ctx?.multiLabelRecall != null ? Math.round(ctx.multiLabelRecall * 100) + '%' : '-'
+              }`}
+            />
+            <StatCard
+              label="TensorFlow.js Held-Out Check"
+              value={
+                ctx?.tfComparison?.trained
+                  ? `${Math.round((ctx.tfComparison.heldOutAccuracy || 0) * 100)}%`
+                  : 'Standby'
+              }
+              sub={
+                ctx?.tfComparison?.trained
+                  ? `Train ${ctx.tfComparison.trainSize} / Test ${ctx.tfComparison.testSize}`
+                  : ctx?.tfComparison?.reason
+              }
+            />
+            <StatCard
+              label="Real-World Speed Accuracy"
+              value={
+                spd?.realWorldStatus === 'EVALUATED_ON_UPLOADED_OBSERVATIONS'
+                  ? `MAE ${spd.maeKmh} km/h`
+                  : 'NOT_EVALUATED'
+              }
+              sub={
+                spd?.realWorldStatus === 'EVALUATED_ON_UPLOADED_OBSERVATIONS'
+                  ? `RMSE ${spd.rmseKmh} km/h · 95% Cov ${Math.round((spd.intervalCoverage95 || 0) * 100)}%`
+                  : 'No >=20 real observed speeds uploaded'
+              }
+            />
+            <StatCard
+              label="Missing-Data Stress Test"
+              value={
+                stress?.status === 'EVALUATED'
+                  ? `${Math.round((stress.safeAbstentionOrVerifyRate || 0) * 100)}%`
+                  : 'N/A'
+              }
+              sub={`Safe Verify/Abstain shift · Spearman ${stress?.spearmanRankStability ?? '-'} · Spread ${
+                stress?.meanUncertaintySpreadChangePts >= 0
+                  ? `+${stress?.meanUncertaintySpreadChangePts}`
+                  : stress?.meanUncertaintySpreadChangePts
+              } pts`}
+            />
+          </div>
+
+          {/* Charts: Selective Prediction + Verification VoI */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-2">
+              <h3 className="text-xs font-semibold text-slate-100">
+                Selective Prediction Risk-Coverage Curve (Lower Error Proxy = Safer)
+              </h3>
+              <div className="h-56">
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={sel?.curve || []}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                    <XAxis dataKey="coveragePct" tick={{ fill: '#94a3b8', fontSize: 11 }} />
+                    <YAxis tick={{ fill: '#94a3b8', fontSize: 11 }} />
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: '#0f172a',
+                        borderColor: '#334155',
+                        fontSize: '11px'
+                      }}
+                    />
+                    <Legend wrapperStyle={{ fontSize: '11px' }} />
+                    <Line
+                      type="monotone"
+                      dataKey="randomAbstentionRisk"
+                      name="Random"
+                      stroke="#94a3b8"
+                    />
+                    <Line
+                      type="monotone"
+                      dataKey="calibratedSelectiveRisk"
+                      name="Calibrated Selective"
+                      stroke="#10b981"
+                      strokeWidth={2.5}
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-2">
+              <h3 className="text-xs font-semibold text-slate-100">
+                Verification Strategy Efficiency (Expected Decision Flips Across Top-{voi?.inspectionCountK || 10})
+              </h3>
+              <div className="h-56">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={voiStrategies}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                    <XAxis dataKey="strategy" tick={{ fill: '#94a3b8', fontSize: 10 }} />
+                    <YAxis tick={{ fill: '#94a3b8', fontSize: 11 }} />
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: '#0f172a',
+                        borderColor: '#334155',
+                        fontSize: '11px'
+                      }}
+                    />
+                    <Bar
+                      dataKey="expectedDecisionFlipDiscovery"
+                      name="Expected Decision Flips"
+                      fill="#38bdf8"
+                      radius={[4, 4, 0, 0]}
+                    />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          </div>
+
+          {/* 6-Component Ablation Study */}
+          <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-2">
+            <h3 className="text-xs font-semibold text-slate-100">
+              Six-Component Architectural Ablation Study
+            </h3>
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs text-left">
+                <thead className="text-[11px] text-slate-400 border-b border-slate-800">
+                  <tr>
+                    <th className="py-2 pr-3">Component Removed</th>
+                    <th className="py-2 pr-3">Measured Effect</th>
+                    <th className="py-2 pr-3 text-right">Score Shift</th>
+                    <th className="py-2 pr-3 text-right">Top-5 Retention</th>
+                    <th className="py-2 text-right">Spearman ρ</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-800/70">
+                  {ablat.map((ab, i) => (
+                    <tr key={i}>
+                      <td className="py-2 pr-3 font-semibold text-slate-100">
+                        {ab.componentRemoved}
+                      </td>
+                      <td className="py-2 pr-3 text-slate-300">
+                        {ab.description}
+                        {ab.decisionNote ? ` — ${ab.decisionNote}` : ''}
+                      </td>
+                      <td className="py-2 pr-3 text-right font-mono text-amber-300">
+                        {ab.meanPriorityScoreShiftPts} pts
+                      </td>
+                      <td className="py-2 pr-3 text-right font-mono">
+                        {ab.top5PriorityRetentionPct}%
+                      </td>
+                      <td className="py-2 text-right font-mono text-cyan-300">
+                        {ab.spearmanCorrelationWithFull}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Explicit Limitations */}
+          <div className="rounded-xl border border-amber-500/40 bg-amber-950/20 p-4 space-y-1.5">
+            <div className="text-xs font-semibold text-amber-300 flex items-center gap-1.5">
+              <AlertTriangle className="w-4 h-4" />
+              Explicit Scientific &amp; Data Limitations ({latest.runCode})
+            </div>
+            <ul className="text-xs text-slate-300 space-y-1 list-disc pl-4">
+              {(latest.limitations || []).map((lim, i) => (
+                <li key={i}>{lim}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function StatCard({ label, value, sub }) {
+  return (
+    <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-3">
+      <div className="text-[11px] text-slate-400">{label}</div>
+      <div className="text-lg font-bold font-mono text-slate-100 mt-1">{value}</div>
+      <div className="text-[11px] text-slate-400 mt-0.5 line-clamp-2">{sub}</div>
+    </div>
+  );
+}

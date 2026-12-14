@@ -30,6 +30,11 @@
   "engines": {
     "node": ">=20.0.0"
   },
+  "config": {
+    "mongodbMemoryServer": {
+      "downloadDir": "node_modules/.cache/mongodb-memory-server"
+    }
+  },
   "allowScripts": {
     "esbuild@0.25.12": true,
     "esbuild@0.28.2": true,

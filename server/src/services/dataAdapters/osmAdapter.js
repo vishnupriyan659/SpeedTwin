@@ -6,11 +6,12 @@ import { env } from '../../config/env.js';
 
 export const OSM_ATTRIBUTION = '© OpenStreetMap contributors (ODbL 1.0)';
 
-const OVERPASS_ENDPOINTS = [
-  env.OVERPASS_API_URL,
-  'https://overpass.kumi.systems/api/interpreter',
-  'https://lz4.overpass-api.de/api/interpreter'
-];
+const OVERPASS_ENDPOINTS = Array.from(
+  new Set([
+    env.OVERPASS_API_URL,
+    'https://overpass-api.de/api/interpreter'
+  ])
+);
 
 function buildOverpassQuery([south, west, north, east], highwayRegex = 'trunk|primary|secondary') {
   return `
@@ -54,42 +55,73 @@ export async function fetchOverpassBbox(bbox, { cacheKey = null, forceRefresh = 
   let lastError = null;
 
   for (const endpoint of OVERPASS_ENDPOINTS) {
-    for (let attempt = 1; attempt <= 2; attempt++) {
-      try {
-        const response = await axios.post(endpoint, `data=${encodeURIComponent(query)}`, {
-          headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-            'User-Agent': 'SpeedTwin-v7-RoadSafetyResearch/7.0'
-          },
-          timeout: 32000
-        });
+    try {
+      const response = await axios.post(endpoint, `data=${encodeURIComponent(query)}`, {
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          'User-Agent': 'SpeedTwin-v7-RoadSafetyResearch/7.0'
+        },
+        timeout: 15000
+      });
 
-        if (response.data && Array.isArray(response.data.elements)) {
-          const parsed = parseOverpassElements(response.data.elements, bbox);
-          const payload = {
-            retrievedAt: new Date().toISOString(),
-            endpoint,
-            attribution: OSM_ATTRIBUTION,
-            licence: 'Open Database License (ODbL) 1.0',
-            bbox,
-            provenanceMode: 'REAL_DATA',
-            rawElementCount: response.data.elements.length,
-            features: parsed
-          };
+      if (response.data && Array.isArray(response.data.elements)) {
+        const parsed = parseOverpassElements(response.data.elements, bbox);
+        const payload = {
+          retrievedAt: new Date().toISOString(),
+          endpoint,
+          attribution: OSM_ATTRIBUTION,
+          licence: 'Open Database License (ODbL) 1.0',
+          bbox,
+          provenanceMode: 'REAL_DATA',
+          rawElementCount: response.data.elements.length,
+          features: parsed
+        };
 
-          if (cacheFile) {
-            fs.writeFileSync(cacheFile, JSON.stringify(payload, null, 2), 'utf-8');
-          }
-          return payload;
+        if (cacheFile) {
+          fs.writeFileSync(cacheFile, JSON.stringify(payload, null, 2), 'utf-8');
         }
-      } catch (err) {
-        lastError = err;
-        await new Promise((r) => setTimeout(r, attempt * 1200));
+        return payload;
       }
+    } catch (err) {
+      lastError = err;
     }
   }
 
-  // Fallback to cache if live Overpass failed
+  // Fallback to official OpenStreetMap API v0.6 /map.json for small corridor bboxes
+  const bboxAreaDeg2 = Math.abs(east - west) * Math.abs(north - south);
+  if (bboxAreaDeg2 <= 0.20) {
+    try {
+      const osmMapUrl = `https://api.openstreetmap.org/api/0.6/map.json?bbox=${west},${south},${east},${north}`;
+      const response = await axios.get(osmMapUrl, {
+        headers: {
+          'User-Agent': 'SpeedTwin-v7-RoadSafetyResearch/7.0',
+          Accept: 'application/json'
+        },
+        timeout: 45000
+      });
+      if (response.data && Array.isArray(response.data.elements)) {
+        const parsed = parseOverpassElements(response.data.elements, bbox);
+        const payload = {
+          retrievedAt: new Date().toISOString(),
+          endpoint: 'https://api.openstreetmap.org/api/0.6/map.json',
+          attribution: OSM_ATTRIBUTION,
+          licence: 'Open Database License (ODbL) 1.0',
+          bbox,
+          provenanceMode: 'REAL_DATA',
+          rawElementCount: response.data.elements.length,
+          features: parsed
+        };
+        if (cacheFile) {
+          fs.writeFileSync(cacheFile, JSON.stringify(payload, null, 2), 'utf-8');
+        }
+        return payload;
+      }
+    } catch (osmErr) {
+      lastError = osmErr;
+    }
+  }
+
+  // Fallback to cache if live Overpass & OSM API failed
   if (cacheFile && fs.existsSync(cacheFile)) {
     const cached = JSON.parse(fs.readFileSync(cacheFile, 'utf-8'));
     return {
@@ -343,70 +375,121 @@ export function parseOverpassElements(elements = [], bbox = []) {
 export function stitchCorridorCenterline(primaryHighways = [], refFilter = null) {
   let candidates = primaryHighways.filter((f) => !String(f.properties.highway).endsWith('_link'));
   if (refFilter) {
-    const filtered = candidates.filter(
-      (f) =>
-        (f.properties.ref && String(f.properties.ref).toLowerCase().includes(refFilter.toLowerCase())) ||
-        (f.properties.name && String(f.properties.name).toLowerCase().includes(refFilter.toLowerCase()))
-    );
+    const normFilter = String(refFilter).toLowerCase().replace(/[-\s]/g, '');
+    const filtered = candidates.filter((f) => {
+      const normRef = String(f.properties.ref || '').toLowerCase().replace(/[-\s]/g, '');
+      const normName = String(f.properties.name || '').toLowerCase();
+      return normRef.includes(normFilter) || normName.includes(String(refFilter).toLowerCase());
+    });
     if (filtered.length > 0) candidates = filtered;
   }
   if (candidates.length === 0) candidates = primaryHighways;
   if (candidates.length === 0) return null;
 
-  // Build greedy continuous chain for one directional carriageway to avoid double-counting dual carriageways
-  const remaining = [...candidates];
-  // Start from westernmost or southernmost way
-  remaining.sort(
-    (a, b) => a.geometry.coordinates[0][0] - b.geometry.coordinates[0][0]
+  // Try building continuous directional chains starting from each candidate (longest first) and pick longest chain
+  const sortedSeeds = [...candidates].sort(
+    (a, b) => turf.length(b.geometry, { units: 'kilometers' }) - turf.length(a.geometry, { units: 'kilometers' })
   );
 
-  const orderedWays = [remaining.shift()];
-  let currentEnd = orderedWays[0].geometry.coordinates[orderedWays[0].geometry.coordinates.length - 1];
+  let bestOrderedWays = [sortedSeeds[0]];
+  let bestLengthKm = 0;
 
-  while (remaining.length > 0) {
-    let bestIdx = -1;
-    let bestDistKm = Infinity;
-    let reverseWay = false;
-
-    for (let i = 0; i < remaining.length; i++) {
-      const coords = remaining[i].geometry.coordinates;
-      const startPt = coords[0];
-      const endPt = coords[coords.length - 1];
-      const dStart = turf.distance(turf.point(currentEnd), turf.point(startPt), { units: 'kilometers' });
-      const dEnd = turf.distance(turf.point(currentEnd), turf.point(endPt), { units: 'kilometers' });
-
-      // Prevent U-turning onto the opposite carriageway of a divided highway
-      const candidateBearingStart = turf.bearing(turf.point(startPt), turf.point(endPt));
-      const prevCoords = orderedWays[orderedWays.length - 1].geometry.coordinates;
-      const prevBearing = turf.bearing(
-        turf.point(prevCoords[0]),
-        turf.point(prevCoords[prevCoords.length - 1])
-      );
-
-      if (dStart < bestDistKm && angleDiffDeg(prevBearing, candidateBearingStart) < 95) {
-        bestDistKm = dStart;
-        bestIdx = i;
-        reverseWay = false;
+  for (const seed of sortedSeeds.slice(0, Math.min(8, sortedSeeds.length))) {
+    const remaining = candidates.filter((w) => w !== seed).map((w) => ({
+      ...w,
+      geometry: { ...w.geometry, coordinates: [...w.geometry.coordinates] }
+    }));
+    const chain = [
+      {
+        ...seed,
+        geometry: { ...seed.geometry, coordinates: [...seed.geometry.coordinates] }
       }
-      const revBearing = turf.bearing(turf.point(endPt), turf.point(startPt));
-      if (dEnd < bestDistKm && !remaining[i].properties.divided && angleDiffDeg(prevBearing, revBearing) < 95) {
-        bestDistKm = dEnd;
-        bestIdx = i;
-        reverseWay = true;
+    ];
+
+    // Extend forward from chain end and backward from chain start
+    let extended = true;
+    while (extended && remaining.length > 0) {
+      extended = false;
+      const headStart = chain[0].geometry.coordinates[0];
+      const headNext = chain[0].geometry.coordinates[1] || chain[0].geometry.coordinates[0];
+      const headBearing = turf.bearing(turf.point(headStart), turf.point(headNext));
+
+      const tailCoords = chain[chain.length - 1].geometry.coordinates;
+      const tailPrev = tailCoords[tailCoords.length - 2] || tailCoords[tailCoords.length - 1];
+      const tailEnd = tailCoords[tailCoords.length - 1];
+      const tailBearing = turf.bearing(turf.point(tailPrev), turf.point(tailEnd));
+
+      let bestMove = null;
+
+      for (let i = 0; i < remaining.length; i++) {
+        const w = remaining[i];
+        const coords = w.geometry.coordinates;
+        const wStart = coords[0];
+        const wEnd = coords[coords.length - 1];
+        const wMid = coords[Math.floor(coords.length / 2)];
+        // Prevent U-turning onto the parallel opposite carriageway of a divided highway
+        const overlapsChain = chain.some((cw) => {
+          if (cw.geometry.coordinates.length < 2) return false;
+          const d = turf.pointToLineDistance(turf.point(wMid), cw.geometry, { units: 'kilometers' });
+          return d < 0.045;
+        });
+        if (overlapsChain) continue;
+
+        const fwdBearing = turf.bearing(turf.point(wStart), turf.point(wEnd));
+        const revBearing = turf.bearing(turf.point(wEnd), turf.point(wStart));
+
+        // Append forward: tailEnd -> wStart
+        const dTailFwd = turf.distance(turf.point(tailEnd), turf.point(wStart), { units: 'kilometers' });
+        if (dTailFwd <= 0.45 && angleDiffDeg(tailBearing, fwdBearing) < 95) {
+          if (!bestMove || dTailFwd < bestMove.dist) {
+            bestMove = { idx: i, where: 'tail', reverse: false, dist: dTailFwd };
+          }
+        }
+        // Append reversed (undivided only): tailEnd -> wEnd
+        const dTailRev = turf.distance(turf.point(tailEnd), turf.point(wEnd), { units: 'kilometers' });
+        if (dTailRev <= 0.45 && !w.properties.divided && angleDiffDeg(tailBearing, revBearing) < 95) {
+          if (!bestMove || dTailRev < bestMove.dist) {
+            bestMove = { idx: i, where: 'tail', reverse: true, dist: dTailRev };
+          }
+        }
+        // Prepend forward: wEnd -> headStart
+        const dHeadFwd = turf.distance(turf.point(wEnd), turf.point(headStart), { units: 'kilometers' });
+        if (dHeadFwd <= 0.45 && angleDiffDeg(fwdBearing, headBearing) < 95) {
+          if (!bestMove || dHeadFwd < bestMove.dist) {
+            bestMove = { idx: i, where: 'head', reverse: false, dist: dHeadFwd };
+          }
+        }
+        // Prepend reversed (undivided only): wStart -> headStart
+        const dHeadRev = turf.distance(turf.point(wStart), turf.point(headStart), { units: 'kilometers' });
+        if (dHeadRev <= 0.45 && !w.properties.divided && angleDiffDeg(revBearing, headBearing) < 95) {
+          if (!bestMove || dHeadRev < bestMove.dist) {
+            bestMove = { idx: i, where: 'head', reverse: true, dist: dHeadRev };
+          }
+        }
+      }
+
+      if (bestMove) {
+        const chosen = remaining.splice(bestMove.idx, 1)[0];
+        if (bestMove.reverse) {
+          chosen.geometry.coordinates = [...chosen.geometry.coordinates].reverse();
+        }
+        if (bestMove.where === 'tail') {
+          chain.push(chosen);
+        } else {
+          chain.unshift(chosen);
+        }
+        extended = true;
       }
     }
 
-    if (bestIdx === -1 || bestDistKm > 0.45) {
-      break;
+    const totalKm = chain.reduce((s, w) => s + turf.length(w.geometry, { units: 'kilometers' }), 0);
+    if (totalKm > bestLengthKm) {
+      bestLengthKm = totalKm;
+      bestOrderedWays = chain;
     }
-
-    const chosen = remaining.splice(bestIdx, 1)[0];
-    if (reverseWay) {
-      chosen.geometry.coordinates = [...chosen.geometry.coordinates].reverse();
-    }
-    orderedWays.push(chosen);
-    currentEnd = chosen.geometry.coordinates[chosen.geometry.coordinates.length - 1];
   }
+
+  const orderedWays = bestOrderedWays;
 
   const mergedCoords = [];
   for (const w of orderedWays) {

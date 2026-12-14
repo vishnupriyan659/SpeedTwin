@@ -1,0 +1,39 @@
+{
+  "auditedAt": "2026-12-14T17:24:41.864Z",
+  "corridors": [
+    {
+      "cacheKey": "tn_sh58_chengalpattu_thirukazhukundram",
+      "name": "SH-58 Chengalpattu – Thirukazhukundram Rural Highway Corridor",
+      "highwayRef": "SH-58",
+      "stateRegion": "Chengalpattu District, Tamil Nadu",
+      "retrievedAt": "2026-12-14T17:22:28.972Z",
+      "rawElements": 8987,
+      "primaryHighwayWays": 13,
+      "stitchedVertexCount": 28,
+      "buildings": 1,
+      "schools": 0,
+      "hospitals": 1,
+      "busStops": 3,
+      "marketsAndShops": 1,
+      "junctions": 195,
+      "crossings": 0
+    },
+    {
+      "cacheKey": "tn_nh36_koliyanur_valavanur",
+      "name": "NH-36 Koliyanur – Valavanur Rural-Village Highway Corridor",
+      "highwayRef": "NH-36",
+      "stateRegion": "Villupuram District, Tamil Nadu",
+      "retrievedAt": "2026-12-14T17:24:41.836Z",
+      "rawElements": 7777,
+      "primaryHighwayWays": 36,
+      "stitchedVertexCount": 6,
+      "buildings": 493,
+      "schools": 14,
+      "hospitals": 0,
+      "busStops": 6,
+      "marketsAndShops": 11,
+      "junctions": 173,
+      "crossings": 1
+    }
+  ]
+}

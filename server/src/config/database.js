@@ -52,15 +52,18 @@ export async function connectDatabase({ forceMemory = false } = {}) {
   try {
     memoryServer = await MongoMemoryServer.create({
       instance: forceMemory
-        ? {}
+        ? { launchTimeout: 30000 }
         : {
             dbPath,
-            storageEngine: 'wiredTiger'
+            storageEngine: 'wiredTiger',
+            launchTimeout: 30000
           }
     });
   } catch {
     // Fallback to pure ephemeral memory instance if dbPath lock exists (e.g., concurrent test runner)
-    memoryServer = await MongoMemoryServer.create();
+    memoryServer = await MongoMemoryServer.create({
+      instance: { launchTimeout: 30000 }
+    });
   }
 
   const memUri = memoryServer.getUri('speedtwin');
