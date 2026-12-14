@@ -1,0 +1,511 @@
+{
+  "countryCode": "IN",
+  "countryName": "India",
+  "packVersion": "7.0.0",
+  "lastReviewed": "2026-12-14",
+  "units": {
+    "speed": "km/h",
+    "distanceShort": "m",
+    "distanceLong": "km",
+    "area": "sq.km"
+  },
+  "currency": {
+    "code": "INR",
+    "symbol": "₹",
+    "displayUnit": "INR (Lakhs / ₹)"
+  },
+  "authorities": [
+    {
+      "id": "NHAI",
+      "name": "National Highways Authority of India (NHAI)",
+      "jurisdiction": ["trunk", "National Highway"]
+    },
+    {
+      "id": "TN_HD",
+      "name": "Tamil Nadu Highways Department / State PWD",
+      "jurisdiction": ["primary", "secondary", "State Highway", "Major District Road"]
+    },
+    {
+      "id": "DRSC",
+      "name": "District Road Safety Committee (DRSC)",
+      "jurisdiction": ["all"]
+    },
+    {
+      "id": "ULB_PANCHAYAT",
+      "name": "Local Urban Body / Village Panchayat (Frontage & Access)",
+      "jurisdiction": ["tertiary", "residential", "unclassified"]
+    }
+  ],
+  "roadClassifications": {
+    "trunk": {
+      "indiaClass": "National Highway (NH)",
+      "statutoryCarMaxKmh": 100,
+      "statutoryUndividedMaxKmh": 80,
+      "statutoryReference": "MoRTH Notification S.O. 1522(E), April 2018 (M1 category max 100 km/h on 4+ lane divided highways; local notifications prevail)",
+      "verificationStatus": "STATUTORY_REFERENCE_REQUIRES_LOCAL_GAZETTE_CHECK",
+      "priorMeanSpeedDividedKmh": 78,
+      "priorMeanSpeedUndividedKmh": 66,
+      "priorStdKmh": 12
+    },
+    "primary": {
+      "indiaClass": "National / Primary State Highway (NH/SH)",
+      "statutoryCarMaxKmh": 100,
+      "statutoryUndividedMaxKmh": 80,
+      "statutoryReference": "MoRTH S.O. 1522(E) / State Highway Speed Notifications (local gazette prevails)",
+      "verificationStatus": "STATUTORY_REFERENCE_REQUIRES_LOCAL_GAZETTE_CHECK",
+      "priorMeanSpeedDividedKmh": 72,
+      "priorMeanSpeedUndividedKmh": 62,
+      "priorStdKmh": 11
+    },
+    "secondary": {
+      "indiaClass": "State Highway / Major District Road (SH/MDR)",
+      "statutoryCarMaxKmh": 80,
+      "statutoryUndividedMaxKmh": 70,
+      "statutoryReference": "Provisional rural SH/MDR statutory reference; verify State Gazette signage",
+      "verificationStatus": "PROVISIONAL_SCREENING_ASSUMPTION",
+      "priorMeanSpeedDividedKmh": 64,
+      "priorMeanSpeedUndividedKmh": 55,
+      "priorStdKmh": 10
+    },
+    "tertiary": {
+      "indiaClass": "Major / Other District Road (MDR/ODR)",
+      "statutoryCarMaxKmh": 60,
+      "statutoryUndividedMaxKmh": 60,
+      "statutoryReference": "Provisional district road screening assumption",
+      "verificationStatus": "PROVISIONAL_SCREENING_ASSUMPTION",
+      "priorMeanSpeedDividedKmh": 52,
+      "priorMeanSpeedUndividedKmh": 46,
+      "priorStdKmh": 9
+    },
+    "unclassified": {
+      "indiaClass": "Rural Link / Village Road (ODR/VR)",
+      "statutoryCarMaxKmh": 50,
+      "statutoryUndividedMaxKmh": 50,
+      "statutoryReference": "Provisional rural road screening assumption",
+      "verificationStatus": "PROVISIONAL_SCREENING_ASSUMPTION",
+      "priorMeanSpeedDividedKmh": 42,
+      "priorMeanSpeedUndividedKmh": 38,
+      "priorStdKmh": 8
+    },
+    "residential": {
+      "indiaClass": "Settlement Internal / Habitation Road",
+      "statutoryCarMaxKmh": 40,
+      "statutoryUndividedMaxKmh": 40,
+      "statutoryReference": "Municipal / settlement speed screening reference",
+      "verificationStatus": "PROVISIONAL_SCREENING_ASSUMPTION",
+      "priorMeanSpeedDividedKmh": 35,
+      "priorMeanSpeedUndividedKmh": 32,
+      "priorStdKmh": 7
+    }
+  },
+  "benchmarkRules": [
+    {
+      "ruleId": "RULE_SCHOOL_ZONE",
+      "name": "School Frontage Safe System Benchmark",
+      "triggers": ["school_zone"],
+      "separationGated": true,
+      "benchmarkUnseparatedKmh": 30,
+      "benchmarkRangeUnseparated": [20, 30],
+      "benchmarkSeparatedKmh": 40,
+      "benchmarkRangeSeparated": [30, 50],
+      "guidelineReference": "WHO Managing Speed (2017) 30 km/h pedestrian biomechanical threshold; IRC:99-2018 Guidelines for Traffic Calming Measures in Rural and Urban Areas (school zone speed management)",
+      "verificationStatus": "INTERNATIONAL_SAFE_SYSTEM_PRINCIPLE_AND_IRC99_CONCEPT",
+      "engineeringReviewRequired": true,
+      "notes": "Candidate screening benchmark only; actual enforceable school-zone speed limit requires site survey, school gate location check, and competent authority notification."
+    },
+    {
+      "ruleId": "RULE_HOSPITAL_MARKET_CORE",
+      "name": "High VRU Settlement Core / Hospital / Market Benchmark",
+      "triggers": ["hospital_zone", "market_zone", "village_core"],
+      "separationGated": true,
+      "benchmarkUnseparatedKmh": 30,
+      "benchmarkRangeUnseparated": [25, 35],
+      "benchmarkSeparatedKmh": 50,
+      "benchmarkRangeSeparated": [40, 60],
+      "guidelineReference": "WHO Safe System VRU impact tolerance (~30 km/h); IRC:99-2018 rural habitation passing highway traffic calming principles; IRC:103 pedestrian facility concepts",
+      "verificationStatus": "SAFE_SYSTEM_SCREENING_BENCHMARK",
+      "engineeringReviewRequired": true,
+      "notes": "When physical pedestrian separation (service road/barrier footpath) is unconfirmed, both 30 km/h and 50 km/h scenarios are evaluated."
+    },
+    {
+      "ruleId": "RULE_VILLAGE_TRANSITION_FRONTAGE",
+      "name": "Village Entrance & Active Roadside Frontage Benchmark",
+      "triggers": ["village_entrance", "commercial_frontage", "residential_frontage"],
+      "separationGated": true,
+      "benchmarkUnseparatedKmh": 40,
+      "benchmarkRangeUnseparated": [30, 45],
+      "benchmarkSeparatedKmh": 60,
+      "benchmarkRangeSeparated": [50, 65],
+      "guidelineReference": "IRC:99-2018 gateway speed transition concepts for highways passing through rural settlements; WHO/iRAP VRU transition threshold",
+      "verificationStatus": "PROVISIONAL_SCREENING_BENCHMARK",
+      "engineeringReviewRequired": true,
+      "notes": "Gateway transition benchmark between open highway and dense village core."
+    },
+    {
+      "ruleId": "RULE_JUNCTION_SIDE_IMPACT",
+      "name": "At-Grade Junction Side-Impact Benchmark",
+      "triggers": ["junction"],
+      "separationGated": false,
+      "benchmarkUnseparatedKmh": 50,
+      "benchmarkRangeUnseparated": [40, 50],
+      "benchmarkSeparatedKmh": 50,
+      "benchmarkRangeSeparated": [45, 60],
+      "guidelineReference": "WHO Managing Speed (2017) / Safe System lateral side-impact survivability benchmark (~50 km/h at 90-degree conflict points); IRC:SP:41 at-grade intersection design review",
+      "verificationStatus": "INTERNATIONAL_SAFE_SYSTEM_PRINCIPLE",
+      "engineeringReviewRequired": true,
+      "notes": "Applies to at-grade junctions without confirmed grade separation."
+    },
+    {
+      "ruleId": "RULE_SHARP_CURVE",
+      "name": "Horizontal Curve Geometry Review Benchmark",
+      "triggers": ["sharp_curve"],
+      "separationGated": false,
+      "benchmarkUnseparatedKmh": 45,
+      "benchmarkRangeUnseparated": [35, 55],
+      "benchmarkSeparatedKmh": 45,
+      "benchmarkRangeSeparated": [35, 55],
+      "guidelineReference": "Geometric equilibrium formula V = sqrt(127 * R * (e + f)) with conservative screening assumption (e + f = 0.18); IRC:73 / IRC:38 horizontal alignment design principles",
+      "verificationStatus": "GEOMETRY_PROXY_REQUIRES_FIELD_SURVEY",
+      "engineeringReviewRequired": true,
+      "notes": "Centreline OSM vertex curvature is an approximation; field survey of actual radius and superelevation is mandatory."
+    },
+    {
+      "ruleId": "RULE_UNDIVIDED_HEAD_ON",
+      "name": "Open Undivided Highway Head-On Benchmark",
+      "triggers": ["open_undivided_highway", "agricultural_stretch"],
+      "separationGated": false,
+      "requiresUndivided": true,
+      "benchmarkUnseparatedKmh": 70,
+      "benchmarkRangeUnseparated": [60, 75],
+      "benchmarkSeparatedKmh": 80,
+      "benchmarkRangeSeparated": [75, 90],
+      "guidelineReference": "WHO Managing Speed (2017) Safe System head-on biomechanical benchmark (~70 km/h without median barrier); IRC:73 two-lane rural highway geometric review",
+      "verificationStatus": "INTERNATIONAL_SAFE_SYSTEM_PRINCIPLE",
+      "engineeringReviewRequired": true,
+      "notes": "Safe System head-on benchmark (70 km/h) may be lower than general statutory limits on undivided highways."
+    },
+    {
+      "ruleId": "RULE_DIVIDED_HIGHWAY",
+      "name": "Open Divided Highway Baseline Benchmark",
+      "triggers": ["open_divided_highway"],
+      "separationGated": false,
+      "benchmarkUnseparatedKmh": 80,
+      "benchmarkRangeUnseparated": [75, 90],
+      "benchmarkSeparatedKmh": 90,
+      "benchmarkRangeSeparated": [80, 100],
+      "guidelineReference": "MoRTH S.O. 1522(E) (2018) statutory reference & IRC:SP:84 four-lane highway operational safety principles (access control & median opening dependent)",
+      "verificationStatus": "PROVISIONAL_SCREENING_BENCHMARK",
+      "engineeringReviewRequired": true,
+      "notes": "Assumes confirmed physical median and absence of direct VRU frontage; unguarded median openings reduce safe operating threshold."
+    }
+  ],
+  "exposureWeights": {
+    "buildingDensity": 0.24,
+    "populationProxy": 0.16,
+    "schoolProximity": 0.20,
+    "hospitalProximity": 0.10,
+    "marketBusActivity": 0.12,
+    "junctionDensity": 0.10,
+    "trafficVolumeAnchor": 0.08
+  },
+  "riskModelConfig": {
+    "scoreWeights": {
+      "operatingSpeedMismatch": 0.26,
+      "postedLimitMismatch": 0.10,
+      "vruRisk": 0.28,
+      "openHighwayRisk": 0.22,
+      "relativeExposure": 0.14
+    },
+    "decisionThresholds": {
+      "calibrationStatus": "PROVISIONAL_ENGINEERING_SCREENING_THRESHOLDS",
+      "priorityReviewScoreMin": 58,
+      "priorityReviewProbExceedMin": 0.60,
+      "minCompletenessForDecision": 0.42,
+      "minCompletenessForAssessment": 0.22,
+      "highUncertaintySpreadMin": 26,
+      "verifyFirstScoreMin": 40
+    },
+    "kinematicExponents": {
+      "nilssonFatalExponent": 4.0,
+      "nilssonSeriousExponent": 3.0,
+      "reference": "Nilsson (2004) Power Model & Elvik et al. (2019) meta-analysis — used exclusively as relative kinetic severity scaling proxies, NOT absolute crash probability predictors."
+    }
+  },
+  "treatments": [
+    {
+      "treatmentId": "TRT_SCHOOL_SIGNAGE",
+      "name": "School-Zone Advance Warning Signage & High-Visibility Markings",
+      "category": "Traffic Control & Warning",
+      "applicableContexts": ["school_zone"],
+      "eligibilityConditions": {
+        "requiresSchoolWithinM": 250
+      },
+      "requiredEvidence": ["schoolProximityM"],
+      "mutuallyExclusiveWith": [],
+      "incompatibleWith": [],
+      "overlapGroup": "SIGNAGE_MARKING",
+      "guidelineReferences": ["IRC:67-2022 Code of Practice for Road Signs", "IRC:35-2015 Road Markings", "IRC:99-2018 School Zone Layouts"],
+      "assumptionStatus": "ILLUSTRATIVE_PLANNING_ASSUMPTION",
+      "costRangeINR": { "min": 120000, "typical": 185000, "max": 280000, "unit": "per 100m zone" },
+      "effectivenessRange": {
+        "speedReductionKmh": [2, 5],
+        "vruRiskReductionPct": [6, 14],
+        "openHighwayRiskReductionPct": [2, 5]
+      },
+      "limitations": "Signage alone produces modest speed reduction without physical traffic calming or active design cues.",
+      "engineeringApprovalRequired": true
+    },
+    {
+      "treatmentId": "TRT_PED_CROSSING",
+      "name": "Raised / Controlled Pedestrian Crossing with Refuge & Lighting",
+      "category": "VRU Crossing Facility",
+      "applicableContexts": ["school_zone", "hospital_zone", "village_core", "market_zone", "commercial_frontage", "residential_frontage"],
+      "eligibilityConditions": {
+        "maxOperatingSpeedWithoutCalmingKmh": 75,
+        "requiresMissingOrUncontrolledCrossing": true
+      },
+      "requiredEvidence": ["crossingFacility", "laneCount"],
+      "mutuallyExclusiveWith": [],
+      "incompatibleWith": [],
+      "overlapGroup": "CROSSING_FACILITY",
+      "guidelineReferences": ["IRC:103-2022 Guidelines for Pedestrian Facilities", "IRC:99-2018 Table-Top / Raised Crossings (subject to highway class)"],
+      "assumptionStatus": "ILLUSTRATIVE_PLANNING_ASSUMPTION",
+      "costRangeINR": { "min": 450000, "typical": 720000, "max": 1150000, "unit": "per crossing location" },
+      "effectivenessRange": {
+        "speedReductionKmh": [6, 14],
+        "vruRiskReductionPct": [20, 38],
+        "openHighwayRiskReductionPct": [3, 8]
+      },
+      "limitations": "Raised tabletop crossings on National/State Highways require strict geometric approach transitions, drainage checks, and NHAI/PWD approval under IRC:99-2018.",
+      "engineeringApprovalRequired": true
+    },
+    {
+      "treatmentId": "TRT_GATEWAY_TREATMENT",
+      "name": "Village Settlement Gateway Treatment (Optical Bars, Chicane/Pinch Cue & Transition Signs)",
+      "category": "Speed Transition Management",
+      "applicableContexts": ["village_entrance", "school_zone", "market_zone"],
+      "eligibilityConditions": {
+        "requiresTransitionContext": true
+      },
+      "requiredEvidence": ["buildingDensity"],
+      "mutuallyExclusiveWith": [],
+      "incompatibleWith": [],
+      "overlapGroup": "SPEED_TRANSITION",
+      "guidelineReferences": ["IRC:99-2018 Rural Settlement Entry Gateway Concepts", "IRC:67-2022", "IRC:35-2015 Transverse Bar Markings"],
+      "assumptionStatus": "ILLUSTRATIVE_PLANNING_ASSUMPTION",
+      "costRangeINR": { "min": 350000, "typical": 560000, "max": 850000, "unit": "per gateway approach" },
+      "effectivenessRange": {
+        "speedReductionKmh": [5, 11],
+        "vruRiskReductionPct": [14, 26],
+        "openHighwayRiskReductionPct": [6, 14]
+      },
+      "limitations": "Requires clear sight distance on open-highway approach and maintenance of thermoplastic markings.",
+      "engineeringApprovalRequired": true
+    },
+    {
+      "treatmentId": "TRT_FOOTPATH",
+      "name": "Continuous Kerbed / Segregated Roadside Footpath & Drain Cover",
+      "category": "Pedestrian Separation",
+      "applicableContexts": ["village_core", "school_zone", "hospital_zone", "market_zone", "residential_frontage", "commercial_frontage"],
+      "eligibilityConditions": {
+        "requiresUnconfirmedOrAbsentFootpath": true
+      },
+      "requiredEvidence": ["footpathAvailable"],
+      "mutuallyExclusiveWith": ["TRT_PHYSICAL_PED_SEPARATION"],
+      "incompatibleWith": [],
+      "overlapGroup": "LONGITUDINAL_VRU_SEPARATION",
+      "guidelineReferences": ["IRC:103-2022 Guidelines for Pedestrian Facilities (minimum clear width & kerb height)"],
+      "assumptionStatus": "ILLUSTRATIVE_PLANNING_ASSUMPTION",
+      "costRangeINR": { "min": 680000, "typical": 950000, "max": 1400000, "unit": "per 100m (both sides)" },
+      "effectivenessRange": {
+        "speedReductionKmh": [0, 3],
+        "vruRiskReductionPct": [18, 34],
+        "openHighwayRiskReductionPct": [0, 4]
+      },
+      "limitations": "Right-of-way availability and encroachment management must be verified on-site.",
+      "engineeringApprovalRequired": true
+    },
+    {
+      "treatmentId": "TRT_PHYSICAL_PED_SEPARATION",
+      "name": "Guardrail-Protected Pedestrian Walkway / Service-Lane Segregation",
+      "category": "Pedestrian Separation",
+      "applicableContexts": ["village_core", "market_zone", "commercial_frontage", "school_zone", "hospital_zone"],
+      "eligibilityConditions": {
+        "requiresHighSpeedTrunkOrPrimary": true
+      },
+      "requiredEvidence": ["pedestrianSeparation", "roadClassification"],
+      "mutuallyExclusiveWith": ["TRT_FOOTPATH"],
+      "incompatibleWith": [],
+      "overlapGroup": "LONGITUDINAL_VRU_SEPARATION",
+      "guidelineReferences": ["IRC:SP:84 Four-Laning Manual (built-up area service road / pedestrian guardrail concepts)", "IRC:103-2022"],
+      "assumptionStatus": "ILLUSTRATIVE_PLANNING_ASSUMPTION",
+      "costRangeINR": { "min": 1400000, "typical": 2100000, "max": 3200000, "unit": "per 100m" },
+      "effectivenessRange": {
+        "speedReductionKmh": [0, 4],
+        "vruRiskReductionPct": [30, 52],
+        "openHighwayRiskReductionPct": [4, 10]
+      },
+      "limitations": "Requires adequate ROW width and designated safe crossing openings to prevent mid-block barrier vaulting.",
+      "engineeringApprovalRequired": true
+    },
+    {
+      "treatmentId": "TRT_ROAD_MARKINGS",
+      "name": "Thermoplastic Edge Lines, Centreline Delineation & Reflective Studs",
+      "category": "Delineation & Guidance",
+      "applicableContexts": ["open_undivided_highway", "open_divided_highway", "agricultural_stretch", "sharp_curve", "village_entrance", "junction"],
+      "eligibilityConditions": {},
+      "requiredEvidence": ["roadClassification"],
+      "mutuallyExclusiveWith": [],
+      "incompatibleWith": [],
+      "overlapGroup": "SIGNAGE_MARKING",
+      "guidelineReferences": ["IRC:35-2015 Code of Practice for Road Markings"],
+      "assumptionStatus": "ILLUSTRATIVE_PLANNING_ASSUMPTION",
+      "costRangeINR": { "min": 95000, "typical": 145000, "max": 210000, "unit": "per 100m" },
+      "effectivenessRange": {
+        "speedReductionKmh": [0, 2],
+        "vruRiskReductionPct": [4, 9],
+        "openHighwayRiskReductionPct": [7, 15]
+      },
+      "limitations": "Improves night-time lane keeping and edge visibility; does not physically restrain errant high-speed vehicles.",
+      "engineeringApprovalRequired": true
+    },
+    {
+      "treatmentId": "TRT_RUMBLE_STRIPS",
+      "name": "IRC:99 Transverse Bar Markings / Thermoplastic Rumble Strips on Hazard Approach",
+      "category": "Speed Transition Management",
+      "applicableContexts": ["junction", "village_entrance", "sharp_curve", "school_zone"],
+      "eligibilityConditions": {
+        "requiresApproachToHazard": true
+      },
+      "requiredEvidence": ["roadClassification"],
+      "mutuallyExclusiveWith": [],
+      "incompatibleWith": [],
+      "overlapGroup": "SPEED_TRANSITION",
+      "guidelineReferences": ["IRC:99-2018 Guidelines for Traffic Calming Measures (transverse rumble strip thickness & spacing controls)"],
+      "assumptionStatus": "ILLUSTRATIVE_PLANNING_ASSUMPTION",
+      "costRangeINR": { "min": 110000, "typical": 175000, "max": 260000, "unit": "per approach" },
+      "effectivenessRange": {
+        "speedReductionKmh": [4, 9],
+        "vruRiskReductionPct": [10, 20],
+        "openHighwayRiskReductionPct": [10, 22]
+      },
+      "limitations": "Unapproved steep speed breakers on highways create severe two-wheeler hazards; must strictly follow IRC:99 profile tolerances and noise setback checks.",
+      "engineeringApprovalRequired": true
+    },
+    {
+      "treatmentId": "TRT_PAVED_SHOULDERS",
+      "name": "Paved Shoulder Widening & Edge-Drop Remediation (1.5m–2.0m)",
+      "category": "Cross-Section & Recovery",
+      "applicableContexts": ["open_undivided_highway", "agricultural_stretch", "village_entrance", "sharp_curve"],
+      "eligibilityConditions": {
+        "requiresMissingOrNarrowShoulder": true
+      },
+      "requiredEvidence": ["pavedShoulder"],
+      "mutuallyExclusiveWith": [],
+      "incompatibleWith": [],
+      "overlapGroup": "SHOULDER_RECOVERY",
+      "guidelineReferences": ["IRC:SP:73 Two-Laning with Paved Shoulders Manual", "IRC:73 Geometric Design Standards for Rural Highways"],
+      "assumptionStatus": "ILLUSTRATIVE_PLANNING_ASSUMPTION",
+      "costRangeINR": { "min": 1100000, "typical": 1650000, "max": 2400000, "unit": "per 100m" },
+      "effectivenessRange": {
+        "speedReductionKmh": [-2, 0],
+        "vruRiskReductionPct": [14, 26],
+        "openHighwayRiskReductionPct": [15, 28]
+      },
+      "limitations": "Wider paved shoulders improve two-wheeler/cyclist space and runoff recovery, but can slightly increase free-flow speeds if unpainted without edge markings.",
+      "engineeringApprovalRequired": true
+    },
+    {
+      "treatmentId": "TRT_MEDIAN_IMPROVEMENT",
+      "name": "Physical Median Separation / Unauthorized Median-Opening Closure",
+      "category": "Head-On & Conflict Separation",
+      "applicableContexts": ["open_undivided_highway", "open_divided_highway", "commercial_frontage", "agricultural_stretch"],
+      "eligibilityConditions": {
+        "minLanesRecommended": 2
+      },
+      "requiredEvidence": ["medianAvailable", "laneCount"],
+      "mutuallyExclusiveWith": [],
+      "incompatibleWith": [],
+      "overlapGroup": "MEDIAN_SEPARATION",
+      "guidelineReferences": ["IRC:SP:84 Four-Laning Manual (median design & median opening spacing)", "IRC:119 Roadside Safety Barriers"],
+      "assumptionStatus": "ILLUSTRATIVE_PLANNING_ASSUMPTION",
+      "costRangeINR": { "min": 1600000, "typical": 2450000, "max": 3800000, "unit": "per 100m" },
+      "effectivenessRange": {
+        "speedReductionKmh": [0, 3],
+        "vruRiskReductionPct": [6, 15],
+        "openHighwayRiskReductionPct": [28, 48]
+      },
+      "limitations": "Requires minimum carriage width / ROW and designated U-turn provisions so local traffic does not drive wrong-way.",
+      "engineeringApprovalRequired": true
+    },
+    {
+      "treatmentId": "TRT_ROADSIDE_BARRIER",
+      "name": "Crash-Tested W-Beam / Thrie-Beam Roadside Safety Barrier & Curve Chevrons",
+      "category": "Roadside Forgiveness",
+      "applicableContexts": ["sharp_curve", "open_divided_highway", "open_undivided_highway", "agricultural_stretch"],
+      "eligibilityConditions": {
+        "requiresCurveOrRoadsideHazard": true
+      },
+      "requiredEvidence": ["curvatureDegPer100m", "roadsideHazards"],
+      "mutuallyExclusiveWith": [],
+      "incompatibleWith": ["TRT_ACCESS_MANAGEMENT"],
+      "overlapGroup": "ROADSIDE_CONTAINMENT",
+      "guidelineReferences": ["IRC:119-2015 Guidelines for Traffic Safety Barriers", "IRC:67-2022 Chevron Alignment Markers"],
+      "assumptionStatus": "ILLUSTRATIVE_PLANNING_ASSUMPTION",
+      "costRangeINR": { "min": 580000, "typical": 890000, "max": 1350000, "unit": "per 100m" },
+      "effectivenessRange": {
+        "speedReductionKmh": [1, 4],
+        "vruRiskReductionPct": [0, 5],
+        "openHighwayRiskReductionPct": [20, 36]
+      },
+      "limitations": "Continuous barrier blocks direct property access (incompatible with active frontage access management zones unless openings have crashworthy terminals).",
+      "engineeringApprovalRequired": true
+    },
+    {
+      "treatmentId": "TRT_JUNCTION_VISIBILITY",
+      "name": "Junction Sight-Triangle Clearance, Channelisation & Minor-Road Stop Control",
+      "category": "Intersection Safety",
+      "applicableContexts": ["junction"],
+      "eligibilityConditions": {
+        "requiresJunction": true
+      },
+      "requiredEvidence": ["junctionCount"],
+      "mutuallyExclusiveWith": [],
+      "incompatibleWith": [],
+      "overlapGroup": "INTERSECTION_CONTROL",
+      "guidelineReferences": ["IRC:SP:41 Guidelines for the Design of At-Grade Intersections in Rural & Urban Areas", "IRC:67-2022"],
+      "assumptionStatus": "ILLUSTRATIVE_PLANNING_ASSUMPTION",
+      "costRangeINR": { "min": 420000, "typical": 680000, "max": 1100000, "unit": "per junction" },
+      "effectivenessRange": {
+        "speedReductionKmh": [3, 8],
+        "vruRiskReductionPct": [10, 22],
+        "openHighwayRiskReductionPct": [18, 34]
+      },
+      "limitations": "Requires land/vegetation sightline inspection and turning-vehicle swept-path verification.",
+      "engineeringApprovalRequired": true
+    },
+    {
+      "treatmentId": "TRT_ACCESS_MANAGEMENT",
+      "name": "Frontage Access Consolidation, Bus-Bay Layby & Friction Management",
+      "category": "Access & Friction Control",
+      "applicableContexts": ["commercial_frontage", "market_zone", "village_core", "residential_frontage"],
+      "eligibilityConditions": {
+        "requiresFrontageOrBusStop": true
+      },
+      "requiredEvidence": ["buildingDensity", "busStopCount"],
+      "mutuallyExclusiveWith": [],
+      "incompatibleWith": ["TRT_ROADSIDE_BARRIER"],
+      "overlapGroup": "ACCESS_FRICTION",
+      "guidelineReferences": ["IRC:SP:84 Bus Bay & Access Control Provisions", "IRC:80 Type Designs for Pick-up Bus Stops on Rural Highways"],
+      "assumptionStatus": "ILLUSTRATIVE_PLANNING_ASSUMPTION",
+      "costRangeINR": { "min": 750000, "typical": 1150000, "max": 1750000, "unit": "per 100m frontage" },
+      "effectivenessRange": {
+        "speedReductionKmh": [2, 6],
+        "vruRiskReductionPct": [16, 28],
+        "openHighwayRiskReductionPct": [12, 22]
+      },
+      "limitations": "Requires stakeholder consultation with local shopkeepers, bus operators, and panchayat/ULB authorities.",
+      "engineeringApprovalRequired": true
+    }
+  ]
+}

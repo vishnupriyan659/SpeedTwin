@@ -1,0 +1,39 @@
+{
+  "name": "speedtwin-v7",
+  "version": "7.0.0",
+  "private": true,
+  "description": "SpeedTwin v7 — Safer Speeds Through Evidence, Intelligence and Action (MERN Geospatial Road Safety Decision-Support System)",
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "dev": "concurrently -n SERVER,CLIENT -c cyan,emerald \"npm run dev --workspace=server\" \"npm run dev --workspace=client\"",
+    "dev:server": "npm run dev --workspace=server",
+    "dev:client": "npm run dev --workspace=client",
+    "start": "npm run start --workspace=server",
+    "build": "npm run build --workspace=client",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration",
+    "test:e2e": "playwright test",
+    "fetch:osm": "node scripts/fetchOsmCorridor.mjs",
+    "seed": "node scripts/seedDemoCorridors.mjs",
+    "validate:science": "node scripts/runScientificEvaluation.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.50.0",
+    "concurrently": "^9.1.2",
+    "supertest": "^7.0.0",
+    "vitest": "^3.0.5"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "allowScripts": {
+    "esbuild@0.25.12": true,
+    "esbuild@0.28.2": true,
+    "mongodb-memory-server@10.4.3": true,
+    "core-js@3.29.1": true
+  }
+}

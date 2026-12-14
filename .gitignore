@@ -1,0 +1,12 @@
+node_modules/
+dist/
+build/
+.env
+.env.local
+*.log
+npm-debug.log*
+coverage/
+playwright-report/
+test-results/
+.mongodb-data/
+server/uploads/

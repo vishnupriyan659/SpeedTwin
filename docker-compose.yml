@@ -1,0 +1,25 @@
+services:
+  mongodb:
+    image: mongo:7.0
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  speedtwin:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      - PORT=5000
+      - NODE_ENV=production
+      - MONGODB_URI=mongodb://mongodb:27017/speedtwin
+      - DEMO_MODE=true
+      - ALLOW_SYNTHETIC_DEMO=true
+    depends_on:
+      - mongodb
+
+volumes:
+  mongo_data:
