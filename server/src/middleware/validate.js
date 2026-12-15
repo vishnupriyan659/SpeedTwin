@@ -87,3 +87,43 @@ export const importSpeedObservationsSchema = z.object({
   provenanceStatus: z.enum(['OBSERVED', 'SYNTHETIC']).optional().default('OBSERVED'),
   reanalyseAfterImport: z.boolean().optional().default(true)
 });
+
+export const liveMatchAssessSchema = z.object({
+  latitude: z.number().min(-90).max(90),
+  longitude: z.number().min(-180).max(180),
+  timestamp: z.union([z.string(), z.number()]).optional(),
+  accuracyMetres: z.number().min(0).max(5000).nullable().optional(),
+  speedMs: z.number().min(-1).max(120).nullable().optional(),
+  headingDeg: z.number().min(0).max(360).nullable().optional(),
+  altitudeM: z.number().nullable().optional(),
+  prevState: z.any().optional(),
+  prevMatch: z.any().optional(),
+  recentAlertKeys: z.array(z.string()).optional().default([]),
+  lookAheadMetres: z.number().min(100).max(1500).optional().default(450),
+  isSynthetic: z.boolean().optional().default(false),
+  radiusMetres: z.number().min(250).max(2500).optional().default(900)
+});
+
+export const customCorridorSchema = z.object({
+  name: z.string().min(3).max(160),
+  startCoord: z.array(z.number()).length(2),
+  endCoord: z.array(z.number()).length(2),
+  startLabel: z.string().max(120).optional().default('Start Point'),
+  endLabel: z.string().max(120).optional().default('End Point')
+});
+
+export const verifiedSpeedLimitSchema = z.object({
+  roadKey: z.string().min(2).max(120),
+  maxspeedKmh: z.number().min(10).max(140),
+  provenanceClass: z.enum(['AUTHORITY_VERIFIED_LIMIT', 'FIELD_VERIFIED_LIMIT']),
+  sourceTag: z.string().min(3).max(200),
+  direction: z.enum(['BOTH', 'FORWARD', 'BACKWARD']).optional().default('BOTH'),
+  conditionalRaw: z.string().max(120).optional().nullable()
+});
+
+export const startJourneySchema = z.object({
+  anonymousSessionId: z.string().min(6).max(120),
+  consentGranted: z.boolean(),
+  mode: z.enum(['REAL_GPS', 'SYNTHETIC_DEMO']).optional().default('REAL_GPS'),
+  retentionDays: z.number().min(1).max(365).optional().default(30)
+});

@@ -5,8 +5,12 @@ import {
   EvidenceRecord,
   SpeedObservation,
   ValidationResult,
-  Corridor
+  Corridor,
+  GPSObservation,
+  RoadDataCache
 } from '../models/index.js';
+import { matchGpsPointToRoads } from './live/mapMatchingService.js';
+import { evaluateLiveSpeedSample } from './live/liveSpeedService.js';
 import { env } from '../config/env.js';
 import { loadCountryPack } from '../config/countryPack.js';
 import {
@@ -84,6 +88,9 @@ export async function executeScientificValidationRun({ corridorId = null } = {})
   // 8. Six-Component Ablation Study
   const ablationStudies = runAblationStudies(segments, countryPack);
 
+  // 9. SpeedTwin v8 Live Intelligence & Map-Matching Consistency Metrics
+  const liveIntelligenceMetrics = await evaluateLiveIntelligenceMetrics(segments);
+
   const limitations = [
     `Reference annotation set currently covers ${matchedReference.length} verified Tamil Nadu highway segments (target benchmark scale for multi-corridor publication is ~300 segments across 3 corridors).`,
     realSpeedObs.length < 20
@@ -113,10 +120,148 @@ export async function executeScientificValidationRun({ corridorId = null } = {})
     verificationStrategyComparison,
     budgetStrategyComparison,
     ablationStudies,
+    liveIntelligenceMetrics,
     limitations
   });
 
   return doc;
+}
+
+async function evaluateLiveIntelligenceMetrics(segments = []) {
+  const postedKnownCount = segments.filter((s) => s.infrastructure?.postedSpeedKmh != null).length;
+  const postedCoveragePct =
+    segments.length > 0 ? roundTo((postedKnownCount / segments.length) * 100, 1) : 0;
+
+  // Test software map-matching consistency on a deterministic jittered sample of real segment centroids
+  const candidates = segments.map((s) => ({
+    roadKey: s.osmWayIds?.[0] || s.segmentCode,
+    segmentCode: s.segmentCode,
+    highwayName: s.highwayName || s.segmentCode,
+    roadClassification: s.roadClassification,
+    divided: s.infrastructure?.medianAvailable === 'YES',
+    oneway: s.infrastructure?.medianAvailable === 'YES' ? 'yes' : 'no',
+    geometry: s.geometry
+  }));
+
+  let matchHit = 0;
+  let matchUncertain = 0;
+  let totalLatencyMs = 0;
+  const sample = segments.filter((_, idx) => idx % 4 === 0).slice(0, 20);
+  const rng = createSeededRng(108);
+
+  for (const seg of sample) {
+    const [lng, lat] = seg.centroid.coordinates;
+    const jitterLng = lng + rng.uniform(-0.00007, 0.00007);
+    const jitterLat = lat + rng.uniform(-0.00007, 0.00007);
+    const t0 = Date.now();
+    const res = matchGpsPointToRoads(
+      { latitude: jitterLat, longitude: jitterLng, accuracyMetres: 12 },
+      candidates
+    );
+    totalLatencyMs += Date.now() - t0;
+    if (res.status === 'MATCHED' && res.selected?.candidate?.segmentCode === seg.segmentCode) {
+      matchHit += 1;
+    } else if (res.status === 'ROAD_MATCH_UNCERTAIN') {
+      matchUncertain += 1;
+    }
+  }
+
+  // Test GPS distance-derived speed estimator correctness
+  const p1 = evaluateLiveSpeedSample({
+    latitude: 11.927,
+    longitude: 79.545,
+    timestamp: 1000000,
+    accuracyMetres: 10
+  });
+  const p2 = evaluateLiveSpeedSample(
+    {
+      latitude: 11.927,
+      longitude: 79.5465,
+      timestamp: 1010000,
+      accuracyMetres: 10
+    },
+    { latitude: 11.927, longitude: 79.545, timestamp: 1000000, accuracyMetres: 10, smoothedSpeedKmh: p1.smoothedSpeedKmh }
+  );
+
+  const [realGpsObsCount, synthGpsObsCount, cacheEntriesCount, realGpsList] = await Promise.all([
+    GPSObservation.countDocuments({ provenanceMode: 'REAL_GPS', qualityStatus: 'VALID' }),
+    GPSObservation.countDocuments({ provenanceMode: 'SYNTHETIC_DEMO' }),
+    RoadDataCache.countDocuments(),
+    GPSObservation.find({
+      provenanceMode: 'REAL_GPS',
+      qualityStatus: 'VALID',
+      speedKmh: { $ne: null },
+      matchedSegmentCode: { $ne: null }
+    })
+      .limit(500)
+      .lean()
+  ]);
+
+  // Independent paired validation ONLY if independent SpeedObservation(OBSERVED) exists on same segments
+  let independentPairedCount = 0;
+  let independentMaeKmh = null;
+  let independentRmseKmh = null;
+  if (realGpsList.length > 0 && segments.length > 0) {
+    const segByCode = new Map(segments.map((s) => [s.segmentCode, s]));
+    const indepObs = await SpeedObservation.find({
+      provenanceStatus: 'OBSERVED',
+      acceptedForAnalysis: true
+    }).lean();
+    const indepBySegId = new Map();
+    for (const o of indepObs) {
+      const k = String(o.segmentId);
+      if (!indepBySegId.has(k)) indepBySegId.set(k, []);
+      indepBySegId.get(k).push(o.speedKmh);
+    }
+
+    let absSum = 0;
+    let sqSum = 0;
+    for (const g of realGpsList) {
+      const seg = segByCode.get(g.matchedSegmentCode);
+      if (!seg) continue;
+      const refArr = indepBySegId.get(String(seg._id));
+      if (!refArr || refArr.length === 0) continue;
+      const refMean = refArr.reduce((a, b) => a + b, 0) / refArr.length;
+      const err = Math.abs(g.speedKmh - refMean);
+      absSum += err;
+      sqSum += err * err;
+      independentPairedCount += 1;
+    }
+    if (independentPairedCount >= 10) {
+      independentMaeKmh = roundTo(absSum / independentPairedCount, 2);
+      independentRmseKmh = roundTo(Math.sqrt(sqSum / independentPairedCount), 2);
+    }
+  }
+
+  return {
+    softwareCorrectness: {
+      mapMatchSoftwareConsistencyPct:
+        sample.length > 0 ? roundTo((matchHit / sample.length) * 100, 1) : null,
+      uncertainAmbiguityRatePct:
+        sample.length > 0 ? roundTo((matchUncertain / sample.length) * 100, 1) : null,
+      meanMatchLatencyMs: sample.length > 0 ? roundTo(totalLatencyMs / sample.length, 2) : null,
+      gpsDistanceSpeedCheckKmh: p2.speedKmh,
+      gpsDistanceSource: p2.measurementSource
+    },
+    dataCoverageAndCache: {
+      postedSpeedLimitCoveragePct: postedCoveragePct,
+      segmentsEvaluated: segments.length,
+      roadDataCacheEntries: cacheEntriesCount
+    },
+    genuineFieldTelemetry: {
+      status:
+        independentPairedCount >= 10
+          ? 'EVALUATED_WITH_INDEPENDENT_REFERENCE'
+          : realGpsObsCount >= 20
+            ? 'PRELIMINARY_OBSERVATIONS_COLLECTED_NO_INDEPENDENT_REF'
+            : 'NOT_EVALUATED',
+      validRealGpsObservations: realGpsObsCount,
+      syntheticDemoObservationsIsolated: synthGpsObsCount,
+      independentPairedSamples: independentPairedCount,
+      independentMaeKmh,
+      independentRmseKmh
+    }
+  };
 }
 
 function matchReferenceToSegments(annotations = [], segments = []) {

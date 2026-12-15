@@ -27,7 +27,7 @@ export async function connectDatabase({ forceMemory = false } = {}) {
   if (!forceMemory) {
     try {
       await mongoose.connect(env.MONGODB_URI, {
-        serverSelectionTimeoutMS: 2500
+        serverSelectionTimeoutMS: env.NODE_ENV === 'production' ? 8000 : 2500
       });
       dbState = {
         connected: true,
@@ -37,10 +37,12 @@ export async function connectDatabase({ forceMemory = false } = {}) {
       };
       return getDatabaseStatus();
     } catch (err) {
-      if (!env.USE_MEMORY_DB_FALLBACK) {
-        throw err;
+      if (!env.USE_MEMORY_DB_FALLBACK || env.NODE_ENV === 'production') {
+        throw new Error(
+          `Production/External MongoDB connection failed (${env.MONGODB_URI.replace(/\/\/([^:]+):([^@]+)@/, '//***:***@')}): ${err.message}`
+        );
       }
-      dbState.fallbackReason = `Primary MongoDB (${env.MONGODB_URI}) unreachable: ${err.message}. Activated embedded MongoDB server.`;
+      dbState.fallbackReason = `Primary MongoDB (${env.MONGODB_URI.replace(/\/\/([^:]+):([^@]+)@/, '//***:***@')}) unreachable: ${err.message}. Activated embedded MongoDB server.`;
     }
   }
 

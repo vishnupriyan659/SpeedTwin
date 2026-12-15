@@ -12,6 +12,7 @@ const validationResultSchema = new mongoose.Schema(
     verificationStrategyComparison: { type: mongoose.Schema.Types.Mixed, required: true },
     budgetStrategyComparison: { type: mongoose.Schema.Types.Mixed, required: true },
     ablationStudies: [{ type: mongoose.Schema.Types.Mixed }],
+    liveIntelligenceMetrics: { type: mongoose.Schema.Types.Mixed, default: {} },
     limitations: [{ type: String }]
   },
   { timestamps: true }

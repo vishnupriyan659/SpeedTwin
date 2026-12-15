@@ -49,6 +49,7 @@ export default function ValidationPage() {
   const stress = latest?.missingDataStressTest;
   const voi = latest?.verificationStrategyComparison;
   const ablat = latest?.ablationStudies || [];
+  const liveMet = latest?.liveIntelligenceMetrics || null;
   const voiStrategies = Array.isArray(voi?.strategies) ? voi.strategies : [];
 
   return (
@@ -250,6 +251,50 @@ export default function ValidationPage() {
               </table>
             </div>
           </div>
+
+          {/* SpeedTwin v8 Live Intelligence & Map-Matching Validation */}
+          {liveMet && (
+            <div className="rounded-xl border border-cyan-500/35 bg-slate-900/70 p-4 space-y-2.5">
+              <h3 className="text-xs font-semibold text-cyan-300">
+                SpeedTwin v8 Live Road Intelligence Validation (Software Correctness vs Genuine Telemetry)
+              </h3>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                <StatCard
+                  label="Map-Match Software Consistency"
+                  value={
+                    liveMet.softwareCorrectness?.mapMatchSoftwareConsistencyPct != null
+                      ? `${liveMet.softwareCorrectness.mapMatchSoftwareConsistencyPct}%`
+                      : 'N/A'
+                  }
+                  sub={`Mean latency ${liveMet.softwareCorrectness?.meanMatchLatencyMs ?? '-'} ms · Distance speed check ${liveMet.softwareCorrectness?.gpsDistanceSpeedCheckKmh ?? '-'} km/h`}
+                />
+                <StatCard
+                  label="Posted Speed-Limit Coverage"
+                  value={`${liveMet.dataCoverageAndCache?.postedSpeedLimitCoveragePct ?? 0}%`}
+                  sub={`OSM maxspeed present across ${liveMet.dataCoverageAndCache?.segmentsEvaluated ?? 0} corridor segments`}
+                />
+                <StatCard
+                  label="Road Data Cache Entries"
+                  value={liveMet.dataCoverageAndCache?.roadDataCacheEntries ?? 0}
+                  sub="MongoDB 2dsphere RoadDataCache records"
+                />
+                <StatCard
+                  label="Genuine Live Field Telemetry"
+                  value={
+                    liveMet.genuineFieldTelemetry?.status === 'EVALUATED_WITH_INDEPENDENT_REFERENCE' &&
+                    liveMet.genuineFieldTelemetry?.independentMaeKmh != null
+                      ? `MAE ${liveMet.genuineFieldTelemetry.independentMaeKmh} km/h`
+                      : liveMet.genuineFieldTelemetry?.status || 'NOT_EVALUATED'
+                  }
+                  sub={
+                    liveMet.genuineFieldTelemetry?.status === 'EVALUATED_WITH_INDEPENDENT_REFERENCE'
+                      ? `Paired samples: ${liveMet.genuineFieldTelemetry.independentPairedSamples ?? 0} · RMSE: ${liveMet.genuineFieldTelemetry.independentRmseKmh ?? '-'} km/h · Valid GPS: ${liveMet.genuineFieldTelemetry?.validRealGpsObservations ?? 0}`
+                      : `Valid Real GPS: ${liveMet.genuineFieldTelemetry?.validRealGpsObservations ?? 0} · Isolated Synthetic: ${liveMet.genuineFieldTelemetry?.syntheticDemoObservationsIsolated ?? 0}`
+                  }
+                />
+              </div>
+            </div>
+          )}
 
           {/* Explicit Limitations */}
           <div className="rounded-xl border border-amber-500/40 bg-amber-950/20 p-4 space-y-1.5">

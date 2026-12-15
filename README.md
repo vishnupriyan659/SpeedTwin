@@ -1,126 +1,140 @@
-# SpeedTwin v7 — Safer Speeds Through Evidence, Intelligence & Action
+# SpeedTwin v8 — Live Road Intelligence
 
-**SpeedTwin v7** is an evidence-aware, uncertainty-quantified **MERN Geospatial Road Safety Screening & Decision-Support Platform** built for Indian rural and semi-urban highways, featuring real OpenStreetMap (OSM) corridor evaluations in Tamil Nadu (**NH-332 Koliyanur–Valavanur** and **SH-58 Chengalpattu–Thirukazhukundram**).
+**Safer Roads. Smarter Speeds. Real-Time Intelligence.**
 
-> **Mandatory Engineering Screening Disclaimer:** SpeedTwin v7 is a preliminary road-safety screening and decision-support system. Candidate Safe System speed benchmarks, relative risk indicators, Monte Carlo quantiles, counterfactual scenario outputs, and illustrative treatment cost/effectiveness ranges do **not** constitute empirical crash-probability predictions, legally enforceable speed limits, or approved engineering drawings. All findings require field verification and formal sign-off by qualified NHAI / State PWD highway safety engineers.
+SpeedTwin v8 is an evidence-aware, uncertainty-quantified, location-aware **MERN Geospatial Road Safety Intelligence Platform** built for Indian highways and dynamic real-world road corridors.
 
----
-
-## 1. Problem Statement
-
-Indian rural and peri-urban highways frequently transition abruptly from high-speed undivided carriageways into dense village settlements, school gates, hospitals, bus stops, and markets without transition cues or physical pedestrian separation. Existing road safety assessments either:
-- Treat missing OpenStreetMap/field tags as confirmed absence (hiding data gaps),
-- Rely on uncalibrated speed guesses presented as measured traffic speeds, or
-- Output deterministic single-point risk scores that hide parameter/data uncertainty and misallocate scarce PWD/NHAI safety budgets.
+> **Mandatory Engineering & Safety Disclaimer:** SpeedTwin v8 provides preliminary Safe System screening benchmarks, mapped hazard awareness, and relative risk prioritisation—**not** legally enforceable speed limits, crash-probability predictions, approved construction drawings, or live camera/radar detection of pedestrians, animals, or traffic congestion. All engineering decisions require on-site verification and NHAI / State PWD sign-off.
 
 ---
 
-## 2. Proposed Solution & Key Innovations
+## 1. Problem Statement & Proposed Solution
 
-SpeedTwin v7 models road corridors at **~100m semantic resolution** (splitting at major junctions, alignment bends, cross-section transitions, and settlement boundaries) and enforces strict **epistemic honesty**:
+Indian rural and peri-urban highways regularly transition from high-speed corridors into school zones, hospitals, village cores, markets, and uncontrolled junctions without speed-transition cues or pedestrian separation. SpeedTwin v8 bridges **infrastructure authority planning** and **live location-aware road intelligence** in one cohesive MERN stack:
 
-1. **Attribute-Level Evidence Ledger & Coverage Gate:** Every segment attribute carries explicit provenance (`OBSERVED`, `INFERRED`, `CONFLICTING`, `MISSING`, `SYNTHETIC`). Missing OSM tags (`sidewalk`, `median`, `maxspeed`) remain `MISSING`—never fabricated.
-2. **Adaptive Evidence Tiers (Tier 0 / 1 / 2):** Operates gracefully from Open Geospatial Data alone (Tier 0 context screening) up to Observed Mobility Data (Tier 2), withholding operating speed and enforcement recommendations whenever genuine speed observations are absent.
-3. **Separation-Gated Safe-Speed Benchmarks (India Country Pack):** Evaluates WHO Safe System thresholds (30 km/h VRU, 50 km/h lateral junction, 70 km/h undivided head-on) alongside IRC:99-2018, IRC:67-2022, IRC:103-2022, and MoRTH S.O. 1522(E), branching automatically when physical pedestrian separation is unconfirmed.
-4. **Dual Risk Modules & Selective Decision Engine:** Separates **Module A (VRU Risk)** from **Module B (Open-Highway Risk)** and **Personal Risk** from exposure-weighted **Collective Harm**, classifying segments into `PRIORITY_REVIEW`, `VERIFY_FIRST`, `MONITOR`, or `CANNOT_ASSESS`.
-5. **Seeded Monte Carlo & Three-Layer Uncertainty:** Quantifies Data, Model, and Structural uncertainty across 1,000 deterministic draws (`P10–P90` intervals, rank intervals, conditional score swings).
-6. **Value-of-Information (VoI) Field Verification Queue:** Ranks missing attributes by `P(Decision Change) × Harm at Stake / Survey Cost` and executes a live **7-step backend recalculation** upon confirmation.
-7. **Exact Budget Optimisation (MCKP Dynamic Programming):** Solves constrained INR budget allocation across compatible countermeasure bundles without double-counting overlapping treatments, benchmarked against 3 heuristic baselines.
+- **Mode A — Road Authority Dashboard:** 100m semantic corridor segmentation, attribute-level Evidence Ledger (`OBSERVED`, `INFERRED`, `CONFLICTING`, `MISSING`, `SYNTHETIC`), separation-gated Safe-Speed Benchmarks, Dual Risk (`VRU` vs `Open-Highway`), Seeded Monte Carlo uncertainty, Selective Decisions (`PRIORITY_REVIEW`, `VERIFY_FIRST`, `MONITOR`, `CANNOT_ASSESS`), Value-of-Information verification queue, What-If simulator, exact MCKP Budget Optimiser, and PDF/CSV/GeoJSON exports.
+- **Mode B — Live Drive Mode (Mobile-First):** Real-time browser GPS tracking (`navigator.geolocation.watchPosition()`), smooth vehicle marker animation, genuine speed detection (`DEVICE_GPS` vs `GPS_DISTANCE_ESTIMATE` vs `UNAVAILABLE`), Turf.js road map matching (with explicit `ROAD_MATCH_UNCERTAIN` ambiguity detection), actual posted speed-limit provenance retrieval, dynamic Safe-Speed Benchmark & **Three-Speed Comparison HUD**, forward-cone mapped hazard notifications, and consent-gated anonymous journey recording & summary.
+- **Dynamic Road Explorer:** Search any location (Nominatim) or lat/lng, click any mapped OSM road for instant on-the-fly risk/limit/benchmark inspection, submit field-verified posted sign checks, or generate **connectivity-validated custom corridors** using Dijkstra shortest path over real OSM road topology.
+
+---
+
+## 2. Key Innovations
+
+1. **Epistemic Honesty on Missing Data:** Missing OSM tags (`maxspeed`, `sidewalk`, `median`) are strictly recorded as `MISSING`. Low-completeness segments (e.g., SH-58 at ~33% completeness) are routed to `VERIFY_FIRST` / `CANNOT_ASSESS` rather than falsely cleared as `MONITOR`.
+2. **Three-Speed Comparison & Provenance Separation:** Visually separates **Current Vehicle Speed** (`DEVICE_GPS` / `GPS_DISTANCE_ESTIMATE` / `UNAVAILABLE` / `SYNTHETIC_DEMO`), **Recorded Posted Speed Limit** (`AUTHORITY_VERIFIED_LIMIT` / `FIELD_VERIFIED_LIMIT` / `OSM_RECORDED_LIMIT` / `CONFLICTING_LIMIT` / `UNKNOWN_LIMIT`), and **Preliminary Safe-Speed Benchmark**.
+3. **Ambiguity-Aware Turf.js Map Matching:** Evaluates perpendicular snap distance, directional heading compatibility, previous segment continuity, and GPS accuracy—explicitly surfacing `ROAD_MATCH_UNCERTAIN` near parallel service roads or junctions instead of guessing.
+4. **Real-vs-Synthetic Isolation & Single-Vehicle Caution:** Consented `REAL_GPS` journeys never mix with `SYNTHETIC_DEMO` replays, and `OperatingSpeedStatistics` requires `>= 3` distinct journeys & `>= 15` valid samples before marking data representative of traffic.
 
 ---
 
 ## 3. System Architecture & Technology Stack
 
-- **MongoDB + Mongoose:** 16 geospatial and analytical schemas (`Corridor`, `RoadSegment` with `2dsphere` indexes, `EvidenceRecord`, `SpeedObservation`, `RiskAssessment`, `UncertaintyResult`, `VerificationTask`, `SafetyZone`, `Intervention`, `Scenario`, `BudgetPlan`, `ValidationResult`, `DatasetSource`, `AuditLog`, `ModelConfiguration`, `User`) with automatic embedded `mongodb-memory-server` fallback if external MongoDB (`127.0.0.1:27017`) is unavailable.
-- **Express 4 REST API (`server/src/`):** Helmet security headers, CORS, rate limiting (`express-rate-limit`), Zod request/ObjectId validation, Multer CSV/GeoJSON uploads, Turf.js geospatial processing, TensorFlow.js (`@tensorflow/tfjs`) held-out context cross-check, PDFKit report generator.
-- **React 18 Frontend (`client/src/`):** Vite 6, Tailwind CSS, Zustand state management, MapLibre GL interactive corridor map, Recharts analytical charts.
+- **Database:** MongoDB + Mongoose (`2dsphere` geospatial indexes across 25 models including v8 extensions `GPSJourney`, `GPSObservation`, `RoadMatch`, `DynamicCorridor`, `PostedSpeedLimit`, `RoadSafetyAlert`, `RoadDataCache`, `OperatingSpeedStatistics`, `UserConsent`) with automatic embedded `mongodb-memory-server` fallback.
+- **Backend:** Node.js, Express 4, Socket.IO (`live:update`), Helmet, CORS, `express-rate-limit`, Zod + ObjectId validation, Multer, Turf.js, TensorFlow.js (`@tensorflow/tfjs`), PDFKit.
+- **Frontend:** React 18, Vite 6, Tailwind CSS, Zustand, MapLibre GL JS, Recharts, Lucide React, Socket.IO Client.
 
 ---
 
-## 4. Real Dataset Sources & Attribution
+## 4. GPS Tracking, Map Matching & Speed-Limit Methodology
 
-- **OpenStreetMap Road Network, Buildings & POIs (`© OpenStreetMap contributors`, ODbL 1.0):** Cached real snapshots in `datasets/cached/`:
-  - `tn_nh36_koliyanur_valavanur.osm.json` — **NH-332 (ex-NH-36) Koliyanur–Valavanur Rural-Village Highway Corridor** (7.43 km, 76 segments, 7,777 raw OSM elements including 493 buildings, 14 schools, 6 bus stops, 11 markets/shops, 173 junctions).
-  - `tn_sh58_chengalpattu_thirukazhukundram.osm.json` — **SH-58 Chengalpattu–Thirukazhukundram Rural Highway Corridor** (10.454 km, 106 segments, 8,987 raw OSM elements including 13 primary highway ways, 195 junctions, 1 hospital, 3 bus stops).
-- **OSM-Verified Context Annotations (`datasets/reference/tn_reference_annotations.json`):** 21 segment context cross-check records derived from mapped OSM schools, buildings, junctions, and geometry (used strictly for context-rule consistency and TensorFlow.js cross-checking—never as ground truth for vehicle speeds or crashes).
-- **Optional External Adapters (User-Supplied):** GPS probe / radar speed CSVs, Google Open Buildings / Overture footprints, FASTag / NHAI traffic anchors, verified blackspots, and Mapillary v4 (requires `MAPILLARY_ACCESS_TOKEN`).
+- **Live GPS & Speed (`liveSpeedService.js`):** Uses `navigator.geolocation.watchPosition({ enableHighAccuracy: true })`, checks horizontal accuracy (`>120m` rejected as `POOR_ACCURACY`), rejects non-monotonic `STALE` timestamps and `>165 km/h` outliers, filters stationary drift (`<2.2 km/h`), uses `DEVICE_GPS` (`m/s × 3.6`) when available, or falls back to `GPS_DISTANCE_ESTIMATE` via geodesic distance / Δt. Missing speed is displayed as `—` (`UNAVAILABLE`), never `0`.
+- **Map Matching (`mapMatchingService.js`):** Scores candidate OSM ways by `0.58 * distScore + 0.28 * headingScore + continuityBonus + classBonus` and triggers `ROAD_MATCH_UNCERTAIN` when parallel roads are equidistant or horizontal accuracy exceeds `65m`.
+- **Posted Speed Limits (`postedSpeedLimitService.js`):** Parses `maxspeed`, `maxspeed:forward`, `maxspeed:backward`, `maxspeed:conditional`, `source:maxspeed`, and vehicle-specific tags, prioritizing verified `PostedSpeedLimit` authority/field overrides and returning `UNKNOWN_LIMIT` when absent.
 
 ---
 
-## 5. Application Screenshots
+## 5. Real Dataset Sources & Attribution
 
-| Corridor Map Dashboard & 5-Question Brief | Monte Carlo Uncertainty & Sensitivity Drawer |
+- **OpenStreetMap Road Network, Buildings & POIs (`© OpenStreetMap contributors`, ODbL 1.0):**
+  - Cached Tamil Nadu snapshots in `datasets/cached/`:
+    - **NH-332 (ex-NH-36) Koliyanur–Valavanur Rural-Village Highway Corridor:** `7.43 km`, `76` segments (`7,777` raw OSM elements, `493` buildings, `14` schools, `6` bus stops, `11` markets/shops, `173` junctions).
+    - **SH-58 Chengalpattu–Thirukazhukundram Rural Highway Corridor:** `10.454 km`, `106` segments (`8,987` raw OSM elements, `13` primary highway ways, `195` junctions, `1` hospital, `3` bus stops; `103/106` segments classified `VERIFY_FIRST` due to ~33% OSM completeness).
+    - **CIT Kundrathur Field-Testing Area (`12.9718, 80.0434`):** `datasets/cached/tn_cit_kundrathur.osm.json` (`3,839` raw OSM elements cached around Chennai Institute of Technology, Kundrathur, with 173 live OSM roads including Somangalam Road, Thirumudivakkam Road, Poonthandalam Road, and Kodambakkam–Sriperumbudur Road).
+  - Live Overpass API queries + Official OSM API v0.6 fallback + MongoDB `RoadDataCache` offline fallback.
+- **OSM-Verified Context Annotations (`datasets/reference/tn_reference_annotations.json`):** 21 segment context cross-check records (explicitly for context consistency, not independent speed/crash ground truth).
+
+---
+
+## 6. Application Screenshots
+
+| Mode A — Authority Dashboard (NH-332) | Mode B — Live Drive Mode (Desktop Three-Speed HUD) |
 | :---: | :---: |
-| ![Corridor Map Dashboard](docs/screenshots/01-dashboard-map.png) | ![Segment Uncertainty Drawer](docs/screenshots/02-segment-uncertainty.png) |
+| ![Authority Dashboard](docs/screenshots/01-dashboard-map.png) | ![Live Drive Desktop](docs/screenshots/06-live-drive-desktop.png) |
 
-| VoI Verification Queue & Live Recalculation | MCKP Budget Optimiser vs Baselines |
+| Mode B — Live Drive Mobile (`390×844`) | Dynamic Road Explorer & Inspector |
 | :---: | :---: |
-| ![Verification Queue](docs/screenshots/03-verification-queue.png) | ![Budget Optimiser](docs/screenshots/04-budget-optimiser.png) |
+| ![Live Drive Mobile](docs/screenshots/07-live-drive-mobile.png) | ![Dynamic Road Explorer](docs/screenshots/08-dynamic-road-explorer.png) |
 
-| Scientific Validation, Stress Test & Ablation |
-| :---: |
-| ![Scientific Validation](docs/screenshots/05-scientific-validation.png) |
+| Monte Carlo Uncertainty & Sensitivity | VoI Verification Queue & Live Recalculation |
+| :---: | :---: |
+| ![Uncertainty Drawer](docs/screenshots/02-segment-uncertainty.png) | ![Verification Queue](docs/screenshots/03-verification-queue.png) |
+
+| MCKP Budget Optimiser vs Baselines | Scientific Validation (v7 + v8 Telemetry) |
+| :---: | :---: |
+| ![Budget Optimiser](docs/screenshots/04-budget-optimiser.png) | ![Scientific Validation](docs/screenshots/05-scientific-validation.png) |
 
 ---
 
-## 6. Installation & Exact Launch Commands
+## 7. Installation, Local Launch & Mobile GPS Testing
 
-### Prerequisites
-- Node.js `>= 20.0.0`
-- Optional: Local MongoDB on `127.0.0.1:27017` (embedded `mongodb-memory-server` activates automatically otherwise)
-- Windows PowerShell note: use `npm.cmd` / `npx.cmd` if PowerShell execution policy restricts `.ps1` wrappers.
-
-### Setup & Launch
+### Prerequisites & Local Launch
 ```powershell
-# 1. Install dependencies (already installed in workspace)
+# 1. Install dependencies
 npm.cmd install
 
-# 2. (Optional) Refresh cached Tamil Nadu OSM data
-node scripts/fetchOsmCorridor.mjs
-
-# 3. (Optional) Seed demo corridors into MongoDB (server auto-seeds on boot if empty)
-node scripts/seedDemoCorridors.mjs
-
-# 4. Launch Backend (port 5000) and Frontend (port 5173)
+# 2. Start Backend (port 5000) & Frontend (port 5173)
 npm.cmd run dev
 ```
+- **Mode A (Authority Dashboard):** http://localhost:5173/
+- **Mode B (Live Drive Mode):** http://localhost:5173/drive
+- **Dynamic Road Explorer:** http://localhost:5173/explorer
+- **Backend Health Check:** http://localhost:5000/api/health
 
-- **Frontend Dashboard:** http://localhost:5173
-- **Backend Health API:** http://localhost:5000/api/health
+### Mobile Smartphone GPS Testing & Field-Validation Procedure
+Mobile browsers require a **secure HTTPS context** for `navigator.geolocation.watchPosition()` (except `localhost` on the host machine).
+- **Option 1 (Tunnel for Local Dev):** Expose port `5173` via an HTTPS tunnel (e.g., Cloudflare Quick Tunnel or ngrok) and open `/drive` on your smartphone.
+- **Option 2 (HTTPS Production Deployment — Section 8 below):** Deploy the React client to Vercel/Netlify (automatic HTTPS) and backend to Render + MongoDB Atlas.
+- **CIT Kundrathur Field-Testing Workflow (Passenger Only):**
+  1. Open **Dynamic Road Explorer (`/explorer`)** and click **CIT Kundrathur (Field Test Area)** (`12.9718, 80.0434`) to inspect mapped roads, missing tags, and submit stationary roadside speed-limit verifications (`FIELD_VERIFIED_LIMIT` with direction & sign evidence note).
+  2. Switch to **Live Drive Mode (`/drive`)** on a smartphone with `Real GPS` selected and enable explicit recording consent.
+  3. Travel as a passenger across multiple segments and runs targeting **at least 20 valid paired observations** alongside an independent reference speed reading (note: consecutive samples from 1 vehicle count as 1 journey, never independent traffic).
+  4. Offline observations are automatically buffered in `localStorage` (`speedtwin_offline_obs_queue`) during transient network drops and flushed when connectivity resumes.
 
-### Build, Tests & Scientific Evaluation
+---
+
+## 8. HTTPS Deployment Configuration (MongoDB Atlas + Render + Vercel)
+
+1. **Database (MongoDB Atlas Free Tier):**
+   - Create an `M0` Sandbox cluster in MongoDB Atlas, create a restricted database user, allow network access (`0.0.0.0/0` for Render dynamic IPs or Render egress IPs), and copy your `MONGODB_URI` (`mongodb+srv://...`).
+   - Seed initial Tamil Nadu corridors once against Atlas if needed (`$env:MONGODB_URI="mongodb+srv://..."; node scripts/seedDemoCorridors.mjs` on PowerShell, or `npm.cmd run seed`), or let backend auto-seeding run on startup when `DEMO_MODE=true`. Note: `USE_MEMORY_DB_FALLBACK=false` and `NODE_ENV=production` strictly prevent silent in-memory database fallback.
+2. **Backend (Render via `render.yaml`):**
+   - Connect `https://github.com/vishnupriyan659/SpeedTwin` to Render as a Blueprint or Node Web Service (`buildCommand: npm install --omit=dev`, `startCommand: node server/src/index.js`, `healthCheckPath: /api/health`).
+   - Configure environment variables: `MONGODB_URI`, `CLIENT_URL=https://<your-vercel-domain>.vercel.app`, `USE_MEMORY_DB_FALLBACK=false`, `NODE_ENV=production` (Render injects `PORT` dynamically).
+3. **Frontend (Vercel via `client/vercel.json`):**
+   - Import the repo in Vercel, set Root Directory to `client`, Build Command `npm run build`, Output Directory `dist` (`client/vercel.json` handles SPA routing across `/`, `/drive`, `/explorer`, `/verification`, `/scenarios`, `/datasets`, `/validation`, `/reports`, `/settings`).
+   - Configure Environment Variable: `VITE_API_URL=https://<your-render-service>.onrender.com/api`.
+   - Public URLs are verified only after completing these cloud steps; no placeholder URLs are claimed prior to live deployment.
+
+---
+
+## 9. Verified Build & Test Results
+
 ```powershell
-npm.cmd run build                  # Vite production build
-npm.cmd run test                   # Vitest unit & integration tests
-npx.cmd playwright test            # Playwright E2E suite (Microsoft Edge)
-node scripts/runScientificEvaluation.mjs   # CLI scientific evaluation
+npm.cmd run build        # Vite production build -> Passed
+npm.cmd run test         # Vitest unit & integration -> 5 files passed, 20/20 tests passed
+npx.cmd playwright test  # Playwright E2E (Edge) -> 2/2 tests passed (Mode A + Mode B mobile/denied GPS)
 ```
 
 ---
 
-## 7. Verified Test Results
+## 10. Privacy Safeguards & Scientific Limitations
 
-- **Production Build (`npm.cmd run build`):** Passed (`client/dist/` built cleanly).
-- **Unit & Integration Tests (`npm.cmd run test`):** **3 test files passed (3), 10 tests passed (10)**:
-  - `tests/unit/geospatialAndContext.test.js` (3/3 passed)
-  - `tests/unit/riskUncertaintyBudget.test.js` (3/3 passed)
-  - `tests/integration/apiWorkflow.test.js` (4/4 passed — health, corridor bundle, viewer RBAC `403`, 7-step verification recalculation, scenario evaluation, MCKP budget optimisation, scientific validation, PDF/CSV/GeoJSON exports)
-- **End-to-End Browser Test (`npx.cmd playwright test`):** **1/1 passed** across all 7 pages (`/` map + Segment Inspector, `/verification`, `/scenarios`, `/validation`, `/reports`, `/datasets`, `/settings`).
+- **Privacy:** Anonymous session identifiers (`x-speedtwin-session`) strictly enforced across journey observation ingestion, stop, retrieval, export, and deletion (`403` on missing or mismatched session), explicit consent checkbox before `REAL_GPS` recording, retention expiry (`7/30/90 days`), single-click cascading journey deletion (`DELETE /api/live/journeys/:id`), sanitized `5xx` responses in production, and `.gitignore` exclusions for `.env`, `.mongodb-data/`, and raw traces.
+- **Limitations:** Real-world vehicle speed accuracy reports `NOT_EVALUATED` or `PRELIMINARY_OBSERVATIONS_COLLECTED_NO_INDEPENDENT_REF` until genuine `GPSObservation(REAL_GPS, VALID)` records align with independent reference `SpeedObservation(OBSERVED)` entries on the same segment; OSM rural tag incompleteness; Safe System screening thresholds and IRC treatment ranges are preliminary planning estimates requiring engineering sign-off.
 
 ---
 
-## 8. Scientific & Operational Limitations
+## 11. Two-Part Hackathon Demonstration Workflow
 
-- **Real-World Speed Accuracy (`NOT_EVALUATED`):** Without `>= 20` genuine radar/GPS speed observations uploaded, real-world speed estimation MAE/RMSE is explicitly withheld as `NOT_EVALUATED`.
-- **Context Reference Scope:** `tn_reference_annotations.json` verifies OSM topological consistency across 21 segments; multi-corridor ground-truth field surveys (`~300` segments) are required before empirical calibration.
-- **No Crash-Rate Predictions:** Nilsson/Elvik power exponents and IRC countermeasure cost/effectiveness bands are relative screening indicators and illustrative planning ranges, requiring PWD/NHAI Schedule of Rates (SOR) BOQs and site audits.
-- **Rural OSM Tag Incompleteness:** Unmapped footpaths, medians, and speed signs are common in rural Tamil Nadu and require field verification via the Verification Queue.
-
----
-
-## 9. Future Enhancements
-
-- Integration with state PWD/NHAI iRAD verified crash databases and FASTag gantry traffic feeds.
-- Multi-corridor independent field speed-survey benchmark calibration (~300+ segments).
-- Mapillary street-level sign/footpath computer-vision pre-screening when `MAPILLARY_ACCESS_TOKEN` is provisioned.
-- Offline field tablet export/sync for District Road Safety Committee (DRSC) inspections.
+- **Part A (Road Authority Intelligence):** Open `NH-332` on `/` -> highlight the 5-Question Brief & top flagged school-zone segment (`NH332K-S016`) -> open Uncertainty & Evidence tabs -> switch to `SH-58` to show `103/106` sparse segments honestly flagged `VERIFY_FIRST` -> confirm a task on `/verification` -> simulate What-If & MCKP Budget Optimiser on `/scenarios` -> export PDF on `/reports`.
+- **Part B (Live Road Intelligence):** Open `/drive` on smartphone (or click **Synthetic Replay** backup on desktop) -> grant GPS permission -> show Three-Speed Comparison HUD (Vehicle Speed vs Posted Limit vs Safe-Speed Benchmark), matched road & upcoming mapped school/junction hazard alerts -> start consented Journey Recording -> stop & inspect Journey Summary + CSV export -> explain how multi-journey genuine observations upgrade authority segments.

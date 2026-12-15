@@ -341,22 +341,39 @@ export function classifySelectiveDecision({
       probExceed * 100
     )}%) supported by ${Math.round(comp * 100)}% evidence completeness.`;
   } else if (
+    comp < thresholds.minCompletenessForDecision ||
     score >= thresholds.verifyFirstScoreMin ||
     probExceed >= 0.35 ||
-    (score >= thresholds.priorityReviewScoreMin && (isSyntheticSpeed || spread >= thresholds.highUncertaintySpreadMin || comp < thresholds.minCompletenessForDecision))
+    (score >= thresholds.priorityReviewScoreMin &&
+      (isSyntheticSpeed ||
+        spread >= thresholds.highUncertaintySpreadMin ||
+        uncertaintyResult?.robustnessLabel === 'CONTESTED'))
   ) {
     decisionClass = 'VERIFY_FIRST';
     const reasons = [];
     if (isSyntheticSpeed) reasons.push('operating speed uses SYNTHETIC demo probes');
-    if (comp < thresholds.minCompletenessForDecision) reasons.push('key infrastructure tags are missing');
-    if (spread >= thresholds.highUncertaintySpreadMin || uncertaintyResult?.robustnessLabel === 'CONTESTED') {
-      reasons.push(`wide uncertainty band (P10-P90 spread = ${roundTo(spread, 1)} pts)`);
+    if (comp < thresholds.minCompletenessForDecision) {
+      reasons.push(
+        `evidence completeness is ${Math.round(comp * 100)}% (< ${Math.round(
+          thresholds.minCompletenessForDecision * 100
+        )}% decision gate; missing speed/infrastructure tags)`
+      );
+    }
+    if (
+      spread >= thresholds.highUncertaintySpreadMin ||
+      uncertaintyResult?.robustnessLabel === 'CONTESTED'
+    ) {
+      reasons.push(`wide/contested uncertainty band (P10-P90 spread = ${roundTo(spread, 1)} pts)`);
     }
     if (reasons.length === 0) reasons.push('moderate-to-high concern sensitive to unverified attributes');
-    explanation = `Potential safety concern (score ${score}/100), classified Verify First because ${reasons.join(', ')}. Confirm missing attributes before committing capital budget.`;
+    explanation = `Classified Verify First (preliminary score ${score}/100) because ${reasons.join(
+      ', '
+    )}. Missing evidence is not treated as safe—confirm missing attributes before clearing as Monitor or committing budget.`;
   } else {
     decisionClass = 'MONITOR';
-    explanation = `Lower relative screening priority (${score}/100) based on currently mapped features. Note: Monitor is not proof of absolute road safety.`;
+    explanation = `Lower relative screening priority (${score}/100) supported by ${Math.round(
+      comp * 100
+    )}% evidence completeness. Note: Monitor is not proof of absolute road safety.`;
   }
 
   // Action Classification (Section 28)

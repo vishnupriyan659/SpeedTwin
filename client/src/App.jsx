@@ -2,6 +2,8 @@ import React, { useEffect } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Layout from './components/Layout.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
+import LiveDrivePage from './pages/LiveDrivePage.jsx';
+import DynamicExplorerPage from './pages/DynamicExplorerPage.jsx';
 import VerificationPage from './pages/VerificationPage.jsx';
 import ScenariosBudgetPage from './pages/ScenariosBudgetPage.jsx';
 import DatasetsPage from './pages/DatasetsPage.jsx';
@@ -22,6 +24,8 @@ export default function App() {
       <Layout>
         <Routes>
           <Route path="/" element={<DashboardPage />} />
+          <Route path="/drive" element={<LiveDrivePage />} />
+          <Route path="/explorer" element={<DynamicExplorerPage />} />
           <Route path="/verification" element={<VerificationPage />} />
           <Route path="/scenarios" element={<ScenariosBudgetPage />} />
           <Route path="/datasets" element={<DatasetsPage />} />

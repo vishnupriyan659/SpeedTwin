@@ -9,8 +9,31 @@ import {
   confirmVerificationSchema,
   evaluateScenarioSchema,
   optimiseBudgetSchema,
-  updateSettingsSchema
+  updateSettingsSchema,
+  liveMatchAssessSchema,
+  customCorridorSchema,
+  verifiedSpeedLimitSchema,
+  startJourneySchema
 } from '../middleware/validate.js';
+import {
+  getNearbyRoads,
+  assessSelectedRoad,
+  matchAndAssessLivePosition,
+  createConnectedCustomCorridor,
+  getPostedSpeedLimit,
+  upsertVerifiedSpeedLimit,
+  getOperatingSpeedStats
+} from '../controllers/liveController.js';
+import {
+  startJourney,
+  observeJourneyPoint,
+  stopJourney,
+  listJourneys,
+  getJourneyDetails,
+  exportJourneyCsv,
+  deleteJourney,
+  cleanupExpiredJourneys
+} from '../controllers/journeyController.js';
 import {
   listCorridors,
   getCorridorById,
@@ -58,8 +81,8 @@ router.get('/health', (_req, res) => {
   res.json({
     success: true,
     status: 'ok',
-    service: 'SpeedTwin v7 API',
-    version: 'v7.0.0',
+    service: 'SpeedTwin v8 Live Road Intelligence API',
+    version: 'v8.0.0',
     database: getDatabaseStatus(),
     demoMode: env.DEMO_MODE,
     allowSyntheticDemo: env.ALLOW_SYNTHETIC_DEMO
@@ -142,5 +165,24 @@ router.put('/settings', requireReviewerRole, validateBody(updateSettingsSchema),
 
 // Audit Log
 router.get('/audit', listAuditLogs);
+
+// SpeedTwin v8 — Live Road Intelligence & Dynamic Road Explorer
+router.get('/live/nearby-roads', getNearbyRoads);
+router.post('/live/assess-road', assessSelectedRoad);
+router.post('/live/match-and-assess', validateBody(liveMatchAssessSchema), matchAndAssessLivePosition);
+router.post('/live/custom-corridor', requireReviewerRole, validateBody(customCorridorSchema), createConnectedCustomCorridor);
+router.get('/live/speed-limits/:roadKey', getPostedSpeedLimit);
+router.post('/live/speed-limits', requireReviewerRole, validateBody(verifiedSpeedLimitSchema), upsertVerifiedSpeedLimit);
+router.get('/live/operating-stats', getOperatingSpeedStats);
+
+// SpeedTwin v8 — Consent-Gated GPS Journeys
+router.get('/live/journeys', listJourneys);
+router.post('/live/journeys/start', validateBody(startJourneySchema), startJourney);
+router.post('/live/journeys/cleanup-expired', requireReviewerRole, cleanupExpiredJourneys);
+router.get('/live/journeys/:id', validateObjectIdParam('id'), getJourneyDetails);
+router.post('/live/journeys/:id/observe', validateObjectIdParam('id'), observeJourneyPoint);
+router.post('/live/journeys/:id/stop', validateObjectIdParam('id'), stopJourney);
+router.get('/live/journeys/:id/export/csv', validateObjectIdParam('id'), exportJourneyCsv);
+router.delete('/live/journeys/:id', validateObjectIdParam('id'), deleteJourney);
 
 export default router;

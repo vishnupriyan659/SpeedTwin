@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: speedtwin-v8-api
+    env: node
+    plan: free
+    buildCommand: npm install --omit=dev
+    startCommand: node server/src/index.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 20.18.0
+      - key: MONGODB_URI
+        sync: false
+      - key: USE_MEMORY_DB_FALLBACK
+        value: "false"
+      - key: CLIENT_URL
+        sync: false
+      - key: DEMO_MODE
+        value: "true"
+      - key: ALLOW_SYNTHETIC_DEMO
+        value: "true"
+      - key: MONTE_CARLO_ITERATIONS
+        value: "1000"
+      - key: RANDOM_SEED
+        value: "42"
+      - key: OVERPASS_API_URL
+        value: https://overpass-api.de/api/interpreter

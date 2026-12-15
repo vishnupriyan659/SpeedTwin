@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { NavLink, Link } from 'react-router-dom';
+import { NavLink, Link, useLocation } from 'react-router-dom';
 import {
   Map,
   ClipboardCheck,
@@ -11,14 +11,18 @@ import {
   AlertTriangle,
   ShieldAlert,
   RefreshCw,
-  Plus
+  Plus,
+  Navigation,
+  Compass,
+  Building2
 } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore.js';
 import { PROVENANCE_META, TIER_LABELS } from '../utils/formatters.js';
 import { corridorApi } from '../api/client.js';
 
-const NAV_ITEMS = [
+const AUTHORITY_NAV_ITEMS = [
   { to: '/', label: 'Corridor Map', icon: Map },
+  { to: '/explorer', label: 'Dynamic Explorer', icon: Compass },
   { to: '/verification', label: 'Verification Queue', icon: ClipboardCheck },
   { to: '/scenarios', label: 'Scenarios & Budget', icon: Sliders },
   { to: '/datasets', label: 'Datasets & Ingestion', icon: Database },
@@ -28,6 +32,9 @@ const NAV_ITEMS = [
 ];
 
 export default function Layout({ children }) {
+  const location = useLocation();
+  const isLiveDriveMode = location.pathname.startsWith('/drive');
+
   const {
     corridors,
     activeCorridorId,
@@ -56,7 +63,7 @@ export default function Layout({ children }) {
   const provMeta =
     PROVENANCE_META[activeCorridor?.provenanceMode || 'CACHED_REAL_DATA'] ||
     PROVENANCE_META.CACHED_REAL_DATA;
-  const isSynthetic = activeCorridor?.provenanceMode === 'SYNTHETIC_DEMO';
+  const isSynthetic = !isLiveDriveMode && activeCorridor?.provenanceMode === 'SYNTHETIC_DEMO';
 
   const handleCreateCorridor = async (e) => {
     e.preventDefault();
@@ -90,116 +97,162 @@ export default function Layout({ children }) {
     <div className="min-h-screen flex flex-col bg-[#070c18] text-slate-100">
       {/* Top Header */}
       <header className="sticky top-0 z-40 border-b border-slate-800/90 bg-[#0b1220]/95 backdrop-blur">
-        <div className="max-w-[1600px] mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
-          <Link to="/" className="flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-lg bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-emerald-400 font-bold text-sm">
-              ST7
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-bold tracking-tight text-slate-50 text-base">
-                  SpeedTwin v7
-                </span>
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-emerald-400 border border-slate-700">
-                  INDIA · IRC/MoRTH
-                </span>
+        <div className="max-w-[1600px] mx-auto px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex items-center gap-3 flex-wrap">
+            <Link to="/" className="flex items-center gap-2.5">
+              <div className="h-9 w-9 rounded-lg bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-emerald-400 font-bold text-sm">
+                ST8
               </div>
-              <p className="text-[11px] text-slate-400 leading-tight">
-                Safer Speeds Through Evidence, Intelligence &amp; Action
-              </p>
-            </div>
-          </Link>
-
-          {/* Corridor Selector & Provenance Badges */}
-          <div className="flex flex-wrap items-center gap-2.5">
-            <div className="flex items-center gap-1.5">
-              <select
-                aria-label="Active Highway Corridor"
-                value={activeCorridorId || ''}
-                onChange={(e) => selectCorridor(e.target.value)}
-                className="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs font-medium text-slate-100 focus:outline-none focus:border-emerald-500 max-w-[340px]"
-              >
-                {corridors.length === 0 && <option value="">Loading corridors...</option>}
-                {corridors.map((c) => (
-                  <option key={c._id} value={c._id}>
-                    {c.highwayRef ? `[${c.highwayRef}] ` : ''}
-                    {c.name} ({c.totalLengthKm} km)
-                  </option>
-                ))}
-              </select>
-              <button
-                type="button"
-                onClick={() => setShowNewCorridorModal(true)}
-                title="Ingest New Corridor from OSM BBox"
-                className="p-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-emerald-500/60 text-slate-300 hover:text-emerald-300 transition"
-              >
-                <Plus className="w-4 h-4" />
-              </button>
-            </div>
-
-            {activeCorridor && (
-              <div className="flex items-center gap-2">
-                <span className="text-[11px] font-medium px-2.5 py-1 rounded-full border bg-slate-900 border-slate-700 text-slate-200">
-                  {TIER_LABELS[activeCorridor.evidenceTier] || 'Tier 0'}
-                </span>
-                <span
-                  className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border ${provMeta.badgeClass}`}
-                >
-                  {provMeta.label}
-                </span>
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="font-bold tracking-tight text-slate-50 text-base">
+                    SpeedTwin v8
+                  </span>
+                  <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300 border border-slate-700">
+                    LIVE INTELLIGENCE
+                  </span>
+                </div>
+                <p className="text-[11px] text-slate-400 leading-tight hidden sm:block">
+                  Safer Roads. Smarter Speeds. Real-Time Intelligence.
+                </p>
               </div>
-            )}
+            </Link>
 
-            <select
-              aria-label="Reviewer Role"
-              value={reviewerRole}
-              onChange={(e) =>
-                setRole(
-                  e.target.value,
-                  e.target.value === 'viewer'
-                    ? 'Read-Only Observer'
-                    : e.target.value === 'authority_reviewer'
-                      ? 'NHAI / State PWD Reviewer'
-                      : 'Highway Safety Engineer'
-                )
-              }
-              className="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-300 focus:outline-none focus:border-emerald-500"
+            {/* Primary Mode Switcher (Mode A vs Mode B) */}
+            <div
+              role="group"
+              aria-label="Application Mode Switcher"
+              className="inline-flex rounded-lg bg-slate-900 border border-slate-700/80 p-0.5"
             >
-              <option value="engineer">Role: Safety Engineer</option>
-              <option value="authority_reviewer">Role: PWD/NHAI Reviewer</option>
-              <option value="viewer">Role: Read-Only Viewer</option>
-            </select>
+              <Link
+                to="/"
+                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold transition ${
+                  !isLiveDriveMode
+                    ? 'bg-emerald-600 text-white shadow'
+                    : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                <Building2 className="w-3.5 h-3.5" />
+                <span>Authority</span>
+              </Link>
+              <Link
+                to="/drive"
+                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold transition ${
+                  isLiveDriveMode
+                    ? 'bg-cyan-600 text-white shadow'
+                    : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                <Navigation className="w-3.5 h-3.5" />
+                <span>Live Drive</span>
+              </Link>
+            </div>
           </div>
+
+          {/* Corridor Selector & Provenance Badges (Mode A) */}
+          {!isLiveDriveMode ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center gap-1.5">
+                <select
+                  aria-label="Active Highway Corridor"
+                  value={activeCorridorId || ''}
+                  onChange={(e) => selectCorridor(e.target.value)}
+                  className="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-100 focus:outline-none focus:border-emerald-500 max-w-[260px] sm:max-w-[330px]"
+                >
+                  {corridors.length === 0 && <option value="">Loading corridors...</option>}
+                  {corridors.map((c) => (
+                    <option key={c._id} value={c._id}>
+                      {c.highwayRef ? `[${c.highwayRef}] ` : ''}
+                      {c.name} ({c.totalLengthKm} km)
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  onClick={() => setShowNewCorridorModal(true)}
+                  title="Ingest New Corridor from OSM BBox"
+                  className="p-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-emerald-500/60 text-slate-300 hover:text-emerald-300 transition"
+                >
+                  <Plus className="w-4 h-4" />
+                </button>
+              </div>
+
+              {activeCorridor && (
+                <div className="hidden md:flex items-center gap-2">
+                  <span className="text-[11px] font-medium px-2.5 py-1 rounded-full border bg-slate-900 border-slate-700 text-slate-200">
+                    {TIER_LABELS[activeCorridor.evidenceTier] || 'Tier 0'}
+                  </span>
+                  <span
+                    className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border ${provMeta.badgeClass}`}
+                  >
+                    {provMeta.label}
+                  </span>
+                </div>
+              )}
+
+              <select
+                aria-label="Reviewer Role"
+                value={reviewerRole}
+                onChange={(e) =>
+                  setRole(
+                    e.target.value,
+                    e.target.value === 'viewer'
+                      ? 'Read-Only Observer'
+                      : e.target.value === 'authority_reviewer'
+                        ? 'NHAI / State PWD Reviewer'
+                        : 'Highway Safety Engineer'
+                  )
+                }
+                className="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-slate-300 focus:outline-none focus:border-emerald-500 hidden sm:block"
+              >
+                <option value="engineer">Role: Safety Engineer</option>
+                <option value="authority_reviewer">Role: PWD/NHAI Reviewer</option>
+                <option value="viewer">Role: Read-Only Viewer</option>
+              </select>
+            </div>
+          ) : (
+            <div className="flex items-center gap-2 text-xs">
+              <Link
+                to="/explorer"
+                className="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 hover:border-cyan-500/60 flex items-center gap-1.5"
+              >
+                <Compass className="w-3.5 h-3.5 text-cyan-400" />
+                <span>Road Explorer</span>
+              </Link>
+            </div>
+          )}
         </div>
 
-        {/* Navigation Strip */}
-        <nav className="max-w-[1600px] mx-auto px-4 flex items-center gap-1 overflow-x-auto border-t border-slate-800/70">
-          {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={to === '/'}
-              className={({ isActive }) =>
-                `flex items-center gap-1.5 px-3 py-2 text-xs font-medium border-b-2 whitespace-nowrap transition ${
-                  isActive
-                    ? 'border-emerald-400 text-emerald-300 bg-emerald-500/5'
-                    : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
-                }`
-              }
-            >
-              <Icon className="w-3.5 h-3.5" />
-              <span>{label}</span>
-            </NavLink>
-          ))}
-        </nav>
+        {/* Mode A Navigation Strip */}
+        {!isLiveDriveMode && (
+          <nav className="max-w-[1600px] mx-auto px-3 sm:px-4 flex items-center gap-1 overflow-x-auto border-t border-slate-800/70">
+            {AUTHORITY_NAV_ITEMS.map(({ to, label, icon: Icon }) => (
+              <NavLink
+                key={to}
+                to={to}
+                end={to === '/'}
+                className={({ isActive }) =>
+                  `flex items-center gap-1.5 px-3 py-2 text-xs font-medium border-b-2 whitespace-nowrap transition ${
+                    isActive
+                      ? 'border-emerald-400 text-emerald-300 bg-emerald-500/5'
+                      : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
+                  }`
+                }
+              >
+                <Icon className="w-3.5 h-3.5" />
+                <span>{label}</span>
+              </NavLink>
+            ))}
+          </nav>
+        )}
 
-        {/* Non-Dismissible Synthetic Demo Banner */}
+        {/* Non-Dismissible Synthetic Demo Banner (Mode A) */}
         {isSynthetic && (
           <div className="bg-purple-950/90 border-t border-purple-500/50 px-4 py-1.5 text-xs text-purple-100 flex items-center justify-center gap-2">
             <AlertTriangle className="w-4 h-4 text-purple-300 shrink-0" />
             <span>
               <strong>SYNTHETIC DEMO MODE ACTIVE:</strong> Operating-speed observations on this corridor are
-              generated demonstration probes — NOT real traffic measurements. Real-world speed validation remains withheld.
+              generated demonstration probes — NOT real traffic measurements.
             </span>
           </div>
         )}
@@ -222,7 +275,7 @@ export default function Layout({ children }) {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-[1600px] w-full mx-auto px-4 py-4">{children}</main>
+      <main className="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-4 py-4">{children}</main>
 
       {/* Mandatory Engineering Screening Disclaimer Footer */}
       <footer className="border-t border-slate-800/80 bg-[#090f1d] py-3 px-4 text-[11px] text-slate-400">
@@ -230,9 +283,8 @@ export default function Layout({ children }) {
           <div className="flex items-center gap-2">
             <ShieldAlert className="w-4 h-4 text-amber-400 shrink-0" />
             <span>
-              <strong>Engineering Screening Notice:</strong> SpeedTwin v7 outputs are preliminary decision-support
-              screening indicators (not crash predictions or enforceable statutory speed limits). Field verification and
-              NHAI / State PWD engineering sign-off are mandatory.
+              <strong>Engineering &amp; Safety Notice:</strong> SpeedTwin v8 provides preliminary safety benchmarks
+              and mapped hazard awareness—not legally enforceable limits or live obstacle/pedestrian detection.
             </span>
           </div>
           <span className="text-slate-500">

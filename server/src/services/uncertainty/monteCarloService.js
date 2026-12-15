@@ -289,6 +289,8 @@ export function runCorridorMonteCarlo({
     influencingAssumptions.push('Nilsson/Elvik kinetic power exponent uncertainty (±14% parameter spread).');
 
     // Robustness Classification (Section 23)
+    const minCompDecision =
+      countryPack?.riskModelConfig?.decisionThresholds?.minCompletenessForDecision ?? 0.42;
     const decisionConsistency = Math.max(probExceed, 1 - probExceed);
     let robustnessLabel = 'CONTESTED';
     if (
@@ -298,7 +300,11 @@ export function runCorridorMonteCarlo({
       spd.provenanceStatus !== 'SYNTHETIC'
     ) {
       robustnessLabel = 'ROBUST';
-    } else if (decisionConsistency >= 0.64 && spread <= 27) {
+    } else if (
+      decisionConsistency >= 0.64 &&
+      spread <= 27 &&
+      baseRisk.evidenceCompleteness >= minCompDecision
+    ) {
       robustnessLabel = 'LIKELY';
     }
 

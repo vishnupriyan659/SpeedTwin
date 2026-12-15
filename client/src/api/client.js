@@ -2,10 +2,22 @@ import axios from 'axios';
 
 const API_BASE = import.meta.env.VITE_API_URL || '/api';
 
+export function getAnonymousSessionId() {
+  if (typeof window === 'undefined') return 'server-test-session';
+  let id = window.localStorage.getItem('speedtwin_anon_session');
+  if (!id) {
+    id = `anon-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+    window.localStorage.setItem('speedtwin_anon_session', id);
+  }
+  return id;
+}
+
 export const api = axios.create({
   baseURL: API_BASE,
   timeout: 45000
 });
+
+api.defaults.headers.common['x-speedtwin-session'] = getAnonymousSessionId();
 
 export function setReviewerHeaders({ role = 'engineer', actor = 'Highway Safety Engineer' } = {}) {
   api.defaults.headers.common['x-speedtwin-role'] = role;
@@ -26,6 +38,41 @@ export const corridorApi = {
   segments: (id, params = {}) => api.get(`/corridors/${id}/segments`, { params }).then((r) => r.data),
   zones: (id) => api.get(`/corridors/${id}/zones`).then((r) => r.data),
   exportUrl: (id, format) => `${API_BASE}/corridors/${id}/export/${format}`
+};
+
+export const liveApi = {
+  nearbyRoads: (lat, lng, radius = 900, refresh = false) =>
+    api
+      .get('/live/nearby-roads', { params: { lat, lng, radius, refresh } })
+      .then((r) => r.data),
+  assessRoad: (payload) => api.post('/live/assess-road', payload).then((r) => r.data),
+  matchAndAssess: (payload) => api.post('/live/match-and-assess', payload).then((r) => r.data),
+  createCustomCorridor: (payload) => api.post('/live/custom-corridor', payload).then((r) => r.data),
+  getSpeedLimit: (roadKey, roadClass = 'primary') =>
+    api
+      .get(`/live/speed-limits/${encodeURIComponent(roadKey)}`, { params: { roadClass } })
+      .then((r) => r.data),
+  upsertSpeedLimit: (payload) => api.post('/live/speed-limits', payload).then((r) => r.data),
+  operatingStats: (roadKey = null) =>
+    api.get('/live/operating-stats', { params: roadKey ? { roadKey } : {} }).then((r) => r.data),
+  startJourney: (payload) => api.post('/live/journeys/start', payload).then((r) => r.data),
+  observeJourney: (id, payload) =>
+    api.post(`/live/journeys/${id}/observe`, payload).then((r) => r.data),
+  stopJourney: (id, payload = {}) =>
+    api.post(`/live/journeys/${id}/stop`, payload).then((r) => r.data),
+  listJourneys: () =>
+    api
+      .get('/live/journeys', { params: { sessionId: getAnonymousSessionId() } })
+      .then((r) => r.data),
+  getJourney: (id) =>
+    api
+      .get(`/live/journeys/${id}`, { params: { sessionId: getAnonymousSessionId() } })
+      .then((r) => r.data),
+  deleteJourney: (id) => api.delete(`/live/journeys/${id}`).then((r) => r.data),
+  exportJourneyCsvUrl: (id) =>
+    `${API_BASE}/live/journeys/${id}/export/csv?sessionId=${encodeURIComponent(
+      getAnonymousSessionId()
+    )}`
 };
 
 export const segmentApi = {

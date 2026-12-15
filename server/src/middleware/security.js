@@ -58,6 +58,8 @@ export function errorHandler(err, _req, res, _next) {
     message = `Invalid identifier for ${err.path || 'resource'}`;
   } else if (err.name === 'MulterError') {
     status = 400;
+  } else if (status >= 500 && env.NODE_ENV === 'production') {
+    message = 'Internal server error';
   }
 
   res.status(status).json({
