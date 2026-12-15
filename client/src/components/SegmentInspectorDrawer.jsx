@@ -342,12 +342,27 @@ export default function SegmentInspectorDrawer({ segmentId, onClose, onVerified 
                   <div className="text-xs font-semibold text-slate-200">
                     Conditional Attribute Sensitivity (Score Swing)
                   </div>
-                  {(unc.attributeSensitivity || []).map((a) => (
-                    <div key={a.attribute} className="flex justify-between text-xs border-b border-slate-800/70 pb-1">
-                      <span className="text-slate-300">{a.label}</span>
-                      <span className="font-mono text-amber-300">±{a.scoreSwingPoints} pts</span>
-                    </div>
-                  ))}
+                  {(unc.attributeSensitivity || []).map((a) => {
+                    const attrLabels = {
+                      operatingSpeedKmh: 'Operating Speed Calibration',
+                      pedestrianSeparation: 'Pedestrian Separation Status',
+                      medianAvailable: 'Physical Median / Divided Status'
+                    };
+                    return (
+                      <div
+                        key={a.attribute}
+                        className="flex justify-between items-center text-xs border-b border-slate-800/70 pb-1"
+                      >
+                        <span className="text-slate-300">
+                          {attrLabels[a.attribute] || a.attribute}{' '}
+                          <span className="text-[10px] text-slate-500 font-mono">({a.status})</span>
+                        </span>
+                        <span className="font-mono text-amber-300">
+                          ±{a.meanScoreSwing ?? a.scoreSwingPoints ?? 0} pts
+                        </span>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             )}

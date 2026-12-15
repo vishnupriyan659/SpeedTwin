@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { RefreshCw, Sparkles, ShieldCheck, AlertCircle, Layers } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { RefreshCw, Sparkles, ShieldCheck, AlertCircle, Layers, Compass, ArrowUpRight } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore.js';
 import { corridorApi } from '../api/client.js';
 import CorridorMap from '../components/CorridorMap.jsx';
@@ -46,6 +47,15 @@ export default function DashboardPage() {
           (a.quickSummary?.safetyPriorityScore ?? -1)
       );
   }, [segments, decisionFilter, searchText]);
+
+  const topFlaggedSeg = useMemo(() => {
+    if (segments.length === 0) return null;
+    return [...segments].sort(
+      (a, b) =>
+        (b.quickSummary?.safetyPriorityScore ?? -1) -
+        (a.quickSummary?.safetyPriorityScore ?? -1)
+    )[0];
+  }, [segments]);
 
   const handleReanalyse = async () => {
     if (!corridor) return;
@@ -106,13 +116,22 @@ export default function DashboardPage() {
           <h1 className="text-base font-bold text-slate-50">{corridor.name}</h1>
           <p className="text-xs text-slate-400 mt-0.5">
             {corridor.stateRegion} · {corridor.totalLengthKm} km ({corridor.segmentCount} segments @
-            ~100m) · Completeness: {Math.round((cov.overallCompleteness || 0) * 100)}%
+            ~100m) · Evidence Completeness: {Math.round((cov.overallCompleteness || 0) * 100)}% ·
+            Speed Data:{' '}
+            <span className={isSynth ? 'text-purple-300 font-medium' : 'text-slate-300'}>
+              {cov.operatingSpeeds === 'AVAILABLE' || cov.operatingSpeeds === 'PARTIALLY_AVAILABLE'
+                ? 'Observed Probes'
+                : isSynth
+                  ? 'Synthetic Demo Active'
+                  : 'Unobserved (Tier 0 Context Screening)'}
+            </span>
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={handleSyntheticToggle}
+            title="Toggle clearly-labelled synthetic probe speeds to demonstrate Tier 2 speed-mismatch risk"
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${
               isSynth
                 ? 'bg-purple-600/25 border-purple-400 text-purple-200 hover:bg-purple-600/40'
@@ -131,6 +150,64 @@ export default function DashboardPage() {
           </button>
         </div>
       </div>
+
+      {/* 5-Question Executive Screening Brief (Judge & Planner Quick-Read) */}
+      {topFlaggedSeg && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 bg-slate-900/50 border border-slate-800/90 rounded-xl p-3 text-xs">
+          <div className="space-y-0.5">
+            <div className="text-[10px] uppercase tracking-wider text-slate-400 flex items-center gap-1">
+              <Compass className="w-3 h-3 text-red-400" /> 1. Where Unsafe / Flagged
+            </div>
+            <button
+              onClick={() => setSelectedSegmentId(topFlaggedSeg._id)}
+              className="font-mono font-semibold text-slate-100 hover:text-emerald-300 text-left"
+            >
+              {topFlaggedSeg.segmentCode} (km {topFlaggedSeg.chainageStartKm}–{topFlaggedSeg.chainageEndKm})
+            </button>
+          </div>
+          <div className="space-y-0.5">
+            <div className="text-[10px] uppercase tracking-wider text-slate-400">
+              2. Why It Is Risky
+            </div>
+            <div className="text-slate-200 truncate" title={topFlaggedSeg.quickSummary?.explanation}>
+              {formatContextLabel(topFlaggedSeg.primaryContext)} · Bench{' '}
+              {topFlaggedSeg.benchmark?.candidateBenchmarkKmh ?? '-'} km/h · VRU{' '}
+              {topFlaggedSeg.quickSummary?.vruRisk}
+            </div>
+          </div>
+          <div className="space-y-0.5">
+            <div className="text-[10px] uppercase tracking-wider text-slate-400">
+              3. Evidence Reliability
+            </div>
+            <div className="text-slate-200 font-mono">
+              Tier {corridor.evidenceTier} · {Math.round((topFlaggedSeg.quickSummary?.evidenceCompleteness || 0) * 100)}% comp · P10–90{' '}
+              {topFlaggedSeg.quickSummary?.uncertaintyLower ?? '-'}-{topFlaggedSeg.quickSummary?.uncertaintyUpper ?? '-'}
+            </div>
+          </div>
+          <div className="space-y-0.5">
+            <div className="text-[10px] uppercase tracking-wider text-slate-400">
+              4. Next Action / Verify
+            </div>
+            <Link
+              to="/verification"
+              className="inline-flex items-center gap-1 text-amber-300 hover:text-amber-200 font-medium"
+            >
+              Confirm missing tags / IRC zone <ArrowUpRight className="w-3 h-3" />
+            </Link>
+          </div>
+          <div className="space-y-0.5">
+            <div className="text-[10px] uppercase tracking-wider text-slate-400">
+              5. Budget Priority
+            </div>
+            <Link
+              to="/scenarios"
+              className="inline-flex items-center gap-1 text-emerald-300 hover:text-emerald-200 font-medium"
+            >
+              Optimise INR Budget (MCKP) <ArrowUpRight className="w-3 h-3" />
+            </Link>
+          </div>
+        </div>
+      )}
 
       {/* Selective Decision KPI Strip */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">

@@ -196,6 +196,28 @@ export default function CorridorMap({
         }
       });
 
+      map.on('mouseenter', 'poi-circles', () => {
+        map.getCanvas().style.cursor = 'pointer';
+      });
+      map.on('mouseleave', 'poi-circles', () => {
+        map.getCanvas().style.cursor = '';
+        popupRef.current?.remove();
+      });
+      map.on('mousemove', 'poi-circles', (e) => {
+        const f = e.features?.[0];
+        if (!f) return;
+        const p = f.properties;
+        popupRef.current
+          .setLngLat(e.lngLat)
+          .setHTML(
+            `<div class="text-xs space-y-0.5">
+              <div class="font-semibold text-sky-300 uppercase text-[10px]">OSM ${p.kind}</div>
+              <div class="text-slate-100">${p.name || 'Mapped Feature'}</div>
+            </div>`
+          )
+          .addTo(map);
+      });
+
       setMapReady(true);
     });
 

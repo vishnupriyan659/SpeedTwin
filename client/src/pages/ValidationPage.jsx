@@ -60,8 +60,9 @@ export default function ValidationPage() {
             Scientific Validation, Stress-Testing &amp; Ablation Suite
           </h1>
           <p className="text-xs text-slate-400 mt-0.5">
-            All metrics are computed live from backend database &amp; Tamil Nadu reference annotations.
-            Unverified real-world speed dimensions are explicitly marked NOT_EVALUATED.
+            All metrics are computed live from backend database &amp; OSM-verified topological annotations.
+            OSM reference labels check context consistency only—not independent field speed or crash ground truth.
+            Unverified speed accuracy is explicitly marked NOT_EVALUATED.
           </p>
         </div>
         <button
@@ -178,7 +179,16 @@ export default function ValidationPage() {
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={voiStrategies}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                    <XAxis dataKey="strategy" tick={{ fill: '#94a3b8', fontSize: 10 }} />
+                    <XAxis
+                      dataKey="strategy"
+                      interval={0}
+                      tick={{ fill: '#94a3b8', fontSize: 10 }}
+                      tickFormatter={(v) =>
+                        v
+                          .replace(' Verification', '')
+                          .replace('Proposed Decision-Influence VoI Queue', 'Proposed VoI Queue')
+                      }
+                    />
                     <YAxis tick={{ fill: '#94a3b8', fontSize: 11 }} />
                     <Tooltip
                       contentStyle={{

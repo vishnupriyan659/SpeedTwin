@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import { env } from './env.js';
 
@@ -44,7 +45,7 @@ export async function connectDatabase({ forceMemory = false } = {}) {
   }
 
   const { MongoMemoryServer } = await import('mongodb-memory-server');
-  const dbPath = path.join(env.ROOT_DIR, '.mongodb-data');
+  const dbPath = path.join(os.tmpdir(), 'speedtwin-mongodb-data');
   if (!fs.existsSync(dbPath)) {
     fs.mkdirSync(dbPath, { recursive: true });
   }

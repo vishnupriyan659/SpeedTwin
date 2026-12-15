@@ -4,10 +4,12 @@ import { env } from '../config/env.js';
 import { requireReviewerRole, uploadMiddleware } from '../middleware/security.js';
 import {
   validateBody,
+  validateObjectIdParam,
   createCorridorSchema,
   confirmVerificationSchema,
   evaluateScenarioSchema,
-  optimiseBudgetSchema
+  optimiseBudgetSchema,
+  updateSettingsSchema
 } from '../middleware/validate.js';
 import {
   listCorridors,
@@ -67,26 +69,27 @@ router.get('/health', (_req, res) => {
 // Corridors & Geospatial Exports
 router.get('/corridors', listCorridors);
 router.post('/corridors', requireReviewerRole, validateBody(createCorridorSchema), createCorridor);
-router.get('/corridors/:id', getCorridorById);
-router.get('/corridors/:id/map-bundle', getCorridorMapBundle);
-router.post('/corridors/:id/analyse', requireReviewerRole, analyseCorridor);
-router.post('/corridors/:id/synthetic-demo', requireReviewerRole, toggleSyntheticDemo);
-router.get('/corridors/:id/segments', listCorridorSegments);
-router.get('/corridors/:id/zones', listCorridorZones);
-router.get('/corridors/:id/export/:format', exportCorridorReport);
+router.get('/corridors/:id', validateObjectIdParam('id'), getCorridorById);
+router.get('/corridors/:id/map-bundle', validateObjectIdParam('id'), getCorridorMapBundle);
+router.post('/corridors/:id/analyse', validateObjectIdParam('id'), requireReviewerRole, analyseCorridor);
+router.post('/corridors/:id/synthetic-demo', validateObjectIdParam('id'), requireReviewerRole, toggleSyntheticDemo);
+router.get('/corridors/:id/segments', validateObjectIdParam('id'), listCorridorSegments);
+router.get('/corridors/:id/zones', validateObjectIdParam('id'), listCorridorZones);
+router.get('/corridors/:id/export/:format', validateObjectIdParam('id'), exportCorridorReport);
 
 // Segments
-router.get('/segments/:id', getSegmentDetails);
+router.get('/segments/:id', validateObjectIdParam('id'), getSegmentDetails);
 
 // Verification Queue
 router.get('/verification', listVerificationTasks);
 router.post(
   '/verification/:taskId/confirm',
+  validateObjectIdParam('taskId'),
   requireReviewerRole,
   validateBody(confirmVerificationSchema),
   confirmVerificationTask
 );
-router.post('/verification/:taskId/dismiss', requireReviewerRole, dismissVerificationTask);
+router.post('/verification/:taskId/dismiss', validateObjectIdParam('taskId'), requireReviewerRole, dismissVerificationTask);
 
 // Interventions & Hypothetical Scenarios
 router.get('/interventions', listInterventions);
@@ -135,7 +138,7 @@ router.post('/validation/run', requireReviewerRole, runScientificValidation);
 
 // Settings & Country Pack
 router.get('/settings', getSettings);
-router.put('/settings', requireReviewerRole, updateSettings);
+router.put('/settings', requireReviewerRole, validateBody(updateSettingsSchema), updateSettings);
 
 // Audit Log
 router.get('/audit', listAuditLogs);

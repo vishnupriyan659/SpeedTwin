@@ -47,11 +47,18 @@ export function requireReviewerRole(req, res, next) {
 }
 
 export function errorHandler(err, _req, res, _next) {
-  const status = err.statusCode || (err.name === 'ZodError' ? 400 : 500);
-  const message =
-    err.name === 'ZodError'
-      ? err.errors.map((e) => `${e.path.join('.')}: ${e.message}`).join('; ')
-      : err.message || 'Internal server error';
+  let status = err.statusCode || 500;
+  let message = err.message || 'Internal server error';
+
+  if (err.name === 'ZodError') {
+    status = 400;
+    message = err.errors.map((e) => `${e.path.join('.')}: ${e.message}`).join('; ');
+  } else if (err.name === 'CastError') {
+    status = 400;
+    message = `Invalid identifier for ${err.path || 'resource'}`;
+  } else if (err.name === 'MulterError') {
+    status = 400;
+  }
 
   res.status(status).json({
     success: false,

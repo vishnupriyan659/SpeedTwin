@@ -59,6 +59,28 @@ export const optimiseBudgetSchema = z.object({
   persistPlan: z.boolean().optional().default(true)
 });
 
+export function validateObjectIdParam(paramName = 'id') {
+  return (req, res, next) => {
+    const val = req.params[paramName];
+    if (!val || !/^[a-fA-F0-9]{24}$/.test(String(val))) {
+      return res.status(400).json({
+        success: false,
+        error: `Invalid ${paramName} parameter; expected 24-character hex ObjectId.`
+      });
+    }
+    next();
+  };
+}
+
+export const updateSettingsSchema = z.object({
+  monteCarloIterations: z.number().min(100).max(5000).optional(),
+  randomSeed: z.number().int().optional(),
+  segmentLengthMetres: z.number().min(50).max(500).optional(),
+  scoreWeights: z.record(z.number().min(0).max(1)).optional(),
+  exposureWeights: z.record(z.number().min(0).max(1)).optional(),
+  decisionThresholds: z.record(z.union([z.number(), z.string()])).optional()
+});
+
 export const importSpeedObservationsSchema = z.object({
   corridorId: z.string().min(8),
   csvContent: z.string().min(10),
