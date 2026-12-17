@@ -40,6 +40,7 @@ function buildFullRoadOverpassQuery([south, west, north, east]) {
   node["amenity"~"school|college|hospital|clinic|marketplace|bus_station"](${south},${west},${north},${east});
   way["amenity"~"school|college|hospital|clinic|marketplace|bus_station"](${south},${west},${north},${east});
   node["highway"~"bus_stop|crossing|traffic_signals|speed_camera"](${south},${west},${north},${east});
+  node["traffic_calming"](${south},${west},${north},${east});
   node["shop"](${south},${west},${north},${east});
   way["barrier"](${south},${west},${north},${east});
 );
@@ -281,6 +282,8 @@ export function parseDynamicOsmElements(elements = [], bbox = []) {
       lanes: t.lanes ? Number(String(t.lanes).split(';')[0]) : null,
       bridge: t.bridge === 'yes',
       layer: t.layer ? Number(t.layer) : 0,
+      isRoundabout: t.junction === 'roundabout',
+      curvatureDegPer100m: computeWayCurvatureDegPer100m(coords),
       lengthMetres: roundTo(turf.length(turf.lineString(coords), { units: 'kilometers' }) * 1000, 1),
       geometry: {
         type: 'LineString',
@@ -744,6 +747,18 @@ function tryLoadLocalOsmSnapshotForPoint([lng, lat], queryBbox) {
       const b = data.bbox;
       if (!b || b.length !== 4) continue;
       if (lng >= b[0] - 0.005 && lng <= b[2] + 0.005 && lat >= b[1] - 0.005 && lat <= b[3] + 0.005) {
+        if (Array.isArray(data.roads) && data.roads.length > 0) {
+          return {
+            retrievedAt: data.retrievedAt,
+            sourceEndpoint: data.sourceEndpoint || `Local cached OSM (${file})`,
+            attribution: data.attribution || OSM_ATTRIBUTION,
+            provenanceMode: 'CACHED_REAL_DATA',
+            bbox: queryBbox,
+            rawElementCount: data.rawElementCount || data.roads.length,
+            roads: data.roads,
+            osmFeatures: data.osmFeatures || data.features || {}
+          };
+        }
         const f = data.features || {};
         const roads = (f.primaryHighways || []).map((w) => ({
           roadKey: w.properties?.osmId,
@@ -755,6 +770,8 @@ function tryLoadLocalOsmSnapshotForPoint([lng, lat], queryBbox) {
           oneway: w.properties?.oneway || null,
           divided: Boolean(w.properties?.divided),
           lanes: w.properties?.lanes || null,
+          isRoundabout: Boolean(w.properties?.roundabout),
+          curvatureDegPer100m: computeWayCurvatureDegPer100m(w.geometry?.coordinates || []),
           lengthMetres: roundTo(turf.length(w.geometry, { units: 'kilometers' }) * 1000, 1),
           geometry: w.geometry,
           rawTags: {
@@ -818,4 +835,20 @@ function parseNumericMaxspeed(raw) {
   if (!raw) return null;
   const m = String(raw).match(/(\d+)/);
   return m ? Number(m[1]) : null;
+}
+
+function computeWayCurvatureDegPer100m(coords = []) {
+  if (!Array.isArray(coords) || coords.length < 3) return 0;
+  let totalHeadingDelta = 0;
+  let totalLenKm = 0;
+  for (let i = 1; i < coords.length - 1; i++) {
+    const b1 = turf.bearing(turf.point(coords[i - 1]), turf.point(coords[i]));
+    const b2 = turf.bearing(turf.point(coords[i]), turf.point(coords[i + 1]));
+    let diff = Math.abs(b2 - b1) % 360;
+    if (diff > 180) diff = 360 - diff;
+    totalHeadingDelta += diff;
+  }
+  totalLenKm = turf.length(turf.lineString(coords), { units: 'kilometers' });
+  const len100m = Math.max(0.1, totalLenKm * 10);
+  return roundTo(totalHeadingDelta / len100m, 1);
 }

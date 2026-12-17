@@ -7,7 +7,8 @@ import {
   ValidationResult,
   Corridor,
   GPSObservation,
-  RoadDataCache
+  RoadDataCache,
+  TrafficObservation
 } from '../models/index.js';
 import { matchGpsPointToRoads } from './live/mapMatchingService.js';
 import { evaluateLiveSpeedSample } from './live/liveSpeedService.js';
@@ -183,7 +184,7 @@ async function evaluateLiveIntelligenceMetrics(segments = []) {
     { latitude: 11.927, longitude: 79.545, timestamp: 1000000, accuracyMetres: 10, smoothedSpeedKmh: p1.smoothedSpeedKmh }
   );
 
-  const [realGpsObsCount, synthGpsObsCount, cacheEntriesCount, realGpsList] = await Promise.all([
+  const [realGpsObsCount, synthGpsObsCount, cacheEntriesCount, realGpsList, heldOutTraffic] = await Promise.all([
     GPSObservation.countDocuments({ provenanceMode: 'REAL_GPS', qualityStatus: 'VALID' }),
     GPSObservation.countDocuments({ provenanceMode: 'SYNTHETIC_DEMO' }),
     RoadDataCache.countDocuments(),
@@ -194,8 +195,29 @@ async function evaluateLiveIntelligenceMetrics(segments = []) {
       matchedSegmentCode: { $ne: null }
     })
       .limit(500)
+      .lean(),
+    TrafficObservation.find({
+      holdoutSplit: 'HELD_OUT_VALIDATION',
+      predictedOperatingSpeedKmh: { $ne: null }
+    })
+      .sort({ observedAt: -1 })
+      .limit(500)
       .lean()
   ]);
+
+  let providerHoldoutMaeKmh = null;
+  let providerHoldoutRmseKmh = null;
+  if (heldOutTraffic.length >= 10) {
+    let pAbs = 0;
+    let pSq = 0;
+    for (const o of heldOutTraffic) {
+      const diff = o.predictedOperatingSpeedKmh - o.currentSpeedKmh;
+      pAbs += Math.abs(diff);
+      pSq += diff * diff;
+    }
+    providerHoldoutMaeKmh = roundTo(pAbs / heldOutTraffic.length, 2);
+    providerHoldoutRmseKmh = roundTo(Math.sqrt(pSq / heldOutTraffic.length), 2);
+  }
 
   // Independent paired validation ONLY if independent SpeedObservation(OBSERVED) exists on same segments
   let independentPairedCount = 0;
@@ -260,6 +282,17 @@ async function evaluateLiveIntelligenceMetrics(segments = []) {
       independentPairedSamples: independentPairedCount,
       independentMaeKmh,
       independentRmseKmh
+    },
+    providerTrafficHoldoutValidation: {
+      status:
+        heldOutTraffic.length >= 10
+          ? 'EVALUATED_WITH_PROVIDER_FLOW_HOLDOUT'
+          : heldOutTraffic.length > 0
+            ? 'INSUFFICIENT_HELD_OUT_SAMPLES'
+            : 'NOT_EVALUATED',
+      heldOutSamples: heldOutTraffic.length,
+      maeKmh: providerHoldoutMaeKmh,
+      rmseKmh: providerHoldoutRmseKmh
     }
   };
 }

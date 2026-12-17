@@ -13,6 +13,7 @@ import { evaluateLiveSpeedSample } from '../services/live/liveSpeedService.js';
 import { matchGpsPointToRoads } from '../services/live/mapMatchingService.js';
 import { evaluateUpcomingRoadHazards } from '../services/live/hazardAlertService.js';
 import { extractPostedSpeedLimitInfo } from '../services/live/postedSpeedLimitService.js';
+import { fetchTrafficFlowForPoint, fetchChennaiIncidents } from '../services/chennai/trafficProviderService.js';
 
 export async function getNearbyRoads(req, res, next) {
   try {
@@ -130,12 +131,32 @@ export async function matchAndAssessLivePosition(req, res, next) {
       );
     }
 
+    const [liveTraffic, incidentsRes] = await Promise.all([
+      fetchTrafficFlowForPoint({
+        lat: Number(latitude),
+        lng: Number(longitude),
+        roadKey: roadAssessment?.roadKey || null,
+        roadName: roadAssessment?.highwayName || null,
+        roadClass: roadAssessment?.roadClassification || null,
+        predictedOperatingSpeedKmh: roadAssessment?.speedEstimate?.meanKmh ?? null
+      }),
+      fetchChennaiIncidents({
+        bbox: [
+          Number(longitude) - 0.01,
+          Number(latitude) - 0.01,
+          Number(longitude) + 0.01,
+          Number(latitude) + 0.01
+        ]
+      })
+    ]);
+
     const hazards = evaluateUpcomingRoadHazards({
       position: [Number(longitude), Number(latitude)],
       headingDeg,
       matchedRoad: roadAssessment,
       osmFeatures: roadBundle.osmFeatures || {},
       segments: roadBundle.roads?.map((r) => r.precomputedSegment).filter(Boolean) || [],
+      incidents: incidentsRes?.incidents || [],
       lookAheadMetres,
       recentAlertKeys: new Set(recentAlertKeys)
     });
@@ -149,6 +170,7 @@ export async function matchAndAssessLivePosition(req, res, next) {
       osmRetrievedAt: roadBundle.retrievedAt,
       fallbackWarning: roadBundle.fallbackWarning || roadBundle.error || null,
       speedResult,
+      liveTraffic,
       matchResult: {
         status: matchResult.status,
         confidence: matchResult.confidence,

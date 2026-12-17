@@ -23,6 +23,7 @@ function buildOverpassQuery([south, west, north, east], highwayRegex = 'trunk|pr
   node["amenity"~"school|college|hospital|clinic|marketplace|bus_station"](${south},${west},${north},${east});
   way["amenity"~"school|college|hospital|clinic|marketplace|bus_station"](${south},${west},${north},${east});
   node["highway"~"bus_stop|crossing|traffic_signals|speed_camera"](${south},${west},${north},${east});
+  node["traffic_calming"](${south},${west},${north},${east});
   node["shop"](${south},${west},${north},${east});
   way["barrier"](${south},${west},${north},${east});
   way["waterway"~"canal|river|stream"](${south},${west},${north},${east});
@@ -158,6 +159,9 @@ export function parseOverpassElements(elements = [], bbox = []) {
   const busStops = [];
   const marketsAndShops = [];
   const crossings = [];
+  const trafficSignals = [];
+  const speedBreakers = [];
+  const roundabouts = [];
   const roadsideHazards = [];
 
   // Track node sharing across highways to detect real topological junctions
@@ -191,13 +195,23 @@ export function parseOverpassElements(elements = [], bbox = []) {
           sidewalk: tags.sidewalk || null,
           shoulder: tags.shoulder || null,
           surface: tags.surface || null,
-          lit: tags.lit || null
+          lit: tags.lit || null,
+          roundabout: tags.junction === 'roundabout'
         },
         geometry: {
           type: 'LineString',
           coordinates: coords
         }
       };
+
+      if (tags.junction === 'roundabout') {
+        roundabouts.push({
+          osmId: `way/${way.id}`,
+          name: tags.name || tags['name:en'] || 'Roundabout Junction',
+          highway: tags.highway,
+          coordinates: computeCoordsCentroid(coords)
+        });
+      }
 
       if (['trunk', 'trunk_link', 'primary', 'primary_link', 'secondary'].includes(tags.highway)) {
         primaryHighways.push(feature);
@@ -310,6 +324,25 @@ export function parseOverpassElements(elements = [], bbox = []) {
         coordinates: coord
       });
     }
+    if (tags.highway === 'traffic_signals') {
+      trafficSignals.push({
+        osmId: `node/${node.id}`,
+        name: tags.name || tags['name:en'] || tags.junction || null,
+        junctionName: tags['junction:name'] || tags.junction || null,
+        crossing: tags.crossing || null,
+        signalPhaseStatus: 'LIVE_SIGNAL_STATUS_UNAVAILABLE',
+        signalPhaseReason: 'Authorised GCTP / CSCL live phase timing API is not publicly available.',
+        coordinates: coord
+      });
+    }
+    if (tags.traffic_calming) {
+      speedBreakers.push({
+        osmId: `node/${node.id}`,
+        kind: tags.traffic_calming,
+        name: tags.name || `Speed Calming (${tags.traffic_calming})`,
+        coordinates: coord
+      });
+    }
   }
 
   // Extract topological junctions where minor/connecting roads meet primary highways
@@ -367,6 +400,9 @@ export function parseOverpassElements(elements = [], bbox = []) {
     busStops,
     marketsAndShops,
     crossings,
+    trafficSignals,
+    speedBreakers,
+    roundabouts,
     junctions: Array.from(uniqueJunctionsMap.values()),
     roadsideHazards
   };

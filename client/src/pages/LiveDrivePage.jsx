@@ -528,6 +528,7 @@ export default function LiveDrivePage() {
   const spd = livePayload?.speedResult;
   const match = livePayload?.matchResult;
   const road = livePayload?.roadAssessment;
+  const traffic = livePayload?.liveTraffic;
   const posted = road?.postedSpeedLimit;
   const bench = road?.benchmark;
   const alerts = livePayload?.hazards?.allNearbyHazards || [];
@@ -678,8 +679,8 @@ export default function LiveDrivePage() {
         </div>
       )}
 
-      {/* Three-Speed Comparison HUD (Section 10) */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+      {/* Four-Speed Comparison HUD (Vehicle vs Traffic vs Posted vs Safe Benchmark) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {/* 1. Current Vehicle Speed */}
         <div
           className={`rounded-xl border p-4 bg-[#111C2E] ${
@@ -748,6 +749,29 @@ export default function LiveDrivePage() {
                     (road.quickSummary?.evidenceCompleteness || 0) * 100
                   )}%`
                 : 'Not a legally enforceable limit; reflects Safe System screening context.'}
+          </p>
+        </div>
+
+        {/* 4. Current Live Traffic Speed */}
+        <div className="rounded-xl border border-slate-800 p-4 bg-[#111C2E]">
+          <div className="flex items-center justify-between text-[11px] text-slate-400">
+            <span>4. LIVE TRAFFIC FLOW</span>
+            <span className="font-mono px-1.5 py-0.5 rounded bg-slate-900 text-slate-300">
+              {traffic?.congestionLevel || 'GREY'}
+            </span>
+          </div>
+          <div className="mt-2 flex items-baseline gap-2">
+            <span className="text-4xl font-bold font-mono text-slate-50">
+              {traffic?.available && traffic?.currentSpeedKmh != null ? traffic.currentSpeedKmh : '—'}
+            </span>
+            <span className="text-sm text-slate-400">
+              {traffic?.available ? 'km/h' : 'Unavailable'}
+            </span>
+          </div>
+          <p className="text-[11px] text-slate-400 mt-1">
+            {traffic?.available
+              ? `${traffic.congestionLabel} · Free-flow ${traffic.freeFlowSpeedKmh ?? '—'} km/h`
+              : traffic?.message || 'Configure TOMTOM_API_KEY in .env for live traffic speeds.'}
           </p>
         </div>
       </div>

@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_BASE = import.meta.env.VITE_API_URL || '/api';
+export const API_BASE = import.meta.env.VITE_API_URL || '/api';
 
 export function getAnonymousSessionId() {
   if (typeof window === 'undefined') return 'server-test-session';
@@ -133,4 +133,16 @@ export const settingsApi = {
 
 export const auditApi = {
   list: (params = {}) => api.get('/audit', { params }).then((r) => r.data)
+};
+
+export const chennaiApi = {
+  providerStatus: () => api.get('/chennai/provider-status').then((r) => r.data),
+  viewport: (params = {}) => api.get('/chennai/viewport', { params }).then((r) => r.data),
+  inspectSignal: (payload) => api.post('/chennai/inspect-signal', payload).then((r) => r.data),
+  inspectRoad: (payload) => api.post('/chennai/inspect-road', payload).then((r) => r.data),
+  incidents: (params = {}) => api.get('/chennai/incidents', { params }).then((r) => r.data),
+  submitIncident: (payload) => api.post('/chennai/incidents', payload).then((r) => r.data),
+  verifyIncident: (id, action = 'verify') =>
+    api.post(`/chennai/incidents/${id}/verify`, { action }).then((r) => r.data),
+  speedValidation: () => api.get('/chennai/speed-validation').then((r) => r.data)
 };

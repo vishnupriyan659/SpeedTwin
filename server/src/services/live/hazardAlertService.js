@@ -13,6 +13,7 @@ export function evaluateUpcomingRoadHazards({
   matchedRoad = null,
   osmFeatures = {},
   segments = [],
+  incidents = [],
   lookAheadMetres = 450,
   recentAlertKeys = new Set()
 }) {
@@ -64,9 +65,32 @@ export function evaluateUpcomingRoadHazards({
 
   checkPoiList(osmFeatures.schools, 'SCHOOL_ZONE', 'HIGH', 'Mapped School Zone Ahead', 150);
   checkPoiList(osmFeatures.hospitals, 'HOSPITAL_ZONE', 'HIGH', 'Mapped Hospital Frontage Ahead', 140);
+  checkPoiList(osmFeatures.trafficSignals, 'TRAFFIC_SIGNAL', 'INFO', 'Mapped Traffic Signal Ahead (Live phase unavailable)', 65);
+  checkPoiList(osmFeatures.speedBreakers, 'SPEED_BREAKER', 'MEDIUM', 'Mapped Speed Breaker Ahead', 55);
+  checkPoiList(osmFeatures.roundabouts, 'ROUNDABOUT', 'MEDIUM', 'Mapped Roundabout Ahead', 90);
   checkPoiList(osmFeatures.marketsAndShops, 'PEDESTRIAN_MARKET', 'MEDIUM', 'Market / Commercial Frontage', 85);
   checkPoiList(osmFeatures.busStops, 'BUS_STOP', 'INFO', 'Mapped Bus Stop Ahead', 65);
   checkPoiList(osmFeatures.blackspots, 'VERIFIED_BLACKSPOT', 'HIGH', 'Verified Historical Blackspot Ahead', 95);
+
+  for (const inc of incidents || []) {
+    const c = inc.location?.coordinates || inc.coordinates;
+    if (!c) continue;
+    const dM = turf.distance(pt, turf.point(c), { units: 'kilometers' }) * 1000;
+    if (dM > lookAheadMetres) continue;
+    if (headingDeg != null && Number.isFinite(Number(headingDeg))) {
+      const b = turf.bearing(pt, turf.point(c));
+      if (angleDiffDeg(Number(headingDeg), b) > 75 && dM > 50) continue;
+    }
+    const sev = inc.severity === 'CRITICAL' || inc.severity === 'MAJOR' ? 'HIGH' : 'MEDIUM';
+    candidates.push({
+      alertKey: `INCIDENT:${inc.incidentKey || inc._id || c.join(',')}`,
+      alertType: 'REPORTED_INCIDENT',
+      severity: sev,
+      title: `${inc.incidentType || 'Incident'} (${inc.verificationStatus || inc.sourceType || 'Reported'}): ${inc.title}`,
+      distanceAheadM: Math.round(dM),
+      coordinates: c
+    });
+  }
 
   // Check mapped junctions on matched road
   for (const j of osmFeatures.junctions || []) {

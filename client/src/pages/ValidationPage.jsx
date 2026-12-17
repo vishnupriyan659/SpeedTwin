@@ -292,6 +292,15 @@ export default function ValidationPage() {
                       : `Valid Real GPS: ${liveMet.genuineFieldTelemetry?.validRealGpsObservations ?? 0} · Isolated Synthetic: ${liveMet.genuineFieldTelemetry?.syntheticDemoObservationsIsolated ?? 0}`
                   }
                 />
+                <StatCard
+                  label="Provider Traffic Holdout MAE"
+                  value={
+                    liveMet.providerTrafficHoldoutValidation?.maeKmh != null
+                      ? `${liveMet.providerTrafficHoldoutValidation.maeKmh} km/h`
+                      : liveMet.providerTrafficHoldoutValidation?.status || 'NOT_EVALUATED'
+                  }
+                  sub={`Held-out provider flow samples: ${liveMet.providerTrafficHoldoutValidation?.heldOutSamples ?? 0} · RMSE: ${liveMet.providerTrafficHoldoutValidation?.rmseKmh ?? '-'}`}
+                />
               </div>
             </div>
           )}

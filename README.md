@@ -49,7 +49,9 @@ Indian rural and peri-urban highways regularly transition from high-speed corrid
   - Cached Tamil Nadu snapshots in `datasets/cached/`:
     - **NH-332 (ex-NH-36) Koliyanur–Valavanur Rural-Village Highway Corridor:** `7.43 km`, `76` segments (`7,777` raw OSM elements, `493` buildings, `14` schools, `6` bus stops, `11` markets/shops, `173` junctions).
     - **SH-58 Chengalpattu–Thirukazhukundram Rural Highway Corridor:** `10.454 km`, `106` segments (`8,987` raw OSM elements, `13` primary highway ways, `195` junctions, `1` hospital, `3` bus stops; `103/106` segments classified `VERIFY_FIRST` due to ~33% OSM completeness).
-    - **CIT Kundrathur Field-Testing Area (`12.9718, 80.0434`):** `datasets/cached/tn_cit_kundrathur.osm.json` (`3,839` raw OSM elements cached around Chennai Institute of Technology, Kundrathur, with 173 live OSM roads including Somangalam Road, Thirumudivakkam Road, Poonthandalam Road, and Kodambakkam–Sriperumbudur Road).
+    - **CIT Kundrathur Field-Testing Area (`12.9718, 80.0434`):** `datasets/cached/tn_cit_kundrathur.osm.json` (`3,839` raw OSM elements cached around Chennai Institute of Technology, Kundrathur, with 173 live OSM roads).
+    - **Chennai City Pilot (`datasets/cached/chennai_*.osm.json` — 8 Hubs):** Pre-fetched genuine OpenStreetMap road networks, `highway=traffic_signals`, speed breakers, roundabouts, crossings, schools, and hospitals across **Anna Salai** (`1,073` roads, `24` signals, `30` schools — prioritised Hero Corridor), **Guindy** (`393` roads, `11` signals), **T. Nagar** (`651` roads, `13` signals), **Anna Nagar** (`600` roads, `12` signals), **Koyambedu** (`698` roads, `7` signals), **Ambattur** (`597` roads, `4` signals), **Velachery** (`961` roads, `4` signals), and **Porur** (`807` roads, `8` signals).
+  - **Live Traffic & Incident Provider (TomTom Free Tier):** Supports TomTom Traffic Flow Segment Data v4 & Incident Details v5 (`2,500` free req/day, no credit card) via `TOMTOM_API_KEY` in `.env` with MongoDB caching and rate limiting. When unconfigured, traffic displays `API_KEY_NOT_CONFIGURED` / `GREY` (no fabricated speeds or accidents). Live GCTP/CSCL Chennai signal phase timing APIs are not publicly exposed, so mapped signals honestly report `LIVE_SIGNAL_STATUS_UNAVAILABLE` (with an isolated optional demo toggle).
   - Live Overpass API queries + Official OSM API v0.6 fallback + MongoDB `RoadDataCache` offline fallback.
 - **OSM-Verified Context Annotations (`datasets/reference/tn_reference_annotations.json`):** 21 segment context cross-check records (explicitly for context consistency, not independent speed/crash ground truth).
 
@@ -64,6 +66,10 @@ Indian rural and peri-urban highways regularly transition from high-speed corrid
 | Mode B — Live Drive Mobile (`390×844`) | Dynamic Road Explorer & Inspector |
 | :---: | :---: |
 | ![Live Drive Mobile](docs/screenshots/07-live-drive-mobile.png) | ![Dynamic Road Explorer](docs/screenshots/08-dynamic-road-explorer.png) |
+
+| Chennai City Pilot (Anna Salai — Signals & OSM Network) | Scientific Validation (v7 + v8 Telemetry) |
+| :---: | :---: |
+| ![Chennai City Pilot](docs/screenshots/09-chennai-city-pilot.png) | ![Scientific Validation](docs/screenshots/05-scientific-validation.png) |
 
 | Monte Carlo Uncertainty & Sensitivity | VoI Verification Queue & Live Recalculation |
 | :---: | :---: |
@@ -86,6 +92,7 @@ npm.cmd install
 npm.cmd run dev
 ```
 - **Mode A (Authority Dashboard):** http://localhost:5173/
+- **Chennai City Pilot Dashboard:** http://localhost:5173/chennai
 - **Mode B (Live Drive Mode):** http://localhost:5173/drive
 - **Dynamic Road Explorer:** http://localhost:5173/explorer
 - **Backend Health Check:** http://localhost:5000/api/health
@@ -120,9 +127,9 @@ Mobile browsers require a **secure HTTPS context** for `navigator.geolocation.wa
 ## 9. Verified Build & Test Results
 
 ```powershell
-npm.cmd run build        # Vite production build -> Passed
-npm.cmd run test         # Vitest unit & integration -> 5 files passed, 20/20 tests passed
-npx.cmd playwright test  # Playwright E2E (Edge) -> 2/2 tests passed (Mode A + Mode B mobile/denied GPS)
+npm.cmd run build        # Vite production build -> Passed (2,097 modules)
+npm.cmd run test         # Vitest unit & integration -> 6 files passed, 26/26 tests passed
+npx.cmd playwright test  # Playwright E2E (Edge) -> 3/3 tests passed (Mode A + Mode B mobile + Mode C Chennai Pilot)
 ```
 
 ---

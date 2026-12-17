@@ -23,3 +23,5 @@ export { RoadSafetyAlert } from './RoadSafetyAlert.js';
 export { RoadDataCache } from './RoadDataCache.js';
 export { OperatingSpeedStatistics } from './OperatingSpeedStatistics.js';
 export { UserConsent } from './UserConsent.js';
+export { TrafficObservation } from './TrafficObservation.js';
+export { ChennaiIncident } from './ChennaiIncident.js';

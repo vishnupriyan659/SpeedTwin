@@ -4,6 +4,7 @@ import Layout from './components/Layout.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
 import LiveDrivePage from './pages/LiveDrivePage.jsx';
 import DynamicExplorerPage from './pages/DynamicExplorerPage.jsx';
+import ChennaiCityPage from './pages/ChennaiCityPage.jsx';
 import VerificationPage from './pages/VerificationPage.jsx';
 import ScenariosBudgetPage from './pages/ScenariosBudgetPage.jsx';
 import DatasetsPage from './pages/DatasetsPage.jsx';
@@ -25,6 +26,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<DashboardPage />} />
           <Route path="/drive" element={<LiveDrivePage />} />
+          <Route path="/chennai" element={<ChennaiCityPage />} />
           <Route path="/explorer" element={<DynamicExplorerPage />} />
           <Route path="/verification" element={<VerificationPage />} />
           <Route path="/scenarios" element={<ScenariosBudgetPage />} />

@@ -13,8 +13,20 @@ import {
   liveMatchAssessSchema,
   customCorridorSchema,
   verifiedSpeedLimitSchema,
-  startJourneySchema
+  startJourneySchema,
+  chennaiIncidentSchema
 } from '../middleware/validate.js';
+import {
+  getChennaiPilotViewport,
+  inspectChennaiSignalController,
+  inspectChennaiRoadController,
+  listChennaiIncidentsController,
+  submitChennaiIncidentController,
+  verifyChennaiIncidentController,
+  getChennaiProviderStatusController,
+  getChennaiSpeedValidationController,
+  getChennaiTrafficTileController
+} from '../controllers/chennaiController.js';
 import {
   getNearbyRoads,
   assessSelectedRoad,
@@ -184,5 +196,16 @@ router.post('/live/journeys/:id/observe', validateObjectIdParam('id'), observeJo
 router.post('/live/journeys/:id/stop', validateObjectIdParam('id'), stopJourney);
 router.get('/live/journeys/:id/export/csv', validateObjectIdParam('id'), exportJourneyCsv);
 router.delete('/live/journeys/:id', validateObjectIdParam('id'), deleteJourney);
+
+// SpeedTwin v8 — Chennai City Pilot (Real OSM, Traffic Signals, TomTom Flow/Incidents & Validation)
+router.get('/chennai/provider-status', getChennaiProviderStatusController);
+router.get('/chennai/traffic-tile/:style/:z/:x/:yFile', getChennaiTrafficTileController);
+router.get('/chennai/viewport', getChennaiPilotViewport);
+router.post('/chennai/inspect-signal', inspectChennaiSignalController);
+router.post('/chennai/inspect-road', inspectChennaiRoadController);
+router.get('/chennai/incidents', listChennaiIncidentsController);
+router.post('/chennai/incidents', validateBody(chennaiIncidentSchema), submitChennaiIncidentController);
+router.post('/chennai/incidents/:id/verify', validateObjectIdParam('id'), requireReviewerRole, verifyChennaiIncidentController);
+router.get('/chennai/speed-validation', getChennaiSpeedValidationController);
 
 export default router;

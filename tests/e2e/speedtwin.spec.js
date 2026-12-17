@@ -82,4 +82,33 @@ test.describe('SpeedTwin v8 End-to-End Authority & Live Intelligence Suite', () 
     await expect(deniedPage.getByText(/GPS: PERMISSION_DENIED/i)).toBeVisible({ timeout: 10000 });
     await deniedCtx.close();
   });
+
+  test('Mode C (Chennai City Pilot): Real OSM roads, traffic signals, 8 demo hubs, incident crowdsource & screenshot', async ({
+    page
+  }) => {
+    test.setTimeout(90000);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/chennai');
+
+    await expect(page.getByRole('heading', { name: /Chennai City Real-Time Road/i })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole('button', { name: /Anna Salai/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Porur/i })).toBeVisible();
+
+    // Wait for genuine Anna Salai OSM data & metrics to populate (1073 roads)
+    await expect(page.getByText('1073')).toBeVisible({ timeout: 35000 });
+    await page.waitForTimeout(2200);
+
+    // Capture authentic screenshot of Chennai Pilot dashboard on Anna Salai
+    await page.screenshot({ path: 'docs/screenshots/09-chennai-city-pilot.png', fullPage: false });
+
+    // Verify incident filters & crowdsourced report submission alongside Guindy hub switch
+    await page.getByRole('button', { name: /Guindy/i }).click();
+    await expect(page.getByText('393')).toBeVisible({ timeout: 35000 });
+    await page.getByRole('button', { name: /Incidents/i }).click();
+    await page.getByRole('button', { name: /^Closures/i }).click();
+    await page.getByRole('button', { name: /^All/i }).click();
+    await page.getByPlaceholder(/Short hazard description/i).fill('Metro pillar lane drop near Guindy');
+    await page.getByRole('button', { name: /Submit Unverified Hazard Report/i }).click();
+    await expect(page.getByText(/UNVERIFIED_USER_REPORT/i).first()).toBeVisible({ timeout: 10000 });
+  });
 });

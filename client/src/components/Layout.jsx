@@ -14,7 +14,8 @@ import {
   Plus,
   Navigation,
   Compass,
-  Building2
+  Building2,
+  Activity
 } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore.js';
 import { PROVENANCE_META, TIER_LABELS } from '../utils/formatters.js';
@@ -22,6 +23,7 @@ import { corridorApi } from '../api/client.js';
 
 const AUTHORITY_NAV_ITEMS = [
   { to: '/', label: 'Corridor Map', icon: Map },
+  { to: '/chennai', label: 'Chennai Pilot', icon: Activity },
   { to: '/explorer', label: 'Dynamic Explorer', icon: Compass },
   { to: '/verification', label: 'Verification Queue', icon: ClipboardCheck },
   { to: '/scenarios', label: 'Scenarios & Budget', icon: Sliders },
@@ -118,7 +120,7 @@ export default function Layout({ children }) {
               </div>
             </Link>
 
-            {/* Primary Mode Switcher (Mode A vs Mode B) */}
+            {/* Primary Mode Switcher (Mode A / Chennai City Pilot / Mode B) */}
             <div
               role="group"
               aria-label="Application Mode Switcher"
@@ -127,13 +129,24 @@ export default function Layout({ children }) {
               <Link
                 to="/"
                 className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold transition ${
-                  !isLiveDriveMode
+                  !isLiveDriveMode && !location.pathname.startsWith('/chennai')
                     ? 'bg-emerald-600 text-white shadow'
                     : 'text-slate-300 hover:text-white'
                 }`}
               >
                 <Building2 className="w-3.5 h-3.5" />
                 <span>Authority</span>
+              </Link>
+              <Link
+                to="/chennai"
+                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold transition ${
+                  location.pathname.startsWith('/chennai')
+                    ? 'bg-amber-600 text-white shadow'
+                    : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                <Activity className="w-3.5 h-3.5" />
+                <span>Chennai Pilot</span>
               </Link>
               <Link
                 to="/drive"

@@ -127,3 +127,21 @@ export const startJourneySchema = z.object({
   mode: z.enum(['REAL_GPS', 'SYNTHETIC_DEMO']).optional().default('REAL_GPS'),
   retentionDays: z.number().min(1).max(365).optional().default(30)
 });
+
+export const chennaiIncidentSchema = z.object({
+  incidentType: z.enum([
+    'ACCIDENT',
+    'ROAD_CLOSURE',
+    'BROKEN_DOWN_VEHICLE',
+    'ROADWORKS',
+    'ROAD_OBSTRUCTION',
+    'SEVERE_CONGESTION',
+    'OTHER_HAZARD'
+  ]),
+  title: z.string().min(4).max(180),
+  description: z.string().max(500).optional().default(''),
+  roadName: z.string().max(140).optional().nullable(),
+  latitude: z.number().min(-90).max(90),
+  longitude: z.number().min(-180).max(180),
+  severity: z.enum(['LOW', 'MODERATE', 'MAJOR', 'CRITICAL', 'UNKNOWN']).optional().default('MODERATE')
+});
