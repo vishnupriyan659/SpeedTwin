@@ -506,6 +506,116 @@
       },
       "limitations": "Requires stakeholder consultation with local shopkeepers, bus operators, and panchayat/ULB authorities.",
       "engineeringApprovalRequired": true
+    },
+    {
+      "treatmentId": "TRT_SPEED_LIMIT_REVIEW",
+      "name": "Credible Speed-Limit Engineering Review & Transition Zone Notification",
+      "category": "Speed Management",
+      "ps1FocusArea": "SPEED_MANAGEMENT",
+      "applicableContexts": ["village_entrance", "village_core", "school_zone", "junction", "open_undivided_highway", "open_divided_highway"],
+      "eligibilityConditions": {},
+      "requiredEvidence": ["roadClassification"],
+      "mutuallyExclusiveWith": [],
+      "incompatibleWith": [],
+      "overlapGroup": "SPEED_GOVERNANCE",
+      "guidelineReferences": ["MoRTH S.O. 1522(E) Speed Notification Framework", "IRC:99-2018 Speed Transition Principles"],
+      "assumptionStatus": "ILLUSTRATIVE_PLANNING_ASSUMPTION",
+      "costRangeINR": { "min": 65000, "typical": 95000, "max": 160000, "unit": "per corridor zone review" },
+      "effectivenessRange": {
+        "speedReductionKmh": [2, 6],
+        "vruRiskReductionPct": [5, 12],
+        "openHighwayRiskReductionPct": [4, 10]
+      },
+      "limitations": "Posted limit revision alone must be paired with self-explaining road cues or patrol presence for sustained compliance.",
+      "engineeringApprovalRequired": true
+    },
+    {
+      "treatmentId": "TRT_ENFORCEMENT_PATROL_SURVEY",
+      "name": "Targeted Low-Cost Speed Survey, Mobile Patrol Allocation & Driver Advisory ISA",
+      "category": "Low-Cost Enforcement",
+      "ps1FocusArea": "LOW_COST_ENFORCEMENT",
+      "applicableContexts": ["open_undivided_highway", "open_divided_highway", "village_entrance", "school_zone", "junction", "sharp_curve"],
+      "eligibilityConditions": {},
+      "requiredEvidence": ["roadClassification"],
+      "mutuallyExclusiveWith": [],
+      "incompatibleWith": [],
+      "overlapGroup": "ENFORCEMENT_COMPLIANCE",
+      "guidelineReferences": ["MoRTH District Road Safety Committee Patrol Guidelines", "WHO Managing Speed (2017) Deterrence & Advisory Principles"],
+      "assumptionStatus": "ILLUSTRATIVE_PLANNING_ASSUMPTION",
+      "costRangeINR": { "min": 80000, "typical": 135000, "max": 220000, "unit": "per high-priority corridor beat" },
+      "effectivenessRange": {
+        "speedReductionKmh": [4, 9],
+        "vruRiskReductionPct": [8, 18],
+        "openHighwayRiskReductionPct": [9, 19]
+      },
+      "limitations": "Operational compliance benefit depends on regular visible deployment schedule; does not replace physical forgiving infrastructure.",
+      "engineeringApprovalRequired": true
+    },
+    {
+      "treatmentId": "TRT_SIGN_REPLACEMENT_CLEARANCE",
+      "name": "IRC:67 Warning & Speed Sign Inspection, Retroreflective Replacement & Foliage Clearance",
+      "category": "Signage Maintenance",
+      "ps1FocusArea": "SIGNAGE",
+      "applicableContexts": ["sharp_curve", "junction", "village_entrance", "school_zone", "village_core", "open_undivided_highway"],
+      "eligibilityConditions": {},
+      "requiredEvidence": ["roadClassification"],
+      "mutuallyExclusiveWith": [],
+      "incompatibleWith": [],
+      "overlapGroup": "SIGNAGE_MARKING",
+      "guidelineReferences": ["IRC:67-2022 Code of Practice for Road Signs (Type XI Microprismatic Sheeting & Sight Clearance)"],
+      "assumptionStatus": "ILLUSTRATIVE_PLANNING_ASSUMPTION",
+      "costRangeINR": { "min": 75000, "typical": 125000, "max": 195000, "unit": "per 100m / approach cluster" },
+      "effectivenessRange": {
+        "speedReductionKmh": [2, 5],
+        "vruRiskReductionPct": [6, 13],
+        "openHighwayRiskReductionPct": [6, 14]
+      },
+      "limitations": "Requires field confirmation of exact sign inventory, mounting height, lateral clearance, and nighttime retroreflectivity.",
+      "engineeringApprovalRequired": true
+    },
+    {
+      "treatmentId": "TRT_NIGHT_CHEVRONS_DELINEATORS",
+      "name": "Nighttime Curve Chevrons, Roadside Hazard Delineators & Bi-Directional Road Studs",
+      "category": "Night Visibility",
+      "ps1FocusArea": "NIGHT_VISIBILITY",
+      "applicableContexts": ["sharp_curve", "junction", "open_undivided_highway", "agricultural_stretch", "village_entrance"],
+      "eligibilityConditions": {},
+      "requiredEvidence": ["curvatureDegPer100m"],
+      "mutuallyExclusiveWith": [],
+      "incompatibleWith": [],
+      "overlapGroup": "NIGHT_DELINEATION",
+      "guidelineReferences": ["IRC:67-2022 Chevron Markers", "IRC:35-2015 Retroreflective Pavement Markers (RRPM)", "IRC:79 Road Delineators"],
+      "assumptionStatus": "ILLUSTRATIVE_PLANNING_ASSUMPTION",
+      "costRangeINR": { "min": 115000, "typical": 170000, "max": 260000, "unit": "per 100m curve/approach" },
+      "effectivenessRange": {
+        "speedReductionKmh": [1, 4],
+        "vruRiskReductionPct": [5, 11],
+        "openHighwayRiskReductionPct": [11, 23]
+      },
+      "limitations": "Passive retroreflective guidance improves preview sight distance at night; requires periodic cleaning and stud replacement.",
+      "engineeringApprovalRequired": true
+    },
+    {
+      "treatmentId": "TRT_SOLAR_JUNCTION_LIGHTING",
+      "name": "Rural Junction & Village Transition Illumination Assessment (Solar / Grid LED)",
+      "category": "Night Visibility",
+      "ps1FocusArea": "NIGHT_VISIBILITY",
+      "applicableContexts": ["junction", "village_entrance", "village_core", "school_zone", "market_zone"],
+      "eligibilityConditions": {},
+      "requiredEvidence": ["junctionCount"],
+      "mutuallyExclusiveWith": [],
+      "incompatibleWith": [],
+      "overlapGroup": "NIGHT_LIGHTING",
+      "guidelineReferences": ["IRC:SP:84 Highway Conflict-Point Lighting Provisions", "IS 1944 Code of Practice for Lighting of Public Thoroughfares"],
+      "assumptionStatus": "ILLUSTRATIVE_PLANNING_ASSUMPTION",
+      "costRangeINR": { "min": 280000, "typical": 440000, "max": 680000, "unit": "per junction / transition cluster" },
+      "effectivenessRange": {
+        "speedReductionKmh": [1, 3],
+        "vruRiskReductionPct": [14, 26],
+        "openHighwayRiskReductionPct": [10, 19]
+      },
+      "limitations": "Subject to on-site lux survey, pole setback / breakaway safety check, and O&M responsibility agreement.",
+      "engineeringApprovalRequired": true
     }
   ]
 }

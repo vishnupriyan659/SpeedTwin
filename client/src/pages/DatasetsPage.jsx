@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Database, Upload, Sparkles, CheckCircle2, AlertCircle } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore.js';
-import { datasetApi, corridorApi } from '../api/client.js';
+import { datasetApi, corridorApi, v9Api } from '../api/client.js';
 
 export default function DatasetsPage() {
   const { activeCorridorId, mapBundle, fetchCorridors, setBusyMessage } = useAppStore();
@@ -18,12 +18,20 @@ export default function DatasetsPage() {
   const [buildingText, setBuildingText] = useState('');
   const [anchorText, setAnchorText] = useState('');
   const [blackspotText, setBlackspotText] = useState('');
+  const [crashJsonText, setCrashJsonText] = useState('');
+  const [crashList, setCrashList] = useState([]);
+  const [crashComparison, setCrashComparison] = useState(null);
   const [importStatus, setImportStatus] = useState(null);
 
   const loadDatasets = async () => {
-    const res = await datasetApi.list(activeCorridorId ? { corridorId: activeCorridorId } : {});
+    const [res, crashRes] = await Promise.all([
+      datasetApi.list(activeCorridorId ? { corridorId: activeCorridorId } : {}),
+      v9Api.listCrashes(activeCorridorId ? { corridorId: activeCorridorId } : {}).catch(() => ({ crashes: [] }))
+    ]);
     setDatasets(res.datasets || []);
     setMapillary(res.mapillaryStatus || null);
+    setCrashList(crashRes.crashes || []);
+    setCrashComparison(crashRes.comparison || null);
   };
 
   useEffect(() => {
@@ -129,6 +137,40 @@ export default function DatasetsPage() {
       });
       setImportStatus(`Imported ${res.importedCount} verified blackspot coordinates.`);
       await fetchCorridors(activeCorridorId);
+      await loadDatasets();
+    } catch (err) {
+      alert(err.response?.data?.error || err.message);
+    }
+  };
+
+  const handleImportHistoricalCrashes = async (e) => {
+    e.preventDefault();
+    if (!activeCorridorId || !crashJsonText.trim()) return;
+    try {
+      let parsed = [];
+      if (crashJsonText.trim().startsWith('[')) {
+        parsed = JSON.parse(crashJsonText);
+      } else {
+        const lines = crashJsonText.trim().split(/\r?\n/).filter(Boolean);
+        for (const ln of lines) {
+          if (ln.toLowerCase().startsWith('latitude')) continue;
+          const [lat, lng, sev, dt, notes] = ln.split(',').map((x) => x?.trim());
+          parsed.push({
+            latitude: Number(lat),
+            longitude: Number(lng),
+            reportedSeverity: sev || 'SERIOUS_INJURY',
+            occurredAt: dt || undefined,
+            notes: notes || ''
+          });
+        }
+      }
+      const res = await v9Api.importCrashes({
+        corridorId: activeCorridorId,
+        sourceDataset: 'Authorised Rural Police / MoRTH Crash Register Import',
+        records: parsed
+      });
+      setImportStatus(`Imported ${res.importedCount} authorised historical crash record(s).`);
+      setCrashJsonText('');
       await loadDatasets();
     } catch (err) {
       alert(err.response?.data?.error || err.message);
@@ -321,6 +363,41 @@ export default function DatasetsPage() {
             </form>
           </div>
         </div>
+      </div>
+
+      {/* Historical Crash Intelligence & Retrospective Corroboration (Section 12) */}
+      <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 className="text-xs font-semibold text-amber-300">
+              Authorised Historical Crash Records &amp; Retrospective Flagged-Segment Alignment
+            </h3>
+            <p className="text-[11px] text-slate-400 mt-0.5">
+              {crashComparison?.methodologicalNote ||
+                'Historical crash records serve as retrospective corroborating evidence only — NOT proof of future accident prediction. TomTom congestion/closures are excluded.'}
+            </p>
+          </div>
+          <span className="text-xs font-mono px-2.5 py-1 rounded bg-slate-950 border border-slate-700 text-slate-200">
+            Authorised Crashes: {crashList.length} · Coinciding with Flagged Segments:{' '}
+            {crashComparison?.coincidingWithFlaggedSegments ?? 0}
+          </span>
+        </div>
+
+        <form onSubmit={handleImportHistoricalCrashes} className="space-y-2">
+          <textarea
+            rows={2}
+            value={crashJsonText}
+            onChange={(e) => setCrashJsonText(e.target.value)}
+            placeholder="latitude,longitude,reportedSeverity,occurredAt,notes (or JSON array of authorised crash records)"
+            className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-xs font-mono text-slate-200"
+          />
+          <button
+            type="submit"
+            className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-xs font-semibold text-white"
+          >
+            Import Authorised Historical Crash Records
+          </button>
+        </form>
       </div>
 
       {/* Dataset Provenance Registry */}

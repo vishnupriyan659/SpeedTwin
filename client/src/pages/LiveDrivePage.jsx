@@ -27,7 +27,12 @@ import {
   CartesianGrid,
   ResponsiveContainer
 } from 'recharts';
-import { liveApi, getAnonymousSessionId } from '../api/client.js';
+import { liveApi, v9Api, getAnonymousSessionId } from '../api/client.js';
+import {
+  listOfflineCorridorPacks,
+  lookupOfflineRuralAdvisory,
+  queueConsentedOfflineGpsPoint
+} from '../utils/offlineSafetyDb.js';
 
 // Smooth marker interpolation helper (visual presentation only — never fabricates stored observations)
 function lerpCoord(from, to, t) {
@@ -98,6 +103,11 @@ export default function LiveDrivePage() {
   const [activeJourney, setActiveJourney] = useState(null);
   const [journeySummaryModal, setJourneySummaryModal] = useState(null);
   const [pastJourneys, setPastJourneys] = useState([]);
+  const [speedGuardAlert, setSpeedGuardAlert] = useState(null);
+  const [warningLeadInfo, setWarningLeadInfo] = useState(null);
+  const [nightSightSolar, setNightSightSolar] = useState(null);
+  const [offlinePacksCount, setOfflinePacksCount] = useState(0);
+  const [offlineAdvisory, setOfflineAdvisory] = useState(null);
 
   // Initialize MapLibre
   useEffect(() => {
@@ -168,9 +178,16 @@ export default function LiveDrivePage() {
     };
   }, []);
 
-  // Load previous anonymous session journeys
+  // Load previous anonymous session journeys + NightSight solar context + IndexedDB offline safety packs
   useEffect(() => {
     liveApi.listJourneys().then((res) => setPastJourneys(res.journeys || [])).catch(() => {});
+    v9Api
+      .nightSightContext({ lat: 11.926, lng: 79.546 })
+      .then((res) => setNightSightSolar(res.solar || null))
+      .catch(() => {});
+    listOfflineCorridorPacks()
+      .then((packs) => setOfflinePacksCount(packs.length))
+      .catch(() => {});
   }, []);
 
   // Stale GPS watchdog (> 18s without update while LIVE)
@@ -280,6 +297,27 @@ export default function LiveDrivePage() {
       });
 
       setLivePayload(res);
+      setOfflineAdvisory(null);
+      const curSpd = res.speedResult?.smoothedSpeedKmh ?? res.speedResult?.speedKmh ?? null;
+      const pLim = res.roadAssessment?.postedSpeedLimit;
+      const verifiedLim = ['AUTHORITY_VERIFIED_LIMIT', 'FIELD_VERIFIED_LIMIT'].includes(pLim?.provenanceClass)
+        ? pLim?.maxspeedKmh
+        : null;
+      const advBench = res.roadAssessment?.benchmark?.candidateBenchmarkKmh ?? null;
+      v9Api
+        .checkAlert({
+          currentSpeedKmh: curSpd,
+          gpsAccuracyMetres: fix.accuracyMetres ?? 15,
+          matchStatus: res.matchResult?.matchStatus || 'MATCHED',
+          verifiedPostedLimitKmh: verifiedLim,
+          osmRecordedLimitKmh: pLim?.maxspeedKmh ?? null,
+          advisoryBenchmarkKmh: advBench
+        })
+        .then((sg) => {
+          setSpeedGuardAlert(sg.alert || null);
+          setWarningLeadInfo(sg.warningLead || null);
+        })
+        .catch(() => {});
       prevStateRef.current = {
         latitude: fix.latitude,
         longitude: fix.longitude,
@@ -376,6 +414,14 @@ export default function LiveDrivePage() {
           'speedtwin_offline_obs_queue',
           JSON.stringify(queued.slice(-100))
         );
+      }
+      lookupOfflineRuralAdvisory(fix.latitude, fix.longitude)
+        .then((adv) => {
+          if (adv) setOfflineAdvisory(adv);
+        })
+        .catch(() => {});
+      if (activeJourney?._id) {
+        queueConsentedOfflineGpsPoint(activeJourney._id, { fix }).catch(() => {});
       }
       setGpsError(
         `Network interruption (${err.response?.data?.error || err.message}); consented fixes queued locally.`
@@ -676,6 +722,49 @@ export default function LiveDrivePage() {
       {gpsError && (
         <div className="rounded-lg bg-red-950/60 border border-red-500/40 px-3.5 py-2 text-xs text-red-200">
           {gpsError}
+        </div>
+      )}
+
+      {/* SpeedTwin v9 SpeedGuard + NightSight + Offline IndexedDB Proactive Driver Strip */}
+      <div className="rounded-xl bg-[#111C2E] border border-slate-800 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="flex flex-wrap items-center gap-2">
+          <span
+            className={`font-mono font-semibold px-2 py-0.5 rounded border ${
+              speedGuardAlert?.alertClass === 'POSTED_LIMIT_EXCEEDED'
+                ? 'bg-red-500/20 border-red-500/50 text-red-300'
+                : speedGuardAlert?.alertClass === 'ADVISORY_BENCHMARK_EXCEEDED'
+                  ? 'bg-amber-500/20 border-amber-500/50 text-amber-300'
+                  : 'bg-slate-900 border-slate-700 text-emerald-300'
+            }`}
+          >
+            SpeedGuard: {speedGuardAlert?.alertClass || (postedVal == null ? 'POSTED_LIMIT_UNKNOWN' : 'READY')}
+          </span>
+          <span className="text-slate-300">
+            {speedGuardAlert?.reason ||
+              'Physical roadside signs govern legal compliance; SpeedTwin provides preliminary context advisories.'}
+          </span>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 text-[11px]">
+          {warningLeadInfo?.recommendedWarningDistanceM && (
+            <span className="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-cyan-300 font-mono">
+              Advance Lead: {warningLeadInfo.recommendedWarningDistanceM}m
+            </span>
+          )}
+          <span className="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-amber-300 font-mono">
+            NightSight: {nightSightSolar?.actualCondition || 'DAY/NIGHT'}
+          </span>
+          <span className="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-300 font-mono">
+            Offline Packs: {offlinePacksCount}
+          </span>
+        </div>
+      </div>
+
+      {offlineAdvisory && (
+        <div className="rounded-xl bg-cyan-950/60 border border-cyan-500/40 px-3.5 py-2 text-xs text-cyan-100">
+          <strong>INDEXEDDB OFFLINE RURAL SAFETY PACK ACTIVE:</strong> Matched{' '}
+          <span className="font-mono">{offlineAdvisory.segmentCode}</span> ({offlineAdvisory.primaryContext}) ·
+          Advisory Benchmark: <strong>{offlineAdvisory.advisoryBenchmarkKmh ?? '—'} km/h</strong> · Verified Posted:{' '}
+          <strong>{offlineAdvisory.verifiedPostedLimitKmh ?? 'Unknown'}</strong>.
         </div>
       )}
 

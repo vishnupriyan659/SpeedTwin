@@ -25,3 +25,28 @@ export { OperatingSpeedStatistics } from './OperatingSpeedStatistics.js';
 export { UserConsent } from './UserConsent.js';
 export { TrafficObservation } from './TrafficObservation.js';
 export { ChennaiIncident } from './ChennaiIncident.js';
+export {
+  RoadSurvey,
+  RoadInfrastructureObservation,
+  RoadImageEvidence,
+  RoadDesignAssessment,
+  TransitionZone
+} from './v9/RoadSurveyAndEvidence.js';
+export {
+  VirtualSpeedCheckpoint,
+  SpeedComplianceObservation,
+  SpeedComplianceStatistics,
+  EnforcementPlan
+} from './v9/SpeedGuardModels.js';
+export {
+  TrafficSignObservation,
+  SignageAudit,
+  SignageMaintenanceTask
+} from './v9/SignAuditModels.js';
+export {
+  NightVisibilityAssessment,
+  WeatherObservation,
+  RoadMarkingObservation,
+  HistoricalCrashRecord,
+  InterventionScenario
+} from './v9/NightSightAndCrashModels.js';

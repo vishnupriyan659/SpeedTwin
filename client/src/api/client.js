@@ -146,3 +146,72 @@ export const chennaiApi = {
     api.post(`/chennai/incidents/${id}/verify`, { action }).then((r) => r.data),
   speedValidation: () => api.get('/chennai/speed-validation').then((r) => r.data)
 };
+
+export const v9Api = {
+  commandCentre: (params = {}) => api.get('/v9/command-centre', { params }).then((r) => r.data),
+  ruralNetwork: () => api.get('/v9/rural-pilot/network').then((r) => r.data),
+  unifiedSegment: (id, params = {}) =>
+    api.get(`/v9/segments/${id}/unified`, { params }).then((r) => r.data),
+  // Module 1: Speed Intelligence
+  ruralTrafficCoverage: (params = {}) =>
+    api.get('/v9/speed/rural-traffic-coverage', { params }).then((r) => r.data),
+  speedZones: (corridorId) => api.get(`/v9/speed/zones/${corridorId}`).then((r) => r.data),
+  // Module 2: RoadAudit
+  listSurveys: (params = {}) => api.get('/v9/roadaudit/surveys', { params }).then((r) => r.data),
+  submitSurvey: (formDataOrJson, isMultipart = false) =>
+    api
+      .post(
+        '/v9/roadaudit/surveys',
+        formDataOrJson,
+        isMultipart ? { headers: { 'Content-Type': 'multipart/form-data' } } : undefined
+      )
+      .then((r) => r.data),
+  simulateDesign: (payload) => api.post('/v9/roadaudit/simulate', payload).then((r) => r.data),
+  roadAuditReport: (corridorId) =>
+    api.get(`/v9/roadaudit/report/${corridorId}`).then((r) => r.data),
+  roadAuditCsvUrl: (corridorId) => `${API_BASE}/v9/roadaudit/report/${corridorId}?format=csv`,
+  // Module 3: SpeedGuard
+  listCheckpoints: (params = {}) =>
+    api.get('/v9/speedguard/checkpoints', { params }).then((r) => r.data),
+  createCheckpoint: (payload) => api.post('/v9/speedguard/checkpoints', payload).then((r) => r.data),
+  evaluateCheckpoint: (id, payload) =>
+    api.post(`/v9/speedguard/checkpoints/${id}/evaluate`, payload).then((r) => r.data),
+  checkAlert: (payload) => api.post('/v9/speedguard/alert-check', payload).then((r) => r.data),
+  complianceAnalytics: (corridorId) =>
+    api.get(`/v9/speedguard/analytics/${corridorId}`).then((r) => r.data),
+  optimiseEnforcement: (payload) =>
+    api.post('/v9/speedguard/enforcement-optimise', payload).then((r) => r.data),
+  offlinePack: (corridorId) =>
+    api.get(`/v9/speedguard/offline-pack/${corridorId}`).then((r) => r.data),
+  // Module 4: SignAudit AI
+  signInventory: (params = {}) => api.get('/v9/signaudit/inventory', { params }).then((r) => r.data),
+  inspectSign: (formDataOrJson, isMultipart = false) =>
+    api
+      .post(
+        '/v9/signaudit/inspect',
+        formDataOrJson,
+        isMultipart ? { headers: { 'Content-Type': 'multipart/form-data' } } : undefined
+      )
+      .then((r) => r.data),
+  verifySign: (id, payload) => api.post(`/v9/signaudit/${id}/verify`, payload).then((r) => r.data),
+  signGapAudit: (corridorId) => api.get(`/v9/signaudit/gap-audit/${corridorId}`).then((r) => r.data),
+  resolveSignTask: (id, payload) =>
+    api.post(`/v9/signaudit/tasks/${id}/resolve`, payload).then((r) => r.data),
+  signExportUrl: (corridorId, format = 'pdf') =>
+    `${API_BASE}/v9/signaudit/export/${corridorId}/${format}`,
+  // Module 5: NightSight & Crashes
+  nightSightContext: (params = {}) =>
+    api.get('/v9/nightsight/context', { params }).then((r) => r.data),
+  stoppingDistance: (payload) =>
+    api.post('/v9/nightsight/stopping-distance', payload).then((r) => r.data),
+  submitMarkings: (formDataOrJson, isMultipart = false) =>
+    api
+      .post(
+        '/v9/nightsight/markings',
+        formDataOrJson,
+        isMultipart ? { headers: { 'Content-Type': 'multipart/form-data' } } : undefined
+      )
+      .then((r) => r.data),
+  listCrashes: (params = {}) => api.get('/v9/crashes', { params }).then((r) => r.data),
+  importCrashes: (payload) => api.post('/v9/crashes/import', payload).then((r) => r.data)
+};

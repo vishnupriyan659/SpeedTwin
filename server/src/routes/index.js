@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { getDatabaseStatus } from '../config/database.js';
 import { env } from '../config/env.js';
-import { requireReviewerRole, uploadMiddleware } from '../middleware/security.js';
+import { requireReviewerRole, uploadMiddleware, imageUploadMiddleware } from '../middleware/security.js';
 import {
   validateBody,
   validateObjectIdParam,
@@ -27,6 +27,35 @@ import {
   getChennaiSpeedValidationController,
   getChennaiTrafficTileController
 } from '../controllers/chennaiController.js';
+import {
+  getCommandCentreController,
+  getVillupuramRuralNetworkController,
+  getUnifiedSegmentController,
+  getRuralTrafficCoverageController,
+  getSpeedZonesAndTransitionsController,
+  listRoadSurveysController,
+  submitRoadSurveyController,
+  simulateDesignScenarioController,
+  getRoadDesignAuditReportController,
+  listVirtualCheckpointsController,
+  createVirtualCheckpointController,
+  evaluateVirtualCheckpointController,
+  checkComplianceAlertController,
+  getComplianceAnalyticsController,
+  optimiseEnforcementController,
+  getOfflineCorridorPackController,
+  listSignInventoryController,
+  inspectSignImageController,
+  verifySignController,
+  getSignageGapAuditController,
+  resolveSignMaintenanceTaskController,
+  exportSignageAuditReportController,
+  getNightSightContextController,
+  calculateStoppingDistanceController,
+  submitRoadMarkingInspectionController,
+  listHistoricalCrashesController,
+  importHistoricalCrashesController
+} from '../controllers/v9Controller.js';
 import {
   getNearbyRoads,
   assessSelectedRoad,
@@ -93,8 +122,9 @@ router.get('/health', (_req, res) => {
   res.json({
     success: true,
     status: 'ok',
-    service: 'SpeedTwin v8 Live Road Intelligence API',
-    version: 'v8.0.0',
+    service: 'SpeedTwin v9 — Integrated Rural Road & Highway Safety Intelligence API',
+    version: 'v9.0.0',
+    pilot: 'SpeedTwin — Villupuram Rural Safety Pilot',
     database: getDatabaseStatus(),
     demoMode: env.DEMO_MODE,
     allowSyntheticDemo: env.ALLOW_SYNTHETIC_DEMO
@@ -207,5 +237,46 @@ router.get('/chennai/incidents', listChennaiIncidentsController);
 router.post('/chennai/incidents', validateBody(chennaiIncidentSchema), submitChennaiIncidentController);
 router.post('/chennai/incidents/:id/verify', validateObjectIdParam('id'), requireReviewerRole, verifyChennaiIncidentController);
 router.get('/chennai/speed-validation', getChennaiSpeedValidationController);
+
+// SpeedTwin v9 — Integrated Rural Road & Highway Safety Intelligence (5 PS1 Modules)
+router.get('/v9/command-centre', getCommandCentreController);
+router.get('/v9/rural-pilot/network', getVillupuramRuralNetworkController);
+router.get('/v9/segments/:id/unified', validateObjectIdParam('id'), getUnifiedSegmentController);
+
+// Module 1: Speed Intelligence
+router.get('/v9/speed/rural-traffic-coverage', getRuralTrafficCoverageController);
+router.get('/v9/speed/zones/:corridorId', validateObjectIdParam('corridorId'), getSpeedZonesAndTransitionsController);
+
+// Module 2: RoadAudit
+router.get('/v9/roadaudit/surveys', listRoadSurveysController);
+router.post('/v9/roadaudit/surveys', requireReviewerRole, imageUploadMiddleware.single('image'), submitRoadSurveyController);
+router.post('/v9/roadaudit/simulate', simulateDesignScenarioController);
+router.get('/v9/roadaudit/report/:corridorId', validateObjectIdParam('corridorId'), getRoadDesignAuditReportController);
+
+// Module 3: SpeedGuard
+router.get('/v9/speedguard/checkpoints', listVirtualCheckpointsController);
+router.post('/v9/speedguard/checkpoints', requireReviewerRole, createVirtualCheckpointController);
+router.post('/v9/speedguard/checkpoints/:id/evaluate', validateObjectIdParam('id'), evaluateVirtualCheckpointController);
+router.post('/v9/speedguard/alert-check', checkComplianceAlertController);
+router.get('/v9/speedguard/analytics/:corridorId', validateObjectIdParam('corridorId'), getComplianceAnalyticsController);
+router.post('/v9/speedguard/enforcement-optimise', requireReviewerRole, optimiseEnforcementController);
+router.get('/v9/speedguard/offline-pack/:corridorId', validateObjectIdParam('corridorId'), getOfflineCorridorPackController);
+
+// Module 4: SignAudit AI
+router.get('/v9/signaudit/inventory', listSignInventoryController);
+router.post('/v9/signaudit/inspect', requireReviewerRole, imageUploadMiddleware.single('image'), inspectSignImageController);
+router.post('/v9/signaudit/:id/verify', validateObjectIdParam('id'), requireReviewerRole, verifySignController);
+router.get('/v9/signaudit/gap-audit/:corridorId', validateObjectIdParam('corridorId'), getSignageGapAuditController);
+router.post('/v9/signaudit/tasks/:id/resolve', validateObjectIdParam('id'), requireReviewerRole, resolveSignMaintenanceTaskController);
+router.get('/v9/signaudit/export/:corridorId/:format', validateObjectIdParam('corridorId'), exportSignageAuditReportController);
+
+// Module 5: NightSight
+router.get('/v9/nightsight/context', getNightSightContextController);
+router.post('/v9/nightsight/stopping-distance', calculateStoppingDistanceController);
+router.post('/v9/nightsight/markings', requireReviewerRole, imageUploadMiddleware.single('image'), submitRoadMarkingInspectionController);
+
+// Section 12: Historical Crash Intelligence
+router.get('/v9/crashes', listHistoricalCrashesController);
+router.post('/v9/crashes/import', requireReviewerRole, importHistoricalCrashesController);
 
 export default router;

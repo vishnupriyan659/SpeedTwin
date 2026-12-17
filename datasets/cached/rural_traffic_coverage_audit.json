@@ -1,0 +1,316 @@
+{
+  "verifiedAt": "2026-12-17T14:52:51.528Z",
+  "provider": "TOMTOM_TRAFFIC_FLOW_V4",
+  "segmentsTested": 18,
+  "segmentsWithLiveCoverage": 13,
+  "missingCoverageCount": 5,
+  "missingCoveragePct": 27.8,
+  "probes": [
+    {
+      "roadKey": "way/164695067",
+      "roadName": "Villupuram - Puducherry Saalai",
+      "roadClass": "primary",
+      "alignmentRole": "CURRENT_NH332_4LANE_BYPASS",
+      "coordinate": [
+        79.5196052,
+        11.9378275
+      ],
+      "trafficAvailable": true,
+      "status": "LIVE_DATA",
+      "currentSpeedKmh": 43,
+      "freeFlowSpeedKmh": 43,
+      "confidence": 0.5,
+      "congestionLevel": "GREEN",
+      "lastUpdated": "2026-12-17T14:52:46.722Z"
+    },
+    {
+      "roadKey": "way/990941328",
+      "roadName": "Villupuram - Puducherry Saalai",
+      "roadClass": "primary",
+      "alignmentRole": "CURRENT_NH332_4LANE_BYPASS",
+      "coordinate": [
+        79.5373346,
+        11.931206
+      ],
+      "trafficAvailable": true,
+      "status": "LIVE_DATA",
+      "currentSpeedKmh": 33,
+      "freeFlowSpeedKmh": 42,
+      "confidence": 0.5,
+      "congestionLevel": "YELLOW",
+      "lastUpdated": "2026-12-17T14:52:46.979Z"
+    },
+    {
+      "roadKey": "way/1070241378",
+      "roadName": "Viluppuram Therku Puravazhi Salai",
+      "roadClass": "trunk",
+      "alignmentRole": "CURRENT_NH332_4LANE_BYPASS",
+      "coordinate": [
+        79.564391,
+        11.8968681
+      ],
+      "trafficAvailable": true,
+      "status": "LIVE_DATA",
+      "currentSpeedKmh": 83,
+      "freeFlowSpeedKmh": 83,
+      "confidence": 0.5,
+      "congestionLevel": "GREEN",
+      "lastUpdated": "2026-12-17T14:52:47.210Z"
+    },
+    {
+      "roadKey": "way/1287588493",
+      "roadName": "Viluppuram Therku Puravazhi Salai",
+      "roadClass": "trunk",
+      "alignmentRole": "CURRENT_NH332_4LANE_BYPASS",
+      "coordinate": [
+        79.5668077,
+        11.8968845
+      ],
+      "trafficAvailable": true,
+      "status": "LIVE_DATA",
+      "currentSpeedKmh": 82,
+      "freeFlowSpeedKmh": 82,
+      "confidence": 0.5,
+      "congestionLevel": "GREEN",
+      "lastUpdated": "2026-12-17T14:52:47.831Z"
+    },
+    {
+      "roadKey": "way/990941327",
+      "roadName": "Villupuram - Puducherry Saalai",
+      "roadClass": "primary",
+      "alignmentRole": "BYPASSED_OLD_HIGHWAY_SETTLEMENT",
+      "coordinate": [
+        79.5040226,
+        11.9375698
+      ],
+      "trafficAvailable": true,
+      "status": "LIVE_DATA",
+      "currentSpeedKmh": 33,
+      "freeFlowSpeedKmh": 42,
+      "confidence": 0.5,
+      "congestionLevel": "YELLOW",
+      "lastUpdated": "2026-12-17T14:52:48.467Z"
+    },
+    {
+      "roadKey": "way/990941329",
+      "roadName": "Villupuram - Puducherry Saalai",
+      "roadClass": "primary",
+      "alignmentRole": "BYPASSED_OLD_HIGHWAY_SETTLEMENT",
+      "coordinate": [
+        79.5344764,
+        11.9315949
+      ],
+      "trafficAvailable": true,
+      "status": "LIVE_DATA",
+      "currentSpeedKmh": 43,
+      "freeFlowSpeedKmh": 43,
+      "confidence": 0.5,
+      "congestionLevel": "GREEN",
+      "lastUpdated": "2026-12-17T14:52:48.693Z"
+    },
+    {
+      "roadKey": "way/990941331",
+      "roadName": "Villupuram - Puducherry Saalai",
+      "roadClass": "primary",
+      "alignmentRole": "BYPASSED_OLD_HIGHWAY_SETTLEMENT",
+      "coordinate": [
+        79.54377,
+        11.9284937
+      ],
+      "trafficAvailable": true,
+      "status": "LIVE_DATA",
+      "currentSpeedKmh": 33,
+      "freeFlowSpeedKmh": 42,
+      "confidence": 0.5,
+      "congestionLevel": "YELLOW",
+      "lastUpdated": "2026-12-17T14:52:48.948Z"
+    },
+    {
+      "roadKey": "way/1029921185",
+      "roadName": "Villupuram - Puducherry Saalai",
+      "roadClass": "primary",
+      "alignmentRole": "BYPASSED_OLD_HIGHWAY_SETTLEMENT",
+      "coordinate": [
+        79.5061709,
+        11.9372473
+      ],
+      "trafficAvailable": true,
+      "status": "LIVE_DATA",
+      "currentSpeedKmh": 33,
+      "freeFlowSpeedKmh": 42,
+      "confidence": 0.5,
+      "congestionLevel": "YELLOW",
+      "lastUpdated": "2026-12-17T14:52:49.218Z"
+    },
+    {
+      "roadKey": "way/164693741",
+      "roadName": "KK Road",
+      "roadClass": "secondary",
+      "alignmentRole": "RURAL_VILLAGE_CONNECTOR",
+      "coordinate": [
+        79.4926004,
+        11.9089757
+      ],
+      "trafficAvailable": false,
+      "status": "LIVE_TRAFFIC_UNAVAILABLE",
+      "currentSpeedKmh": null,
+      "freeFlowSpeedKmh": null,
+      "confidence": null,
+      "congestionLevel": "GREY",
+      "lastUpdated": "2026-12-17T14:52:49.432Z"
+    },
+    {
+      "roadKey": "way/164694456",
+      "roadName": "tertiary rural road",
+      "roadClass": "tertiary",
+      "alignmentRole": "RURAL_VILLAGE_CONNECTOR",
+      "coordinate": [
+        79.5066243,
+        11.9459944
+      ],
+      "trafficAvailable": false,
+      "status": "LIVE_TRAFFIC_UNAVAILABLE",
+      "currentSpeedKmh": null,
+      "freeFlowSpeedKmh": null,
+      "confidence": null,
+      "congestionLevel": "GREY",
+      "lastUpdated": "2026-12-17T14:52:49.649Z"
+    },
+    {
+      "roadKey": "way/164694457",
+      "roadName": "kakuppum to poyappapkam",
+      "roadClass": "secondary",
+      "alignmentRole": "RURAL_VILLAGE_CONNECTOR",
+      "coordinate": [
+        79.521988,
+        11.9520584
+      ],
+      "trafficAvailable": true,
+      "status": "LIVE_DATA",
+      "currentSpeedKmh": 32,
+      "freeFlowSpeedKmh": 32,
+      "confidence": 0.5,
+      "congestionLevel": "GREEN",
+      "lastUpdated": "2026-12-17T14:52:49.847Z"
+    },
+    {
+      "roadKey": "way/164695071",
+      "roadName": "tertiary rural road",
+      "roadClass": "tertiary",
+      "alignmentRole": "RURAL_VILLAGE_CONNECTOR",
+      "coordinate": [
+        79.5273581,
+        11.9199436
+      ],
+      "trafficAvailable": true,
+      "status": "LIVE_DATA",
+      "currentSpeedKmh": 42,
+      "freeFlowSpeedKmh": 42,
+      "confidence": 0.5,
+      "congestionLevel": "GREEN",
+      "lastUpdated": "2026-12-17T14:52:50.056Z"
+    },
+    {
+      "roadKey": "way/208170805",
+      "roadName": "Bharathiyar Street",
+      "roadClass": "residential",
+      "alignmentRole": "VILLAGE_INTERNAL_HABITATION",
+      "coordinate": [
+        79.4980916,
+        11.9332284
+      ],
+      "trafficAvailable": false,
+      "status": "LIVE_TRAFFIC_UNAVAILABLE",
+      "currentSpeedKmh": null,
+      "freeFlowSpeedKmh": null,
+      "confidence": null,
+      "congestionLevel": "GREY",
+      "lastUpdated": "2026-12-17T14:52:50.264Z"
+    },
+    {
+      "roadKey": "way/208170814",
+      "roadName": "Thiruvalluvar Street",
+      "roadClass": "residential",
+      "alignmentRole": "VILLAGE_INTERNAL_HABITATION",
+      "coordinate": [
+        79.4978456,
+        11.9366544
+      ],
+      "trafficAvailable": false,
+      "status": "LIVE_TRAFFIC_UNAVAILABLE",
+      "currentSpeedKmh": null,
+      "freeFlowSpeedKmh": null,
+      "confidence": null,
+      "congestionLevel": "GREY",
+      "lastUpdated": "2026-12-17T14:52:50.478Z"
+    },
+    {
+      "roadKey": "way/208170817",
+      "roadName": "Ramayana Opposite Street",
+      "roadClass": "residential",
+      "alignmentRole": "VILLAGE_INTERNAL_HABITATION",
+      "coordinate": [
+        79.4961867,
+        11.9374619
+      ],
+      "trafficAvailable": false,
+      "status": "LIVE_TRAFFIC_UNAVAILABLE",
+      "currentSpeedKmh": null,
+      "freeFlowSpeedKmh": null,
+      "confidence": null,
+      "congestionLevel": "GREY",
+      "lastUpdated": "2026-12-17T14:52:50.682Z"
+    },
+    {
+      "roadKey": "way/22832324",
+      "roadName": "Sadras - Chengalpattu - Kancheepuram - Arakkonam - Tiruthani Road",
+      "roadClass": "primary",
+      "alignmentRole": "SH58_RURAL_STATE_HIGHWAY",
+      "coordinate": [
+        80.0566704,
+        12.6088225
+      ],
+      "trafficAvailable": true,
+      "status": "LIVE_DATA",
+      "currentSpeedKmh": 51,
+      "freeFlowSpeedKmh": 51,
+      "confidence": 0.5,
+      "congestionLevel": "GREEN",
+      "lastUpdated": "2026-12-17T14:52:50.890Z"
+    },
+    {
+      "roadKey": "way/85522894",
+      "roadName": "Thirukazhukundram Bypass Road",
+      "roadClass": "secondary",
+      "alignmentRole": "SH58_RURAL_STATE_HIGHWAY",
+      "coordinate": [
+        80.0705306,
+        12.6116365
+      ],
+      "trafficAvailable": true,
+      "status": "LIVE_DATA",
+      "currentSpeedKmh": 55,
+      "freeFlowSpeedKmh": 55,
+      "confidence": 0.5,
+      "congestionLevel": "GREEN",
+      "lastUpdated": "2026-12-17T14:52:51.317Z"
+    },
+    {
+      "roadKey": "way/827564896",
+      "roadName": "Chengalpattu - Thiruporur Road",
+      "roadClass": "secondary",
+      "alignmentRole": "SH58_RURAL_STATE_HIGHWAY",
+      "coordinate": [
+        80.002955,
+        12.6752331
+      ],
+      "trafficAvailable": true,
+      "status": "LIVE_DATA",
+      "currentSpeedKmh": 23,
+      "freeFlowSpeedKmh": 23,
+      "confidence": 0.5,
+      "congestionLevel": "GREEN",
+      "lastUpdated": "2026-12-17T14:52:51.523Z"
+    }
+  ]
+}

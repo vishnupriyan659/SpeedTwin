@@ -1,7 +1,12 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { NavLink, Link, useLocation } from 'react-router-dom';
 import {
   Map,
+  Gauge,
+  Compass,
+  ShieldCheck,
+  Signpost,
+  Moon,
   ClipboardCheck,
   Sliders,
   Database,
@@ -13,29 +18,37 @@ import {
   RefreshCw,
   Plus,
   Navigation,
-  Compass,
   Building2,
-  Activity
+  Activity,
+  Server
 } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore.js';
 import { PROVENANCE_META, TIER_LABELS } from '../utils/formatters.js';
 import { corridorApi } from '../api/client.js';
 
-const AUTHORITY_NAV_ITEMS = [
-  { to: '/', label: 'Corridor Map', icon: Map },
-  { to: '/chennai', label: 'Chennai Pilot', icon: Activity },
+const PS1_MODULE_NAV = [
+  { to: '/', label: 'Rural Command Centre', icon: Map },
+  { to: '/speed-intelligence', label: '1. Speed Intelligence', icon: Gauge },
+  { to: '/roadaudit', label: '2. RoadAudit', icon: Compass },
+  { to: '/speedguard', label: '3. SpeedGuard', icon: ShieldCheck },
+  { to: '/signaudit', label: '4. SignAudit AI', icon: Signpost },
+  { to: '/nightsight', label: '5. NightSight', icon: Moon }
+];
+
+const OPERATIONS_NAV = [
   { to: '/explorer', label: 'Dynamic Explorer', icon: Compass },
   { to: '/verification', label: 'Verification Queue', icon: ClipboardCheck },
   { to: '/scenarios', label: 'Scenarios & Budget', icon: Sliders },
-  { to: '/datasets', label: 'Datasets & Ingestion', icon: Database },
+  { to: '/datasets', label: 'Datasets & Crashes', icon: Database },
   { to: '/validation', label: 'Scientific Validation', icon: FlaskConical },
   { to: '/reports', label: 'Reports & Audit', icon: FileText },
-  { to: '/settings', label: 'Settings & Rules', icon: Settings }
+  { to: '/settings', label: 'Settings', icon: Settings }
 ];
 
 export default function Layout({ children }) {
   const location = useLocation();
   const isLiveDriveMode = location.pathname.startsWith('/drive');
+  const isChennaiDemo = location.pathname.startsWith('/chennai');
 
   const {
     corridors,
@@ -50,6 +63,7 @@ export default function Layout({ children }) {
     fetchCorridors
   } = useAppStore();
 
+  const [dbMode, setDbMode] = useState(null);
   const [showNewCorridorModal, setShowNewCorridorModal] = useState(false);
   const [newCorr, setNewCorr] = useState({
     name: '',
@@ -59,6 +73,13 @@ export default function Layout({ children }) {
     fetchLiveOsm: false
   });
   const [creating, setCreating] = useState(false);
+
+  useEffect(() => {
+    corridorApi
+      .health()
+      .then((h) => setDbMode(h?.database?.mode || null))
+      .catch(() => {});
+  }, []);
 
   const activeCorridor =
     mapBundle?.corridor || corridors.find((c) => c._id === activeCorridorId) || null;
@@ -96,57 +117,46 @@ export default function Layout({ children }) {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#070c18] text-slate-100">
+    <div className="min-h-screen flex flex-col bg-[#0B1220] text-[#F8FAFC]">
       {/* Top Header */}
-      <header className="sticky top-0 z-40 border-b border-slate-800/90 bg-[#0b1220]/95 backdrop-blur">
-        <div className="max-w-[1600px] mx-auto px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <header className="sticky top-0 z-40 border-b border-slate-800/90 bg-[#0B1220]/95 backdrop-blur">
+        <div className="max-w-[1640px] mx-auto px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex items-center gap-3 flex-wrap">
             <Link to="/" className="flex items-center gap-2.5">
               <div className="h-9 w-9 rounded-lg bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-emerald-400 font-bold text-sm">
-                ST8
+                ST9
               </div>
               <div>
                 <div className="flex items-center gap-2">
                   <span className="font-bold tracking-tight text-slate-50 text-base">
-                    SpeedTwin v8
+                    SpeedTwin v9
                   </span>
-                  <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300 border border-slate-700">
-                    LIVE INTELLIGENCE
+                  <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                    PS1 RURAL &amp; HIGHWAY SAFETY
                   </span>
                 </div>
                 <p className="text-[11px] text-slate-400 leading-tight hidden sm:block">
-                  Safer Roads. Smarter Speeds. Real-Time Intelligence.
+                  Detect the Risk. Adapt the Speed. Prevent the Crash.
                 </p>
               </div>
             </Link>
 
-            {/* Primary Mode Switcher (Mode A / Chennai City Pilot / Mode B) */}
+            {/* Primary Mode Switcher */}
             <div
               role="group"
               aria-label="Application Mode Switcher"
-              className="inline-flex rounded-lg bg-slate-900 border border-slate-700/80 p-0.5"
+              className="inline-flex rounded-lg bg-[#111C2E] border border-slate-700/80 p-0.5"
             >
               <Link
                 to="/"
                 className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold transition ${
-                  !isLiveDriveMode && !location.pathname.startsWith('/chennai')
+                  !isLiveDriveMode && !isChennaiDemo
                     ? 'bg-emerald-600 text-white shadow'
                     : 'text-slate-300 hover:text-white'
                 }`}
               >
                 <Building2 className="w-3.5 h-3.5" />
-                <span>Authority</span>
-              </Link>
-              <Link
-                to="/chennai"
-                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold transition ${
-                  location.pathname.startsWith('/chennai')
-                    ? 'bg-amber-600 text-white shadow'
-                    : 'text-slate-300 hover:text-white'
-                }`}
-              >
-                <Activity className="w-3.5 h-3.5" />
-                <span>Chennai Pilot</span>
+                <span>Rural Authority</span>
               </Link>
               <Link
                 to="/drive"
@@ -159,10 +169,22 @@ export default function Layout({ children }) {
                 <Navigation className="w-3.5 h-3.5" />
                 <span>Live Drive</span>
               </Link>
+              <Link
+                to="/chennai"
+                title="Secondary Urban Scalability Demonstration (Chennai Live Traffic)"
+                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold transition ${
+                  isChennaiDemo
+                    ? 'bg-amber-600 text-white shadow'
+                    : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                <Activity className="w-3.5 h-3.5" />
+                <span>Urban Scalability Demo</span>
+              </Link>
             </div>
           </div>
 
-          {/* Corridor Selector & Provenance Badges (Mode A) */}
+          {/* Corridor Selector, DB Mode & Provenance Badges */}
           {!isLiveDriveMode ? (
             <div className="flex flex-wrap items-center gap-2">
               <div className="flex items-center gap-1.5">
@@ -170,7 +192,7 @@ export default function Layout({ children }) {
                   aria-label="Active Highway Corridor"
                   value={activeCorridorId || ''}
                   onChange={(e) => selectCorridor(e.target.value)}
-                  className="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-100 focus:outline-none focus:border-emerald-500 max-w-[260px] sm:max-w-[330px]"
+                  className="bg-[#111C2E] border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-100 focus:outline-none focus:border-emerald-500 max-w-[260px] sm:max-w-[330px]"
                 >
                   {corridors.length === 0 && <option value="">Loading corridors...</option>}
                   {corridors.map((c) => (
@@ -183,16 +205,30 @@ export default function Layout({ children }) {
                 <button
                   type="button"
                   onClick={() => setShowNewCorridorModal(true)}
-                  title="Ingest New Corridor from OSM BBox"
-                  className="p-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-emerald-500/60 text-slate-300 hover:text-emerald-300 transition"
+                  title="Ingest New Rural Corridor from OSM BBox"
+                  className="p-1.5 rounded-lg bg-[#111C2E] border border-slate-700 hover:border-emerald-500/60 text-slate-300 hover:text-emerald-300 transition"
                 >
                   <Plus className="w-4 h-4" />
                 </button>
               </div>
 
+              {dbMode && (
+                <span
+                  title={`Active MongoDB runtime mode: ${dbMode}`}
+                  className={`hidden xl:inline-flex items-center gap-1 text-[10.5px] font-mono px-2 py-1 rounded-full border ${
+                    dbMode === 'primary_mongodb'
+                      ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-300'
+                      : 'bg-slate-900 border-slate-700 text-slate-300'
+                  }`}
+                >
+                  <Server className="w-3 h-3" />
+                  {dbMode === 'primary_mongodb' ? 'Atlas Cloud DB' : 'Dev Fallback DB'}
+                </span>
+              )}
+
               {activeCorridor && (
-                <div className="hidden md:flex items-center gap-2">
-                  <span className="text-[11px] font-medium px-2.5 py-1 rounded-full border bg-slate-900 border-slate-700 text-slate-200">
+                <div className="hidden md:flex items-center gap-1.5">
+                  <span className="text-[11px] font-medium px-2 py-1 rounded-full border bg-[#111C2E] border-slate-700 text-slate-200">
                     {TIER_LABELS[activeCorridor.evidenceTier] || 'Tier 0'}
                   </span>
                   <span
@@ -216,7 +252,7 @@ export default function Layout({ children }) {
                         : 'Highway Safety Engineer'
                   )
                 }
-                className="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-slate-300 focus:outline-none focus:border-emerald-500 hidden sm:block"
+                className="bg-[#111C2E] border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-slate-300 focus:outline-none focus:border-emerald-500 hidden sm:block"
               >
                 <option value="engineer">Role: Safety Engineer</option>
                 <option value="authority_reviewer">Role: PWD/NHAI Reviewer</option>
@@ -226,8 +262,15 @@ export default function Layout({ children }) {
           ) : (
             <div className="flex items-center gap-2 text-xs">
               <Link
+                to="/speedguard"
+                className="px-2.5 py-1.5 rounded-lg bg-[#111C2E] border border-slate-700 text-slate-200 hover:border-emerald-500/60 flex items-center gap-1.5"
+              >
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Offline Safety Packs</span>
+              </Link>
+              <Link
                 to="/explorer"
-                className="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 hover:border-cyan-500/60 flex items-center gap-1.5"
+                className="px-2.5 py-1.5 rounded-lg bg-[#111C2E] border border-slate-700 text-slate-200 hover:border-cyan-500/60 flex items-center gap-1.5"
               >
                 <Compass className="w-3.5 h-3.5 text-cyan-400" />
                 <span>Road Explorer</span>
@@ -236,18 +279,37 @@ export default function Layout({ children }) {
           )}
         </div>
 
-        {/* Mode A Navigation Strip */}
+        {/* Grouped Navigation Strip (PS1 5 Modules + Operations & Validation) */}
         {!isLiveDriveMode && (
-          <nav className="max-w-[1600px] mx-auto px-3 sm:px-4 flex items-center gap-1 overflow-x-auto border-t border-slate-800/70">
-            {AUTHORITY_NAV_ITEMS.map(({ to, label, icon: Icon }) => (
+          <nav className="max-w-[1640px] mx-auto px-3 sm:px-4 flex items-center gap-1 overflow-x-auto border-t border-slate-800/80">
+            {PS1_MODULE_NAV.map(({ to, label, icon: Icon }) => (
               <NavLink
                 key={to}
                 to={to}
                 end={to === '/'}
                 className={({ isActive }) =>
-                  `flex items-center gap-1.5 px-3 py-2 text-xs font-medium border-b-2 whitespace-nowrap transition ${
+                  `flex items-center gap-1.5 px-2.5 py-2 text-xs font-semibold border-b-2 whitespace-nowrap transition ${
                     isActive
-                      ? 'border-emerald-400 text-emerald-300 bg-emerald-500/5'
+                      ? 'border-emerald-400 text-emerald-300 bg-emerald-500/10'
+                      : 'border-transparent text-slate-300 hover:text-white hover:bg-slate-800/40'
+                  }`
+                }
+              >
+                <Icon className="w-3.5 h-3.5" />
+                <span>{label}</span>
+              </NavLink>
+            ))}
+
+            <span className="mx-1.5 h-4 w-px bg-slate-700 shrink-0" />
+
+            {OPERATIONS_NAV.map(({ to, label, icon: Icon }) => (
+              <NavLink
+                key={to}
+                to={to}
+                className={({ isActive }) =>
+                  `flex items-center gap-1.5 px-2.5 py-2 text-xs font-medium border-b-2 whitespace-nowrap transition ${
+                    isActive
+                      ? 'border-cyan-400 text-cyan-300 bg-cyan-500/10'
                       : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
                   }`
                 }
@@ -259,7 +321,7 @@ export default function Layout({ children }) {
           </nav>
         )}
 
-        {/* Non-Dismissible Synthetic Demo Banner (Mode A) */}
+        {/* Non-Dismissible Synthetic Demo Banner */}
         {isSynthetic && (
           <div className="bg-purple-950/90 border-t border-purple-500/50 px-4 py-1.5 text-xs text-purple-100 flex items-center justify-center gap-2">
             <AlertTriangle className="w-4 h-4 text-purple-300 shrink-0" />
@@ -288,20 +350,21 @@ export default function Layout({ children }) {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-4 py-4">{children}</main>
+      <main className="flex-1 max-w-[1640px] w-full mx-auto px-3 sm:px-4 py-4">{children}</main>
 
       {/* Mandatory Engineering Screening Disclaimer Footer */}
       <footer className="border-t border-slate-800/80 bg-[#090f1d] py-3 px-4 text-[11px] text-slate-400">
-        <div className="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
+        <div className="max-w-[1640px] mx-auto flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <ShieldAlert className="w-4 h-4 text-amber-400 shrink-0" />
             <span>
-              <strong>Engineering &amp; Safety Notice:</strong> SpeedTwin v8 provides preliminary safety benchmarks
-              and mapped hazard awareness—not legally enforceable limits or live obstacle/pedestrian detection.
+              <strong>Engineering &amp; Safety Notice:</strong> SpeedTwin v9 provides preliminary rural &amp; highway
+              safety benchmarks, engineering audit screening, and voluntary speed-compliance advisories — not legally
+              enforceable limits, certified iRAP star ratings, or automated traffic fines.
             </span>
           </div>
           <span className="text-slate-500">
-            Map &amp; network geometry © OpenStreetMap contributors (ODbL 1.0)
+            Map &amp; network geometry © OpenStreetMap contributors (ODbL 1.0) · Weather © Open-Meteo (CC-BY 4.0)
           </span>
         </div>
       </footer>
@@ -309,12 +372,12 @@ export default function Layout({ children }) {
       {/* New Corridor Modal */}
       {showNewCorridorModal && (
         <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-700 rounded-xl max-w-md w-full p-5 shadow-2xl">
+          <div className="bg-[#111C2E] border border-slate-700 rounded-xl max-w-md w-full p-5 shadow-2xl">
             <h3 className="text-base font-semibold text-slate-100 mb-1">
-              Ingest Highway Corridor from OpenStreetMap
+              Ingest Rural / Highway Corridor from OpenStreetMap
             </h3>
             <p className="text-xs text-slate-400 mb-4">
-              Provide a bounding box [minLng, minLat, maxLng, maxLat] to stitch and run the 18-stage pipeline.
+              Provide a bounding box [minLng, minLat, maxLng, maxLat] to stitch and run the unified SpeedTwin pipeline.
             </p>
             <form onSubmit={handleCreateCorridor} className="space-y-3">
               <div>
@@ -323,17 +386,17 @@ export default function Layout({ children }) {
                   required
                   value={newCorr.name}
                   onChange={(e) => setNewCorr({ ...newCorr, name: e.target.value })}
-                  placeholder="e.g., NH-32 Tindivanam Bypass Screening"
+                  placeholder="e.g., Villupuram–Arpisampalayam Rural Connector"
                   className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-100"
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs text-slate-300 mb-1">Highway Ref</label>
+                  <label className="block text-xs text-slate-300 mb-1">Highway / Road Ref</label>
                   <input
                     value={newCorr.highwayRef}
                     onChange={(e) => setNewCorr({ ...newCorr, highwayRef: e.target.value })}
-                    placeholder="NH-332 / SH-58"
+                    placeholder="NH-332 / SH-58 / MDR"
                     className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-100"
                   />
                 </div>

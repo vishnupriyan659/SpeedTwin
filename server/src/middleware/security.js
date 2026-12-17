@@ -29,6 +29,22 @@ export const uploadMiddleware = multer({
   }
 });
 
+export const imageUploadMiddleware = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: 5 * 1024 * 1024 // Strict 5 MB image limit
+  },
+  fileFilter: (_req, file, cb) => {
+    const allowedMime = ['image/jpeg', 'image/png', 'image/webp'];
+    const lower = (file.originalname || '').toLowerCase();
+    const extOk = ['.jpg', '.jpeg', '.png', '.webp'].some((ext) => lower.endsWith(ext));
+    if (!allowedMime.includes(file.mimetype) && !extOk) {
+      return cb(new Error('Unsupported image format. Only JPEG, PNG, and WebP road photographs are permitted.'));
+    }
+    cb(null, true);
+  }
+});
+
 /**
  * Optional Role-Based Header Guard (Section 41)
  * Reads x-speedtwin-role and x-api-key if present; defaults to engineer reviewer in demo mode

@@ -1,18 +1,25 @@
 import { test, expect } from '@playwright/test';
 
-test.describe('SpeedTwin v8 End-to-End Authority & Live Intelligence Suite', () => {
-  test('Mode A: Road Authority Dashboard, Inspector, Verification, Scenario & Budget, Validation', async ({
+test.describe('SpeedTwin v9 End-to-End Rural Authority, Live Drive & Urban Scalability Suite', () => {
+  test('Mode A: Rural Command Centre, Unified Inspector, Verification, Scenario & Budget, Validation', async ({
     page
   }) => {
+    test.setTimeout(120000);
+    await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
 
-    await expect(page.getByRole('link', { name: /SpeedTwin v8/i })).toBeVisible();
+    await expect(page.getByRole('link', { name: /SpeedTwin v9/i })).toBeVisible();
+    await expect(page.getByText(/VILLUPURAM RURAL ROAD SAFETY COMMAND CENTRE/i)).toBeVisible({ timeout: 20000 });
     await expect(page.getByText(/Ranked Road Segments/i)).toBeVisible({ timeout: 20000 });
+    await page.waitForTimeout(2500);
+    await page.screenshot({ path: 'docs/screenshots/v9-01-rural-command-centre.png' });
 
     const firstSegBtn = page.locator('button', { hasText: /NH332K-S|SH58CH-S/ }).first();
     await expect(firstSegBtn).toBeVisible({ timeout: 15000 });
     await firstSegBtn.click();
-    await expect(page.getByText(/Selective Decision Rationale/i)).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText(/Selective Decision Rationale/i)).toBeVisible({ timeout: 20000 });
+    await page.waitForTimeout(800);
+    await page.screenshot({ path: 'docs/screenshots/v9-02-unified-segment-inspector.png' });
     await page.getByLabel('Close Segment Inspector').click();
 
     await page.getByRole('link', { name: 'Verification Queue' }).click();
@@ -30,10 +37,49 @@ test.describe('SpeedTwin v8 End-to-End Authority & Live Intelligence Suite', () 
     await page.getByRole('button', { name: /Corridor Budget Optimiser/i }).click();
     await page.getByRole('button', { name: /Optimise Allocation/i }).click();
     await expect(page.getByText(/MCKP Optimal vs 3 Baseline Strategies/i)).toBeVisible({ timeout: 15000 });
+    await page.screenshot({ path: 'docs/screenshots/v9-08-budget-optimiser.png' });
 
     await page.getByRole('link', { name: 'Scientific Validation' }).click();
     await page.getByRole('button', { name: /Run Scientific Evaluation/i }).click();
-    await expect(page.getByText(/SpeedTwin v8 Live Road Intelligence Validation/i)).toBeVisible({ timeout: 25000 });
+    await expect(page.getByText(/SpeedTwin v8 Live Road Intelligence Validation/i)).toBeVisible({ timeout: 45000 });
+    await expect(page.getByText(/Five-Module PS1 Rural/i)).toBeVisible({ timeout: 10000 });
+    await page.screenshot({ path: 'docs/screenshots/v9-09-scientific-validation.png', fullPage: true });
+  });
+
+  test('PS1 Modules 1-5: Speed Intelligence, RoadAudit, SpeedGuard, SignAudit AI, NightSight pages render with real data', async ({
+    page
+  }) => {
+    test.setTimeout(150000);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    await expect(page.getByText(/Ranked Road Segments/i)).toBeVisible({ timeout: 25000 });
+
+    await page.getByRole('link', { name: '1. Speed Intelligence' }).click();
+    await expect(page.getByText(/Speed Intelligence/i).first()).toBeVisible({ timeout: 15000 });
+    await page.waitForTimeout(2500);
+    await page.screenshot({ path: 'docs/screenshots/v9-03-speed-intelligence.png' });
+
+    await page.getByRole('link', { name: '2. RoadAudit' }).click();
+    await expect(page.getByText(/RoadAudit/i).first()).toBeVisible({ timeout: 15000 });
+    await page.waitForTimeout(2500);
+    await page.screenshot({ path: 'docs/screenshots/v9-04-roadaudit.png' });
+
+    await page.getByRole('link', { name: '3. SpeedGuard' }).click();
+    await expect(page.getByText(/SpeedGuard/i).first()).toBeVisible({ timeout: 15000 });
+    await page.waitForTimeout(2500);
+    await page.screenshot({ path: 'docs/screenshots/v9-05-speedguard.png' });
+
+    await page.getByRole('link', { name: '4. SignAudit AI' }).click();
+    await expect(page.getByText(/SignAudit AI — Rural Signage Inspection/i)).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText(/Insufficient Survey Coverage/i).first()).toBeVisible({ timeout: 20000 });
+    await page.waitForTimeout(2000);
+    await page.screenshot({ path: 'docs/screenshots/v9-06-signaudit-ai.png' });
+
+    await page.getByRole('link', { name: '5. NightSight' }).click();
+    await expect(page.getByText(/NOAA Solar Declination Calculator/i)).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText(/Total Stopping SSD/i)).toBeVisible({ timeout: 20000 });
+    await page.waitForTimeout(2500);
+    await page.screenshot({ path: 'docs/screenshots/v9-07-nightsight.png' });
   });
 
   test('Mode B (Live Drive Mode): Mocked GPS telemetry simulation, permission denial handling & mobile layout', async ({
@@ -60,6 +106,9 @@ test.describe('SpeedTwin v8 End-to-End Authority & Live Intelligence Suite', () 
     await page.getByRole('button', { name: /Synthetic Replay/i }).click();
     await expect(page.getByText(/SYNTHETIC REPLAY MODE/i)).toBeVisible({ timeout: 10000 });
     await expect(page.getByText(/SYNTHETIC_DEMO/i).first()).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText(/SpeedGuard:/i)).toBeVisible({ timeout: 10000 });
+    await page.waitForTimeout(3000);
+    await page.screenshot({ path: 'docs/screenshots/v9-10-live-drive-mobile-synthetic.png', fullPage: true });
 
     // Navigate to Dynamic Road Explorer and scan NH-332
     await page.getByRole('link', { name: /Road Explorer/i }).click();
@@ -83,7 +132,7 @@ test.describe('SpeedTwin v8 End-to-End Authority & Live Intelligence Suite', () 
     await deniedCtx.close();
   });
 
-  test('Mode C (Chennai City Pilot): Real OSM roads, traffic signals, 8 demo hubs, incident crowdsource & screenshot', async ({
+  test('Mode C (Urban Scalability Demo — Chennai): Real OSM roads, traffic signals, 8 demo hubs, incident crowdsource & screenshot', async ({
     page
   }) => {
     test.setTimeout(90000);

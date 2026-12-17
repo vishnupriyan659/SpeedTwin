@@ -9,6 +9,7 @@
     "start": "node src/index.js"
   },
   "dependencies": {
+    "@tensorflow-models/coco-ssd": "^2.2.3",
     "@tensorflow/tfjs": "^4.22.0",
     "@turf/turf": "^7.2.0",
     "axios": "^1.7.9",
@@ -18,14 +19,17 @@
     "express": "^4.21.2",
     "express-rate-limit": "^7.5.0",
     "helmet": "^8.0.0",
+    "jpeg-js": "^0.4.4",
     "jstat": "^1.9.6",
     "mathjs": "^14.2.1",
     "mongodb-memory-server": "^10.1.4",
     "mongoose": "^8.10.1",
     "multer": "^1.4.5-lts.1",
     "pdfkit": "^0.16.0",
+    "pngjs": "^7.0.0",
     "seedrandom": "^3.0.5",
     "socket.io": "^4.8.4",
+    "tesseract.js": "^7.0.0",
     "zod": "^3.24.2"
   }
 }

@@ -143,7 +143,7 @@ export async function fetchTrafficFlowForPoint({
 
     if (status.tomtomConfigured) {
       await throttleGap();
-      const url = `https://api.tomtom.com/traffic/services/4/flowSegmentData/absolute/10/json`;
+      const url = `https://api.tomtom.com/traffic/services/4/flowSegmentData/absolute/14/json`;
       const res = await axios.get(url, {
         params: {
           key: env.TOMTOM_API_KEY.trim(),
@@ -154,7 +154,24 @@ export async function fetchTrafficFlowForPoint({
       });
 
       const seg = res.data?.flowSegmentData;
-      if (seg && Number.isFinite(Number(seg.currentSpeed))) {
+      const polyCoords =
+        seg?.coordinates?.coordinate?.map((c) => [Number(c.longitude), Number(c.latitude)]) || null;
+      let snapDistMetres = 0;
+      if (polyCoords && polyCoords.length >= 2) {
+        try {
+          snapDistMetres =
+            turf.pointToLineDistance(
+              turf.point([Number(lng), Number(lat)]),
+              turf.lineString(polyCoords),
+              { units: 'kilometers' }
+            ) * 1000;
+        } catch {
+          snapDistMetres = 0;
+        }
+      }
+
+      // Reject distant highway snaps (>90m) so unmonitored rural village lanes honestly report LIVE_TRAFFIC_UNAVAILABLE
+      if (seg && Number.isFinite(Number(seg.currentSpeed)) && snapDistMetres <= 90) {
         const cong = classifyCongestionLevel(seg.currentSpeed, seg.freeFlowSpeed, Boolean(seg.roadClosure));
         const delaySec =
           Number.isFinite(Number(seg.currentTravelTime)) &&

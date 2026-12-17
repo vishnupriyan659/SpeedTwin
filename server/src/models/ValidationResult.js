@@ -13,6 +13,7 @@ const validationResultSchema = new mongoose.Schema(
     budgetStrategyComparison: { type: mongoose.Schema.Types.Mixed, required: true },
     ablationStudies: [{ type: mongoose.Schema.Types.Mixed }],
     liveIntelligenceMetrics: { type: mongoose.Schema.Types.Mixed, default: {} },
+    ps1FiveModuleValidation: { type: mongoose.Schema.Types.Mixed, default: {} },
     limitations: [{ type: String }]
   },
   { timestamps: true }
