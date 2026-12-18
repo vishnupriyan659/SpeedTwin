@@ -501,85 +501,88 @@ export default function RuralCommandCentrePage() {
         <div className="lg:col-span-9 relative rounded-xl border border-slate-800 overflow-hidden bg-slate-950 h-[560px] sm:h-[650px]">
           <div ref={mapContainerRef} className="w-full h-full" />
 
-          {/* Floating Top-Left: 5 Primary PS1 Layer Switcher */}
-          <div className="absolute top-3 left-3 z-10 max-w-[92%] rounded-xl bg-[#0B1220]/92 backdrop-blur border border-slate-700/85 p-2 shadow-xl space-y-2">
-            <div className="flex items-center gap-1 flex-wrap">
-              {PRIMARY_PS1_LAYERS.map(({ id, label, icon: Icon }) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => setActiveLayer(id)}
-                  className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition ${
-                    activeLayer === id
-                      ? 'bg-cyan-600 text-white shadow'
-                      : 'bg-slate-900/90 text-slate-300 hover:text-white border border-slate-800'
-                  }`}
-                >
-                  <Icon className="w-3.5 h-3.5" />
-                  <span>{label}</span>
-                </button>
-              ))}
-            </div>
-            <div className="flex items-center gap-2.5 text-[10px] text-slate-300 flex-wrap px-1">
-              <span className="text-slate-400 flex items-center gap-1">
-                <Layers className="w-3 h-3" /> Overlays:
-              </span>
-              {[
-                { key: 'regionalNetwork', label: 'Villupuram Rural Net' },
-                { key: 'transitionZones', label: `Transition Gateways (${metrics.transitionZonesCount ?? 0})` },
-                { key: 'signsAndPois', label: 'Schools & Signs' },
-                { key: 'crashes', label: `Crashes (${metrics.historicalCrashesCount ?? 0})` },
-                { key: 'trafficTiles', label: 'TomTom Flow Tiles' }
-              ].map((ov) => (
-                <label key={ov.key} className="inline-flex items-center gap-1 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={overlays[ov.key]}
-                    onChange={(e) => setOverlays((p) => ({ ...p, [ov.key]: e.target.checked }))}
-                  />
-                  <span>{ov.label}</span>
-                </label>
-              ))}
-            </div>
-          </div>
-
-          {/* Floating Top-Right: Solar Day/Night Scenario & Live Weather */}
-          <div className="absolute top-3 right-3 z-10 hidden sm:flex flex-col items-end gap-1.5">
-            <div className="rounded-xl bg-[#0B1220]/92 backdrop-blur border border-slate-700/85 px-2.5 py-1.5 flex items-center gap-1.5 text-[11px]">
-              <Sun className="w-3.5 h-3.5 text-amber-400" />
-              <span className="text-slate-400">Lighting:</span>
-              {['ACTUAL', 'DAYTIME', 'TWILIGHT', 'NIGHTTIME'].map((mode) => (
-                <button
-                  key={mode}
-                  type="button"
-                  onClick={() => setDaylightScenario(mode)}
-                  className={`px-2 py-0.5 rounded text-[10px] font-semibold ${
-                    daylightScenario === mode
-                      ? 'bg-amber-500/25 text-amber-200 border border-amber-400/50'
-                      : 'text-slate-400 hover:text-slate-200'
-                  }`}
-                >
-                  {mode === 'ACTUAL' ? `Actual (${bundle?.daylightContext?.actualCondition || 'SOLAR'})` : mode}
-                </button>
-              ))}
+          {/* Non-Overlapping Responsive Top Map HUD (5 Primary PS1 Layers + Solar/Weather Controls) */}
+          <div className="absolute top-3 left-3 right-3 z-10 pointer-events-none flex flex-wrap items-start justify-between gap-2">
+            {/* 5 Primary PS1 Layer Switcher */}
+            <div className="pointer-events-auto rounded-xl bg-[#0B1220]/95 backdrop-blur border border-slate-700/90 p-2 shadow-xl space-y-2">
+              <div className="flex items-center gap-1 flex-wrap">
+                {PRIMARY_PS1_LAYERS.map(({ id, label, icon: Icon }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setActiveLayer(id)}
+                    className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition ${
+                      activeLayer === id
+                        ? 'bg-cyan-600 text-white shadow'
+                        : 'bg-slate-900/90 text-slate-300 hover:text-white border border-slate-800'
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5" />
+                    <span>{label}</span>
+                  </button>
+                ))}
+              </div>
+              <div className="flex items-center gap-2.5 text-[10px] text-slate-300 flex-wrap px-1">
+                <span className="text-slate-400 flex items-center gap-1">
+                  <Layers className="w-3 h-3" /> Overlays:
+                </span>
+                {[
+                  { key: 'regionalNetwork', label: 'Villupuram Rural Net' },
+                  { key: 'transitionZones', label: `Transition Gateways (${metrics.transitionZonesCount ?? 0})` },
+                  { key: 'signsAndPois', label: 'Schools & Signs' },
+                  { key: 'crashes', label: `Crashes (${metrics.historicalCrashesCount ?? 0})` },
+                  { key: 'trafficTiles', label: 'TomTom Flow Tiles' }
+                ].map((ov) => (
+                  <label key={ov.key} className="inline-flex items-center gap-1 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={overlays[ov.key]}
+                      onChange={(e) => setOverlays((p) => ({ ...p, [ov.key]: e.target.checked }))}
+                    />
+                    <span>{ov.label}</span>
+                  </label>
+                ))}
+              </div>
             </div>
 
-            <div className="rounded-lg bg-[#0B1220]/90 border border-slate-800 px-2.5 py-1 text-[10px] text-slate-300 flex items-center gap-2">
-              <CloudRain className="w-3.5 h-3.5 text-cyan-400" />
-              <span>
-                Open-Meteo: <strong>{bundle?.weather?.conditionLabel || 'Loading'}</strong>
-                {bundle?.weather?.temperatureC != null ? ` · ${bundle.weather.temperatureC}°C` : ''}
-                {' · '}Rural TomTom Coverage:{' '}
-                <strong>
-                  {bundle?.ruralTrafficCoverage?.segmentsWithLiveCoverage ?? 0}/
-                  {bundle?.ruralTrafficCoverage?.segmentsTested ?? 0} probes
-                </strong>
-              </span>
+            {/* Solar Day/Night Scenario & Live Weather */}
+            <div className="pointer-events-auto hidden sm:flex flex-col items-end gap-1.5 ml-auto">
+              <div className="rounded-xl bg-[#0B1220]/95 backdrop-blur border border-slate-700/90 px-2.5 py-1.5 flex items-center gap-1.5 text-[11px]">
+                <Sun className="w-3.5 h-3.5 text-amber-400" />
+                <span className="text-slate-400">Lighting:</span>
+                {['ACTUAL', 'DAYTIME', 'TWILIGHT', 'NIGHTTIME'].map((mode) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    onClick={() => setDaylightScenario(mode)}
+                    className={`px-2 py-0.5 rounded text-[10px] font-semibold ${
+                      daylightScenario === mode
+                        ? 'bg-amber-500/25 text-amber-200 border border-amber-400/50'
+                        : 'text-slate-400 hover:text-slate-200'
+                    }`}
+                  >
+                    {mode === 'ACTUAL' ? `Actual (${bundle?.daylightContext?.actualCondition || 'SOLAR'})` : mode}
+                  </button>
+                ))}
+              </div>
+
+              <div className="rounded-lg bg-[#0B1220]/90 border border-slate-800 px-2.5 py-1 text-[10px] text-slate-300 flex items-center gap-2">
+                <CloudRain className="w-3.5 h-3.5 text-cyan-400" />
+                <span>
+                  Open-Meteo: <strong>{bundle?.weather?.conditionLabel || 'Loading'}</strong>
+                  {bundle?.weather?.temperatureC != null ? ` · ${bundle.weather.temperatureC}°C` : ''}
+                  {' · '}Rural TomTom Coverage:{' '}
+                  <strong>
+                    {bundle?.ruralTrafficCoverage?.segmentsWithLiveCoverage ?? 0}/
+                    {bundle?.ruralTrafficCoverage?.segmentsTested ?? 0} probes
+                  </strong>
+                </span>
+              </div>
             </div>
           </div>
 
           {/* Floating Bottom-Right Legend */}
-          <div className="absolute bottom-3 left-36 z-10 hidden md:flex items-center gap-3 rounded-lg bg-[#0B1220]/92 border border-slate-700/80 px-3 py-1.5 text-[10px] text-slate-300">
+          <div className="absolute bottom-9 left-3 z-10 hidden md:flex flex-wrap items-center gap-3 rounded-lg bg-[#0B1220]/95 border border-slate-700/90 px-3 py-1.5 text-[10px] text-slate-200 shadow-lg">
             <Dot color="#EF4444" label="Priority / High Risk" />
             <Dot color="#F59E0B" label="Verify First / Transition" />
             <Dot color="#10B981" label="Monitor / Confirmed" />

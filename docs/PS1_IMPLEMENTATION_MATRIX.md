@@ -1,0 +1,31 @@
+# SpeedTwin v9 — PS1 Implementation & Verification Matrix
+
+Status taxonomy used across SpeedTwin v9:
+- `IMPLEMENTED_AND_VERIFIED` — Built in MERN codebase and verified via automated unit, integration, or Playwright E2E tests.
+- `IMPLEMENTED_NOT_FIELD_VALIDATED` — Software pipeline and mathematical logic verified, awaiting multi-vehicle physical roadside / instrumented field benchmark dataset.
+- `NOT_EVALUATED` — Metric intentionally withheld until sufficient independent real-world ground-truth samples exist (`n >= 20` speed reference pairs or labelled field survey benchmark).
+
+| PS1 Focus Area | Capability / Sub-System | Backend Service & Models | Frontend View | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| **1. Speed Management** | Rural TomTom Flow v4 coverage audit (`zoom=14`, `<= 90 m` snap gate; `13/18` covered, `5/18` `LIVE_TRAFFIC_UNAVAILABLE`) | `speedIntelligenceService.js` | `/speed-intelligence`, `/` | `IMPLEMENTED_AND_VERIFIED` |
+| **1. Speed Management** | 6-category speed separation (Verified Legal, OSM Recorded, Live GPS, Provider Flow, Bayesian Operating Speed, Candidate Benchmark) | `speedIntelligenceService.js`, `PostedSpeedLimit` | `UnifiedSegmentDrawer.jsx`, `/speed-intelligence` | `IMPLEMENTED_AND_VERIFIED` |
+| **1. Speed Management** | Continuous Speed Zone grouping (suppressing 100 m segment-by-segment speed oscillation) | `generateContinuousSpeedZones` | `/speed-intelligence` | `IMPLEMENTED_AND_VERIFIED` |
+| **1. Speed Management** | High-to-low Speed Transition Zone detection (`>= 15 km/h` approach drop) | `TransitionZone`, `generateAndPersistTransitionZones` | `/speed-intelligence`, `/` | `IMPLEMENTED_AND_VERIFIED` |
+| **1. Speed Management** | Held-out field radar vs predicted rural operating speed MAE/RMSE | `validationService.js` | `/validation` | `NOT_EVALUATED` (awaiting `>= 20` independent field radar/GPS pairs) |
+| **2. Road Design** | Villupuram April 2025 4-lane NH-332 bypass vs bypassed settlement highway & rural connector classification (`962` OSM roads, `324.88 km`) | `expandVillupuramRuralPilot.mjs`, `roadAuditService.js` | `/`, `/roadaudit` | `IMPLEMENTED_AND_VERIFIED` |
+| **2. Road Design** | Horizontal curve, successive curve, hairpin & junction topology screening (`CONFIRMED_ABSENT` vs `UNKNOWN` missing evidence) | `evaluateSegmentRoadAudit`, `RoadDesignAssessment` | `/roadaudit`, `UnifiedSegmentDrawer.jsx` | `IMPLEMENTED_AND_VERIFIED` |
+| **2. Road Design** | Geotagged photo/video-frame RoadAudit survey ingestion propagating into `RoadSegment` & `EvidenceRecord` | `RoadSurvey`, `RoadImageEvidence`, `submitRoadAuditSurvey` | `/roadaudit` | `IMPLEMENTED_AND_VERIFIED` |
+| **2. Road Design** | Before/after hypothetical engineering design simulator & CSV audit export | `InterventionScenario`, `runBeforeAfterDesignSimulation` | `/roadaudit` | `IMPLEMENTED_AND_VERIFIED` |
+| **3. Low-Cost Enforcement** | Cooldown-gated `POSTED_LIMIT_EXCEEDED` vs `ADVISORY_BENCHMARK_EXCEEDED` vs `POSTED_LIMIT_UNKNOWN` + speed-sensitive lead distance | `evaluateSpeedComplianceAlert`, `computeSpeedSensitiveWarningDistance` | `/drive`, `/speedguard` | `IMPLEMENTED_AND_VERIFIED` |
+| **3. Low-Cost Enforcement** | Virtual average-speed checkpoints (`v = d/t * 3.6`) with route deviation, GPS gap (`> 35 s`), and accuracy (`> 55 m`) quality gates | `VirtualSpeedCheckpoint`, `SpeedComplianceObservation` | `/speedguard` | `IMPLEMENTED_AND_VERIFIED` |
+| **3. Low-Cost Enforcement** | Independent-journey compliance analytics (20 pings from 1 phone = 1 journey; `< 3` journeys = `INSUFFICIENT_DATA_NEUTRAL`) | `SpeedComplianceStatistics`, `computeCorridorComplianceAnalytics` | `/speedguard`, `/` | `IMPLEMENTED_AND_VERIFIED` |
+| **3. Low-Cost Enforcement** | Low-cost patrol beat resource optimiser vs 3 baselines (uniform, highest-speeding, highest-infra-risk) | `EnforcementPlan`, `optimiseEnforcementAllocation` | `/speedguard` | `IMPLEMENTED_AND_VERIFIED` |
+| **3. Low-Cost Enforcement** | ODbL-clean IndexedDB offline rural corridor safety pack + Service Worker app-shell cache | `offlineSafetyDb.js`, `client/public/sw.js` | `/speedguard`, `/drive` | `IMPLEMENTED_AND_VERIFIED` |
+| **4. Signage** | Pretrained TF.js COCO-SSD (`lite_mobilenet_v2`) + `jpeg-js`/`pngjs` tensor decoding + `tesseract.js` speed-limit digit OCR | `cvDetectionService.js`, `signAuditService.js` | `/signaudit` | `IMPLEMENTED_NOT_FIELD_VALIDATED` |
+| **4. Signage** | Mandatory human verification gate (`PENDING_HUMAN_VERIFICATION` -> `SIGN_VERIFIED`) & sample-demo isolation (`isSampleDemo: true`) | `TrafficSignObservation`, `verifyTrafficSignObservation` | `/signaudit` | `IMPLEMENTED_AND_VERIFIED` |
+| **4. Signage** | Honest signage gap screening (`SIGN_NOT_OBSERVED` / `INSUFFICIENT_SURVEY_COVERAGE` vs `POSSIBLE_SIGNAGE_GAP`), maintenance tasks & PDF/CSV export | `SignageAudit`, `SignageMaintenanceTask` | `/signaudit` | `IMPLEMENTED_AND_VERIFIED` |
+| **5. Night Visibility** | NOAA solar declination sunrise/sunset/civil-twilight calculator (`Asia/Kolkata`) + scenario switcher (`ACTUAL`/`DAYTIME`/`TWILIGHT`/`NIGHTTIME`) | `computeSolarDaylightState` | `/nightsight`, `/` | `IMPLEMENTED_AND_VERIFIED` |
+| **5. Night Visibility** | Live Open-Meteo rural weather integration (CC-BY 4.0) with 30-minute MongoDB cache & atmospheric-visibility ≠ SSD caveat | `WeatherObservation`, `fetchRuralWeatherIntelligence` | `/nightsight`, `/` | `IMPLEMENTED_AND_VERIFIED` |
+| **5. Night Visibility** | Evidence-honest lighting classification (`LIGHTING_UNKNOWN` default when `lit=*` unmapped) & multi-factor night risk without blanket multiplier | `NightVisibilityAssessment`, `evaluateSegmentNightVisibility` | `/nightsight`, `UnifiedSegmentDrawer.jsx` | `IMPLEMENTED_AND_VERIFIED` |
+| **5. Night Visibility** | Engineering Stopping Sight Distance (SSD) kinematic calculator (`v=V/3.6`, `d = v*t_r + v^2/(2*g*f)`) & road marking visual survey | `calculateStoppingSightDistance`, `RoadMarkingObservation` | `/nightsight` | `IMPLEMENTED_AND_VERIFIED` |
+| **Unified Engine** | De-correlated 5-Module Risk Fusion, 5-category MCKP Budget Optimiser (`country-packs/india.json`), and Authorised Historical Crash corroboration | `unifiedRiskEngineService.js`, `HistoricalCrashRecord` | `/`, `/scenarios`, `/datasets` | `IMPLEMENTED_AND_VERIFIED` |

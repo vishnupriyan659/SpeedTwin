@@ -216,13 +216,13 @@ export default function Layout({ children }) {
                 <span
                   title={`Active MongoDB runtime mode: ${dbMode}`}
                   className={`hidden xl:inline-flex items-center gap-1 text-[10.5px] font-mono px-2 py-1 rounded-full border ${
-                    dbMode === 'primary_mongodb'
+                    ['primary_mongodb', 'external_mongodb'].includes(dbMode)
                       ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-300'
                       : 'bg-slate-900 border-slate-700 text-slate-300'
                   }`}
                 >
                   <Server className="w-3 h-3" />
-                  {dbMode === 'primary_mongodb' ? 'Atlas Cloud DB' : 'Dev Fallback DB'}
+                  {['primary_mongodb', 'external_mongodb'].includes(dbMode) ? 'Atlas Cloud DB' : 'Dev Fallback DB'}
                 </span>
               )}
 

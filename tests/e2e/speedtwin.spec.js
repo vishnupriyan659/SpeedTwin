@@ -1,27 +1,33 @@
 import { test, expect } from '@playwright/test';
 
-test.describe('SpeedTwin v9 End-to-End Rural Authority, Live Drive & Urban Scalability Suite', () => {
-  test('Mode A: Rural Command Centre, Unified Inspector, Verification, Scenario & Budget, Validation', async ({
+test.describe('SpeedTwin v9 End-to-End Rural Authority, 5 PS1 Modules, Live Drive & Urban Scalability Suite', () => {
+  test('Mode A: Rural Command Centre, 5-Tab Unified Inspector, Night Layer, Verification, Budget, Crashes & Validation', async ({
     page
   }) => {
-    test.setTimeout(120000);
+    test.setTimeout(150000);
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
 
     await expect(page.getByRole('link', { name: /SpeedTwin v9/i })).toBeVisible();
-    await expect(page.getByText(/VILLUPURAM RURAL ROAD SAFETY COMMAND CENTRE/i)).toBeVisible({ timeout: 20000 });
-    await expect(page.getByText(/Ranked Road Segments/i)).toBeVisible({ timeout: 20000 });
-    await page.waitForTimeout(2500);
+    await expect(page.getByText(/VILLUPURAM RURAL ROAD SAFETY COMMAND CENTRE/i)).toBeVisible({ timeout: 25000 });
+    const firstSegBtn = page.locator('button', { hasText: /NH332K-S|SH58CH-S/ }).first();
+    await expect(firstSegBtn).toBeVisible({ timeout: 25000 });
+    await page.waitForTimeout(2200);
     await page.screenshot({ path: 'docs/screenshots/v9-01-rural-command-centre.png' });
 
-    const firstSegBtn = page.locator('button', { hasText: /NH332K-S|SH58CH-S/ }).first();
-    await expect(firstSegBtn).toBeVisible({ timeout: 15000 });
+    // Open Unified 5-Tab Segment Inspector
     await firstSegBtn.click();
     await expect(page.getByText(/Selective Decision Rationale/i)).toBeVisible({ timeout: 20000 });
-    await page.waitForTimeout(800);
+    await page.waitForTimeout(900);
     await page.screenshot({ path: 'docs/screenshots/v9-02-unified-segment-inspector.png' });
     await page.getByLabel('Close Segment Inspector').click();
 
+    // Switch Primary GIS Layer to 5. Night Visibility
+    await page.getByRole('button', { name: /5\. Night Visibility/i }).click();
+    await page.waitForTimeout(1200);
+    await page.screenshot({ path: 'docs/screenshots/v9-03-command-centre-night-layer.png' });
+
+    // Intelligent Field Verification Queue & Live Recalculation
     await page.getByRole('link', { name: 'Verification Queue' }).click();
     await expect(page.getByRole('heading', { name: /Intelligent Verification Queue/i })).toBeVisible();
     const verifyBtn = page.getByRole('button', { name: /Verify & Recalculate/i }).first();
@@ -29,7 +35,9 @@ test.describe('SpeedTwin v9 End-to-End Rural Authority, Live Drive & Urban Scala
     await verifyBtn.click();
     await page.getByRole('button', { name: /Confirm & Recalculate/i }).click();
     await expect(page.getByText(/Live Recalculation Complete/i)).toBeVisible({ timeout: 15000 });
+    await page.screenshot({ path: 'docs/screenshots/v9-13-verification-queue.png' });
 
+    // Scenarios & 5-Category MCKP Budget Optimiser
     await page.getByRole('link', { name: 'Scenarios & Budget' }).click();
     await page.getByRole('button', { name: /Run & Save What-If Scenario/i }).click();
     await expect(page.getByText(/HYPOTHETICAL SCENARIO SIMULATION/i).first()).toBeVisible({ timeout: 15000 });
@@ -37,55 +45,89 @@ test.describe('SpeedTwin v9 End-to-End Rural Authority, Live Drive & Urban Scala
     await page.getByRole('button', { name: /Corridor Budget Optimiser/i }).click();
     await page.getByRole('button', { name: /Optimise Allocation/i }).click();
     await expect(page.getByText(/MCKP Optimal vs 3 Baseline Strategies/i)).toBeVisible({ timeout: 15000 });
-    await page.screenshot({ path: 'docs/screenshots/v9-08-budget-optimiser.png' });
+    await page.screenshot({ path: 'docs/screenshots/v9-14-mckp-budget-optimiser.png' });
 
+    // Datasets & Authorised Historical Crash Alignment
+    await page.getByRole('link', { name: 'Datasets & Crashes' }).click();
+    await expect(page.getByRole('heading', { name: /Authorised Historical Crash Records/i })).toBeVisible({ timeout: 15000 });
+    await page.screenshot({ path: 'docs/screenshots/v9-15-datasets-crash-import.png' });
+
+    // Scientific Validation Suite (including Five-Module PS1 Verification Matrix)
     await page.getByRole('link', { name: 'Scientific Validation' }).click();
     await page.getByRole('button', { name: /Run Scientific Evaluation/i }).click();
     await expect(page.getByText(/SpeedTwin v8 Live Road Intelligence Validation/i)).toBeVisible({ timeout: 45000 });
-    await expect(page.getByText(/Five-Module PS1 Rural/i)).toBeVisible({ timeout: 10000 });
-    await page.screenshot({ path: 'docs/screenshots/v9-09-scientific-validation.png', fullPage: true });
+    await expect(page.getByText(/Five-Module PS1 Rural/i)).toBeVisible({ timeout: 15000 });
+    await page.screenshot({ path: 'docs/screenshots/v9-16-scientific-validation.png', fullPage: true });
   });
 
-  test('PS1 Modules 1-5: Speed Intelligence, RoadAudit, SpeedGuard, SignAudit AI, NightSight pages render with real data', async ({
+  test('PS1 Modules 1-5: Speed Intelligence, RoadAudit, SpeedGuard, SignAudit AI & NightSight interactive verification', async ({
     page
   }) => {
-    test.setTimeout(150000);
+    test.setTimeout(180000);
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
     await expect(page.getByText(/Ranked Road Segments/i)).toBeVisible({ timeout: 25000 });
 
+    // Module 1: Speed Intelligence
     await page.getByRole('link', { name: '1. Speed Intelligence' }).click();
     await expect(page.getByText(/Speed Intelligence/i).first()).toBeVisible({ timeout: 15000 });
-    await page.waitForTimeout(2500);
-    await page.screenshot({ path: 'docs/screenshots/v9-03-speed-intelligence.png' });
+    await page.waitForTimeout(2200);
+    await page.screenshot({ path: 'docs/screenshots/v9-04-speed-intelligence.png' });
 
+    // Module 2: RoadAudit + Before/After Design Simulator
     await page.getByRole('link', { name: '2. RoadAudit' }).click();
-    await expect(page.getByText(/RoadAudit/i).first()).toBeVisible({ timeout: 15000 });
-    await page.waitForTimeout(2500);
-    await page.screenshot({ path: 'docs/screenshots/v9-04-roadaudit.png' });
+    await expect(page.getByText(/Before-and-After Rural Road Design Simulator/i)).toBeVisible({ timeout: 15000 });
+    await page.waitForTimeout(2000);
+    await page.screenshot({ path: 'docs/screenshots/v9-05-roadaudit-geometry.png' });
 
+    await page.getByRole('button', { name: /Compare Existing vs Proposed Road/i }).click();
+    await expect(page.getByText(/Safety Priority Score/i)).toBeVisible({ timeout: 15000 });
+    await page.locator('text=Before-and-After Rural Road Design Simulator').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(600);
+    await page.screenshot({ path: 'docs/screenshots/v9-06-roadaudit-design-simulator.png' });
+
+    // Module 3: SpeedGuard + Patrol Optimiser + IndexedDB Offline Pack
     await page.getByRole('link', { name: '3. SpeedGuard' }).click();
-    await expect(page.getByText(/SpeedGuard/i).first()).toBeVisible({ timeout: 15000 });
-    await page.waitForTimeout(2500);
-    await page.screenshot({ path: 'docs/screenshots/v9-05-speedguard.png' });
+    await expect(page.getByText(/Offline Rural Safety Mode/i)).toBeVisible({ timeout: 15000 });
+    await page.waitForTimeout(1800);
+    await page.screenshot({ path: 'docs/screenshots/v9-07-speedguard-checkpoints.png' });
 
+    await page.getByRole('button', { name: /Optimise Patrol Beats/i }).click();
+    await page.getByRole('button', { name: /Download Active Corridor Offline Pack/i }).click();
+    await expect(page.getByText(/Team-1/i)).toBeVisible({ timeout: 15000 });
+    await page.locator('text=Offline Rural Safety Mode').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(800);
+    await page.screenshot({ path: 'docs/screenshots/v9-08-speedguard-patrol-optimiser.png' });
+
+    // Module 4: SignAudit AI + Isolated Sample Sign OCR Benchmark
     await page.getByRole('link', { name: '4. SignAudit AI' }).click();
     await expect(page.getByText(/SignAudit AI — Rural Signage Inspection/i)).toBeVisible({ timeout: 15000 });
     await expect(page.getByText(/Insufficient Survey Coverage/i).first()).toBeVisible({ timeout: 20000 });
-    await page.waitForTimeout(2000);
-    await page.screenshot({ path: 'docs/screenshots/v9-06-signaudit-ai.png' });
+    await page.waitForTimeout(1800);
+    await page.screenshot({ path: 'docs/screenshots/v9-09-signaudit-gap-map.png' });
 
+    await page.getByRole('button', { name: /Test “40” Speed Sign OCR/i }).click();
+    const demoBadge = page.getByText(/ISOLATED_SAMPLE_DEMO/i);
+    await expect(demoBadge).toBeVisible({ timeout: 35000 });
+    await demoBadge.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(600);
+    await page.screenshot({ path: 'docs/screenshots/v9-10-signaudit-cv-inference.png' });
+
+    // Module 5: NightSight + Stopping Sight Distance (SSD) Physics Calculator
     await page.getByRole('link', { name: '5. NightSight' }).click();
     await expect(page.getByText(/NOAA Solar Declination Calculator/i)).toBeVisible({ timeout: 15000 });
     await expect(page.getByText(/Total Stopping SSD/i)).toBeVisible({ timeout: 20000 });
-    await page.waitForTimeout(2500);
-    await page.screenshot({ path: 'docs/screenshots/v9-07-nightsight.png' });
+    await page.waitForTimeout(2000);
+    await page.screenshot({ path: 'docs/screenshots/v9-11-nightsight-solar-weather.png' });
+
+    await page.locator('text=Interactive Stopping Sight Distance (SSD) Engineering Calculator').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(800);
+    await page.screenshot({ path: 'docs/screenshots/v9-12-nightsight-ssd-calculator.png' });
   });
 
-  test('Mode B (Live Drive Mode): Mocked GPS telemetry simulation, permission denial handling & mobile layout', async ({
+  test('Mode B (Live Drive Mode): Mocked GPS telemetry simulation, SpeedGuard proactive strip, permission denial & mobile layout', async ({
     browser
   }) => {
-    // Smartphone responsive viewport + mocked browser geolocation (TEST SIMULATION ONLY)
     const context = await browser.newContext({
       viewport: { width: 390, height: 844 },
       geolocation: { latitude: 11.9272, longitude: 79.546 },
@@ -97,6 +139,7 @@ test.describe('SpeedTwin v9 End-to-End Rural Authority, Live Drive & Urban Scala
     await expect(page.getByText(/1\. CURRENT VEHICLE SPEED/i)).toBeVisible({ timeout: 15000 });
     await expect(page.getByText(/2\. RECORDED POSTED LIMIT/i)).toBeVisible();
     await expect(page.getByText(/3\. SAFE-SPEED BENCHMARK/i)).toBeVisible();
+    await expect(page.getByText(/SpeedGuard:/i)).toBeVisible();
 
     // Check no horizontal overflow on 390px mobile viewport
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
@@ -106,9 +149,8 @@ test.describe('SpeedTwin v9 End-to-End Rural Authority, Live Drive & Urban Scala
     await page.getByRole('button', { name: /Synthetic Replay/i }).click();
     await expect(page.getByText(/SYNTHETIC REPLAY MODE/i)).toBeVisible({ timeout: 10000 });
     await expect(page.getByText(/SYNTHETIC_DEMO/i).first()).toBeVisible({ timeout: 10000 });
-    await expect(page.getByText(/SpeedGuard:/i)).toBeVisible({ timeout: 10000 });
-    await page.waitForTimeout(3000);
-    await page.screenshot({ path: 'docs/screenshots/v9-10-live-drive-mobile-synthetic.png', fullPage: true });
+    await page.waitForTimeout(2500);
+    await page.screenshot({ path: 'docs/screenshots/v9-17-live-drive-mobile.png', fullPage: true });
 
     // Navigate to Dynamic Road Explorer and scan NH-332
     await page.getByRole('link', { name: /Road Explorer/i }).click();
@@ -147,7 +189,7 @@ test.describe('SpeedTwin v9 End-to-End Rural Authority, Live Drive & Urban Scala
     await expect(page.getByText('1073')).toBeVisible({ timeout: 35000 });
     await page.waitForTimeout(2200);
 
-    // Capture authentic screenshot of Chennai Pilot dashboard on Anna Salai
+    // Capture authentic screenshot of Chennai Urban Scalability Demo on Anna Salai
     await page.screenshot({ path: 'docs/screenshots/09-chennai-city-pilot.png', fullPage: false });
 
     // Verify incident filters & crowdsourced report submission alongside Guindy hub switch

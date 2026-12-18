@@ -10,3 +10,4 @@ playwright-report/
 test-results/
 .mongodb-data/
 server/uploads/
+*.traineddata
