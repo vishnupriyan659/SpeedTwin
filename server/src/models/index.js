@@ -55,3 +55,13 @@ export {
   FieldObservationSession,
   FieldSpeedObservation
 } from './v10/FieldObservationModels.js';
+export {
+  GeocodeCache,
+  NavigationRoute,
+  NavigationSession
+} from './v10/NavigationModels.js';
+export {
+  InterventionTracker,
+  EffectivenessKnowledgeBase,
+  AdaptiveModelCandidate
+} from './v10/SelfLearningModels.js';

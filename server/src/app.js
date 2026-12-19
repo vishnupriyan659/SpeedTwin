@@ -23,10 +23,14 @@ export function createApp() {
       .split(',')
       .map((s) => s.trim())
       .filter(Boolean),
+    'http://localhost:3000',
+    'http://127.0.0.1:3000',
     'http://localhost:5173',
     'http://127.0.0.1:5173',
     'http://localhost:4173',
-    'http://127.0.0.1:4173'
+    'http://127.0.0.1:4173',
+    'http://localhost:4174',
+    'http://127.0.0.1:4174'
   ];
 
   app.use(
@@ -46,19 +50,21 @@ export function createApp() {
 
   app.use('/api', apiRateLimiter, apiRouter);
 
-  // Serve built React client in production if dist exists; otherwise expose API root metadata
-  const clientDist = path.join(env.ROOT_DIR, 'client', 'dist');
-  if (env.NODE_ENV === 'production' && fs.existsSync(clientDist)) {
-    app.use(express.static(clientDist));
+  // Serve built React frontend in production (prioritising new-frontend/dist, preserving client/dist fallback)
+  const newFrontendDist = path.join(env.ROOT_DIR, 'new-frontend', 'dist');
+  const legacyClientDist = path.join(env.ROOT_DIR, 'client', 'dist');
+  const activeDist = fs.existsSync(newFrontendDist) ? newFrontendDist : legacyClientDist;
+  if (env.NODE_ENV === 'production' && fs.existsSync(activeDist)) {
+    app.use(express.static(activeDist));
     app.get('*', (_req, res) => {
-      res.sendFile(path.join(clientDist, 'index.html'));
+      res.sendFile(path.join(activeDist, 'index.html'));
     });
   } else {
     app.get('/', (_req, res) => {
       res.json({
         success: true,
-        service: 'SpeedTwin v8 Live Road Intelligence API',
-        version: 'v8.0.0',
+        service: 'SpeedTwin V10 Phase 1 — Rural Road Safety Intelligence API',
+        version: 'v10.0.0-phase1',
         health: '/api/health'
       });
     });

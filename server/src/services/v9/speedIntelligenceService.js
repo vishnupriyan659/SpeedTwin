@@ -260,7 +260,8 @@ export async function buildSegmentSpeedIntelligence({
   historicalCrashCount = 0,
   independentSampleCount = 0,
   modelMaeKmh = null,
-  customConfig = null
+  customConfig = null,
+  verifiedOverrideInput = null
 }) {
   const cfg = customConfig || CONTEXTUAL_SPEED_CONFIG;
   const roadKey = segment.osmWayIds?.[0] || segment.segmentCode;
@@ -268,24 +269,26 @@ export async function buildSegmentSpeedIntelligence({
   const cf = segment.contextualFeatures || {};
   const ctxs = segment.contexts || [];
 
-  const [verifiedOverride, verifiedSign] = await Promise.all([
-    PostedSpeedLimit.findOne({
-      roadKey,
-      provenanceClass: { $in: ['AUTHORITY_VERIFIED_LIMIT', 'FIELD_VERIFIED_LIMIT'] }
-    })
-      .sort({ updatedAt: -1 })
-      .lean()
-      .catch(() => null),
-    TrafficSignObservation.findOne({
-      segmentCode: segment.segmentCode,
-      signType: 'SPEED_LIMIT',
-      verificationStatus: 'SIGN_VERIFIED',
-      isSampleDemo: false
-    })
-      .sort({ observedAt: -1 })
-      .lean()
-      .catch(() => null)
-  ]);
+  const [verifiedOverride, verifiedSign] = verifiedOverrideInput
+    ? [verifiedOverrideInput, null]
+    : await Promise.all([
+        PostedSpeedLimit.findOne({
+          roadKey,
+          provenanceClass: { $in: ['AUTHORITY_VERIFIED_LIMIT', 'FIELD_VERIFIED_LIMIT'] }
+        })
+          .sort({ updatedAt: -1 })
+          .lean()
+          .catch(() => null),
+        TrafficSignObservation.findOne({
+          segmentCode: segment.segmentCode,
+          signType: 'SPEED_LIMIT',
+          verificationStatus: 'SIGN_VERIFIED',
+          isSampleDemo: false
+        })
+          .sort({ observedAt: -1 })
+          .lean()
+          .catch(() => null)
+      ]);
 
   const verifiedLimitVal =
     verifiedOverride?.maxspeedKmh ?? verifiedSign?.numericSpeedLimitKmh ?? null;
@@ -476,6 +479,19 @@ export async function buildSegmentSpeedIntelligence({
     cfg.thresholds.maxAdvisoryBenchmarkKmh
   );
 
+  // Flag conflict if contextual Safe System benchmark exceeds recorded/verified posted limit (BUG-04 fix)
+  const effectiveRecordedLim = verifiedLimitVal ?? osmMaxspeed;
+  if (effectiveRecordedLim != null && adjustedBench > effectiveRecordedLim) {
+    contributingFactors.push({
+      factor: `Posted/OSM recorded limit (${effectiveRecordedLim} km/h) is lower than open-road Safe System benchmark (${adjustedBench} km/h) — lower legal sign always governs`,
+      category: 'LIMIT_BENCHMARK_CONFLICT',
+      evidenceBasis: verifiedLimitVal != null ? 'Verified Posted Speed Limit' : 'OpenStreetMap maxspeed tag'
+    });
+    recommendedVerifications.push(
+      `Verify whether roadside ${effectiveRecordedLim} km/h sign reflects local hazard not mapped in OSM`
+    );
+  }
+
   const opEst = segment.speedEstimate || {};
   const providerFlowAvailable = Boolean(liveTraffic?.available && liveTraffic?.currentSpeedKmh != null);
   const uncertaintyAssessment = assessEnhancedSpeedUncertainty({
@@ -599,8 +615,50 @@ export async function buildSegmentSpeedIntelligence({
     configVersion: cfg.configVersion
   };
 
+  // Phase 0 Safety-Critical Driver Guidance Resolution:
+  // 1) Never recommend exceeding an applicable verified legal speed limit.
+  // 2) Never present OSM maxspeed as verified law; suppress conflicting numeric guidance & instruct driver to obey signs.
+  // 3) Suppress unsupported numeric speed guidance when evidence is critically incomplete (INSUFFICIENT_EVIDENCE).
+  let driverFacingAdvisoryKmh = adjustedBench;
+  let numericGuidanceSuppressed = false;
+  let cappedByVerifiedLegalLimit = false;
+  let guidanceStatus = 'EXPERIMENTAL_ADVISORY_AVAILABLE';
+  let cautionMessage = `Experimental contextual advisory: ${adjustedBench} km/h. Always obey physical roadside signs; unvalidated advisories do not guarantee safe travel.`;
+  let cautionMessageTa = `பாதுகாப்பு ஆலோசனை வேகம்: ${adjustedBench} கி.மீ/மணி. சாலையோர வேக பலகைகளைப் பின்பற்றவும்.`;
+
+  if (verifiedLimitVal != null && adjustedBench > verifiedLimitVal) {
+    driverFacingAdvisoryKmh = verifiedLimitVal;
+    cappedByVerifiedLegalLimit = true;
+    guidanceStatus = 'CAPPED_AT_VERIFIED_LEGAL_LIMIT';
+    cautionMessage = `Verified posted speed limit (${verifiedLimitVal} km/h) governs over higher open-road model benchmark (${adjustedBench} km/h). Do not exceed ${verifiedLimitVal} km/h.`;
+    cautionMessageTa = `அதிகாரப்பூர்வ வேக வரம்பு ${verifiedLimitVal} கி.மீ/மணி. இதற்கு மேல் செல்ல வேண்டாம்.`;
+  } else if (verifiedLimitVal == null && osmMaxspeed != null && adjustedBench > osmMaxspeed) {
+    driverFacingAdvisoryKmh = null;
+    numericGuidanceSuppressed = true;
+    guidanceStatus = 'SUPPRESSED_CONFLICT_WITH_OSM_LIMIT';
+    cautionMessage = `Numeric advisory suppressed: OSM map records ${osmMaxspeed} km/h (unverified), which is lower than the ${adjustedBench} km/h screening model. Obey physical roadside signs.`;
+    cautionMessageTa = `எச்சரிக்கை: வரைபட வேக வரம்பு (${osmMaxspeed} கி.மீ/மணி) மாறுபடுகிறது. சாலையோர பலகையைப் பின்பற்றவும்.`;
+  } else if (uncertaintyAssessment.confidenceClass === 'INSUFFICIENT_EVIDENCE') {
+    driverFacingAdvisoryKmh = null;
+    numericGuidanceSuppressed = true;
+    guidanceStatus = 'SUPPRESSED_INSUFFICIENT_EVIDENCE';
+    cautionMessage = 'Insufficient road evidence for numeric speed guidance — drive with caution and confirm applicable posted speed restrictions.';
+    cautionMessageTa = 'சாலைத் தகவல் குறைவாக உள்ளது — எச்சரிக்கையுடன் மெதுவாகச் செல்லவும்.';
+  }
+
+  const driverGuidance = {
+    driverFacingAdvisoryKmh,
+    numericGuidanceSuppressed,
+    cappedByVerifiedLegalLimit,
+    guidanceStatus,
+    cautionMessage,
+    cautionMessageTa,
+    doesNotGuaranteeSafeDriving: true
+  };
+
   return {
     categories,
+    driverGuidance,
     explainability,
     uncertaintyAssessment
   };

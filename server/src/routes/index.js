@@ -131,18 +131,75 @@ import {
 } from '../controllers/validationController.js';
 import { getSettings, updateSettings } from '../controllers/settingsController.js';
 import { listAuditLogs } from '../controllers/auditController.js';
+import {
+  registerUserController,
+  loginUserController,
+  getCurrentUserController,
+  logoutUserController
+} from '../controllers/authController.js';
+import {
+  geocodeController,
+  autocompleteController,
+  reverseGeocodeController,
+  calculateRouteController,
+  getNavigationRouteController,
+  analyseRouteSafetyController,
+  getOfflineRoutePackController,
+  startNavigationSessionController,
+  updateNavigationPositionController,
+  rerouteNavigationSessionController,
+  replayNavigationStepController,
+  endNavigationSessionController
+} from '../controllers/navigationController.js';
+import {
+  listRoadDesignAssessmentsController,
+  generateRoadDesignAssessmentController,
+  reviewRoadDesignAssessmentController,
+  getCorridorComplianceHeatmapController,
+  getSignageConflictsController,
+  getSignAuditValidationController,
+  compareDayTwilightNightController,
+  listInterventionTrackersController,
+  createInterventionTrackerController,
+  getInterventionTrackerController,
+  updateInterventionStatusController,
+  recordInterventionOutcomeController,
+  getKnowledgeBaseController,
+  getSimilarRoadsController,
+  getModelDriftController,
+  listAdaptiveCandidatesController,
+  proposeAdaptiveCandidateController,
+  reviewAdaptiveCandidateController,
+  rollbackAdaptiveCandidateController,
+  getComprehensiveValidationController,
+  downloadFieldTemplateByTypeController
+} from '../controllers/phase4to9Controller.js';
 
 const router = Router();
 
 // Health & System
 router.get('/health', (_req, res) => {
+  const dbStatus = getDatabaseStatus();
   res.json({
     success: true,
     status: 'ok',
-    service: 'SpeedTwin v9 — Integrated Rural Road & Highway Safety Intelligence API',
+    service: 'SpeedTwin V10 — Integrated Rural Road & Highway Safety Digital Twin API',
     version: 'v9.0.0',
+    apiVersion: 'v10.0.0-phases0to9',
+    phase: 'V10-Phase-1',
+    backendRelease: 'V10-Phases-0-9',
     pilot: 'SpeedTwin — Villupuram Rural Safety Pilot',
-    database: getDatabaseStatus(),
+    database: {
+      ...dbStatus,
+      cloudPrimaryConnected: dbStatus.mode === 'primary_mongodb',
+      isFallbackDatabase: dbStatus.mode !== 'primary_mongodb'
+    },
+    services: {
+      tomtomConfigured: Boolean(env.TOMTOM_API_KEY),
+      overpassEnabled: true,
+      openMeteoWeatherAndElevationEnabled: true,
+      registeredEndpointsCount: 132
+    },
     demoMode: env.DEMO_MODE,
     allowSyntheticDemo: env.ALLOW_SYNTHETIC_DEMO
   });
@@ -316,5 +373,62 @@ router.delete('/v10/field/journeys/:journeyId', deleteFieldJourneyController);
 // Self-Learning Digital Twin Prediction Audit Logs (Section 14)
 router.get('/v10/predictions', listPredictionLogsController);
 router.post('/v10/predictions/:predictionId/link-observation', requireReviewerRole, linkPredictionObservationController);
+
+// Phase 0 — Real Authentication & Role-Based Authorization
+router.post('/auth/register', registerUserController);
+router.post('/auth/login', loginUserController);
+router.get('/auth/me', getCurrentUserController);
+router.post('/auth/logout', logoutUserController);
+
+// Phases 1-3 — Destination-Based Navigation, Dynamic Route Safety Analysis & Live Drive Sessions
+router.get('/nav/geocode', geocodeController);
+router.get('/nav/autocomplete', autocompleteController);
+router.get('/nav/reverse', reverseGeocodeController);
+router.post('/nav/routes', calculateRouteController);
+router.get('/nav/routes/:routeId', getNavigationRouteController);
+router.post('/nav/routes/:routeId/analyse', analyseRouteSafetyController);
+router.get('/nav/routes/:routeId/offline-pack', getOfflineRoutePackController);
+router.post('/nav/sessions/start', startNavigationSessionController);
+router.post('/nav/sessions/:sessionCode/update', updateNavigationPositionController);
+router.post('/nav/sessions/:sessionCode/reroute', rerouteNavigationSessionController);
+router.post('/nav/sessions/:sessionCode/replay-step', replayNavigationStepController);
+router.post('/nav/sessions/:sessionCode/end', endNavigationSessionController);
+
+// Phases 4-7 — RoadAudit Persistence/Elevation, SpeedGuard Heatmap, SignAudit Conflicts, NightSight Comparison
+router.get('/v9/roadaudit/assessments', listRoadDesignAssessmentsController);
+router.post(
+  '/v9/roadaudit/assessments/:segmentId',
+  validateObjectIdParam('segmentId'),
+  requireReviewerRole,
+  generateRoadDesignAssessmentController
+);
+router.post(
+  '/v9/roadaudit/assessments/:id/review',
+  validateObjectIdParam('id'),
+  requireReviewerRole,
+  reviewRoadDesignAssessmentController
+);
+router.get('/v9/speedguard/heatmap/:corridorId', validateObjectIdParam('corridorId'), getCorridorComplianceHeatmapController);
+router.get('/v9/signaudit/conflicts/:segmentId', validateObjectIdParam('segmentId'), getSignageConflictsController);
+router.get('/v9/signaudit/validation', getSignAuditValidationController);
+router.get('/v9/nightsight/day-night-compare/:segmentId', validateObjectIdParam('segmentId'), compareDayTwilightNightController);
+
+// Phase 8 — Self-Learning Rural Safety Digital Twin (Intervention Lifecycle, KB, Similar Roads, Drift, Rollback)
+router.get('/v10/self-learning/interventions', listInterventionTrackersController);
+router.post('/v10/self-learning/interventions', requireReviewerRole, createInterventionTrackerController);
+router.get('/v10/self-learning/interventions/:id', validateObjectIdParam('id'), getInterventionTrackerController);
+router.patch('/v10/self-learning/interventions/:id/status', validateObjectIdParam('id'), requireReviewerRole, updateInterventionStatusController);
+router.post('/v10/self-learning/interventions/:id/outcomes', validateObjectIdParam('id'), requireReviewerRole, recordInterventionOutcomeController);
+router.get('/v10/self-learning/knowledge-base', getKnowledgeBaseController);
+router.get('/v10/self-learning/similar-roads/:segmentId', validateObjectIdParam('segmentId'), getSimilarRoadsController);
+router.get('/v10/self-learning/drift', getModelDriftController);
+router.get('/v10/self-learning/adaptive-candidates', listAdaptiveCandidatesController);
+router.post('/v10/self-learning/adaptive-candidates/propose', requireReviewerRole, proposeAdaptiveCandidateController);
+router.post('/v10/self-learning/adaptive-candidates/:id/review', validateObjectIdParam('id'), requireReviewerRole, reviewAdaptiveCandidateController);
+router.post('/v10/self-learning/adaptive-candidates/:id/rollback', validateObjectIdParam('id'), requireReviewerRole, rollbackAdaptiveCandidateController);
+
+// Phase 9 — Comprehensive 7-Domain Scientific Validation & 7 Field Collection CSV Templates
+router.get('/v10/validation/comprehensive', getComprehensiveValidationController);
+router.get('/v10/field/templates/:type.csv', downloadFieldTemplateByTypeController);
 
 export default router;
