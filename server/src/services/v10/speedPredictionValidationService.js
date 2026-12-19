@@ -155,7 +155,8 @@ export function computeRegressionErrorMetrics(pairs = []) {
   const mae = absErrors.reduce((a, v) => a + v, 0) / n;
   const mse = signedErrors.reduce((a, v) => a + v * v, 0) / n;
   const rmse = Math.sqrt(mse);
-  const medAe = absErrors[Math.floor(n / 2)];
+  const medAe =
+    n % 2 === 1 ? absErrors[Math.floor(n / 2)] : (absErrors[n / 2 - 1] + absErrors[n / 2]) / 2;
   const bias = signedErrors.reduce((a, v) => a + v, 0) / n;
 
   const varianceAbs = absErrors.reduce((a, v) => a + (v - mae) * (v - mae), 0) / Math.max(1, n - 1);
@@ -484,7 +485,15 @@ export function validateFieldObservationRow(row = {}) {
   if (Number.isNaN(ts.getTime())) {
     errors.push('INVALID_TIMESTAMP');
   }
-  return { valid: errors.length === 0, errors, parsed: { lat, lng, spd, acc, ts } };
+  const gpsConfidenceTier =
+    acc == null
+      ? 'UNKNOWN_ACCURACY'
+      : acc <= 25
+        ? 'HIGH'
+        : acc <= 55
+          ? 'MODERATE'
+          : 'LOW_PARALLEL_ROAD_RISK';
+  return { valid: errors.length === 0, errors, gpsConfidenceTier, parsed: { lat, lng, spd, acc, ts } };
 }
 
 export async function recordFieldObservation({

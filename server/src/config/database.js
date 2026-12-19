@@ -27,7 +27,7 @@ export async function connectDatabase({ forceMemory = false } = {}) {
   if (!forceMemory) {
     try {
       await mongoose.connect(env.MONGODB_URI, {
-        serverSelectionTimeoutMS: env.NODE_ENV === 'production' ? 8000 : 2500
+        serverSelectionTimeoutMS: env.NODE_ENV === 'production' ? 8000 : 5500
       });
       dbState = {
         connected: true,

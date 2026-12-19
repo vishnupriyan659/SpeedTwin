@@ -1,6 +1,7 @@
 import rateLimit from 'express-rate-limit';
 import multer from 'multer';
 import { env } from '../config/env.js';
+import { verifyAuthToken } from '../controllers/authController.js';
 
 export const apiRateLimiter = rateLimit({
   windowMs: 60 * 1000,
@@ -46,11 +47,39 @@ export const imageUploadMiddleware = multer({
 });
 
 /**
- * Optional Role-Based Header Guard (Section 41)
- * Reads x-speedtwin-role and x-api-key if present; defaults to engineer reviewer in demo mode
- * while blocking explicitly read-only viewer role from mutating verified ledger state.
+ * Authenticated Role Guard (Phase 0 Security Hardening)
+ * - Always verifies Authorization: Bearer <JWT> when provided.
+ * - In production (NODE_ENV === 'production'), strictly requires a valid authenticated Bearer token;
+ *   x-speedtwin-role header spoofing is rejected.
+ * - In local development / automated test mode, permits x-speedtwin-role fallback while still blocking viewer writes.
  */
 export function requireReviewerRole(req, res, next) {
+  const authHeader = req.headers.authorization || '';
+  const bearerToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : null;
+
+  if (bearerToken) {
+    const decoded = verifyAuthToken(bearerToken);
+    if (!decoded) {
+      return res.status(401).json({ success: false, error: 'Invalid or expired authentication token.' });
+    }
+    if (decoded.role === 'viewer') {
+      return res.status(403).json({
+        success: false,
+        error: 'Read-only viewer account is not authorised to modify engineering evidence or configuration.'
+      });
+    }
+    req.user = decoded;
+    req.actorName = decoded.name || decoded.email || `Authenticated ${decoded.role}`;
+    return next();
+  }
+
+  if ((process.env.NODE_ENV || env.NODE_ENV) === 'production') {
+    return res.status(401).json({
+      success: false,
+      error: 'Authentication required in production. Supply Authorization: Bearer <token> from /api/auth/login.'
+    });
+  }
+
   const role = req.headers['x-speedtwin-role'] || 'engineer';
   if (role === 'viewer') {
     return res.status(403).json({

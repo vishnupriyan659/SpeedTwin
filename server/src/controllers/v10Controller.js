@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import {
   RoadSegment,
   FieldObservationSession,
@@ -56,14 +57,26 @@ export async function getSegmentExplainableSpeedController(req, res, next) {
     });
 
     let predictionLog = null;
-    if (req.query.logPrediction === 'true') {
-      predictionLog = await logSpeedPrediction({
-        segment: seg,
-        speedIntel,
-        daylightCondition,
-        weatherCondition: weather?.conditionLabel || 'UNKNOWN',
-        actor: req.actorName || 'Safety Engineer'
-      });
+    if (req.query.logPrediction !== 'false') {
+      // Throttle automatic logging to once per 10 min per segment unless explicitly forced via logPrediction=true
+      const recentLog =
+        req.query.logPrediction === 'true'
+          ? null
+          : await SpeedPredictionLog.findOne({
+              roadSegmentId: seg._id,
+              predictionTimestamp: { $gte: new Date(Date.now() - 10 * 60 * 1000) }
+            }).lean();
+      if (recentLog) {
+        predictionLog = recentLog;
+      } else {
+        predictionLog = await logSpeedPrediction({
+          segment: seg,
+          speedIntel,
+          daylightCondition,
+          weatherCondition: weather?.conditionLabel || 'UNKNOWN',
+          actor: req.actorName || 'Safety Engineer'
+        });
+      }
     }
 
     res.json({
@@ -165,12 +178,13 @@ export async function startFieldSessionController(req, res, next) {
 
 export async function stopFieldSessionController(req, res, next) {
   try {
-    const doc = await FieldObservationSession.findByIdAndUpdate(
-      req.params.id,
+    const collectorId = req.headers['x-speedtwin-session'] || req.query.sessionId || 'anon-collector';
+    const doc = await FieldObservationSession.findOneAndUpdate(
+      { _id: req.params.id, anonymousCollectorId: collectorId },
       { $set: { status: 'STOPPED', stoppedAt: new Date() } },
       { new: true }
     ).lean();
-    if (!doc) return res.status(404).json({ success: false, error: 'Field session not found.' });
+    if (!doc) return res.status(404).json({ success: false, error: 'Field session not found for this collector session.' });
     res.json({ success: true, session: doc });
   } catch (err) {
     next(err);
@@ -222,8 +236,11 @@ export async function importFieldObservationsCsvController(req, res, next) {
     let rejectedCount = 0;
     const rejectionBreakdown = {};
 
-    for (const line of lines) {
-      if (line.toLowerCase().startsWith('journey_id')) continue;
+    const maxRows = 500;
+    const dataLines = lines.filter((l) => !l.toLowerCase().startsWith('journey_id'));
+    const truncated = dataLines.length > maxRows;
+
+    for (const line of dataLines.slice(0, maxRows)) {
       const parts = line.split(',').map((p) => p.trim());
       const [
         journeyId,
@@ -269,6 +286,8 @@ export async function importFieldObservationsCsvController(req, res, next) {
       success: true,
       acceptedCount,
       rejectedCount,
+      truncated,
+      maxRowsPerImport: maxRows,
       rejectionBreakdown
     });
   } catch (err) {
@@ -326,11 +345,18 @@ export async function deleteFieldJourneyController(req, res, next) {
       journeyId,
       anonymousCollectorId: collectorId
     });
-    await FieldObservationSession.updateMany(
-      { _id: journeyId, anonymousCollectorId: collectorId },
-      { $set: { status: 'DELETED' } }
-    ).catch(() => {});
-    res.json({ success: true, deletedObservations: delObs.deletedCount });
+    const sessionQuery = {
+      anonymousCollectorId: collectorId,
+      $or: [{ sessionCode: journeyId }, ...(mongoose.isValidObjectId(journeyId) ? [{ _id: journeyId }] : [])]
+    };
+    const updSess = await FieldObservationSession.updateMany(sessionQuery, {
+      $set: { status: 'DELETED', stoppedAt: new Date() }
+    });
+    res.json({
+      success: true,
+      deletedObservations: delObs.deletedCount,
+      deletedSessions: updSess.modifiedCount
+    });
   } catch (err) {
     next(err);
   }

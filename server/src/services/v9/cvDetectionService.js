@@ -55,15 +55,22 @@ export const CV_MODEL_REGISTRY = {
 async function getCocoSsdModel() {
   if (cocoModelPromise) return cocoModelPromise;
   cocoModelPromise = (async () => {
+    let timer = null;
     try {
       const cocoSsd = await import('@tensorflow-models/coco-ssd');
-      const model = await cocoSsd.load({ base: 'lite_mobilenet_v2' });
+      const loadPromise = cocoSsd.load({ base: 'lite_mobilenet_v2' });
+      const timeoutPromise = new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error('COCO-SSD weight download timed out (>12s)')), 12000);
+      });
+      const model = await Promise.race([loadPromise, timeoutPromise]);
       cocoLoadError = null;
       return model;
     } catch (err) {
       cocoLoadError = err.message;
       cocoModelPromise = null;
       return null;
+    } finally {
+      if (timer) clearTimeout(timer);
     }
   })();
   return cocoModelPromise;
@@ -110,6 +117,17 @@ export function decodeImageBufferToRgb(buffer, mimeType = 'image/jpeg') {
   }
 
   const totalPx = Math.max(1, width * height);
+  // Phase 7: Preliminary deterministic luminance & highlight-glare pixel proxy (NOT measured lux!)
+  let lumaSum = 0;
+  let glarePixels = 0;
+  let darkPixels = 0;
+  for (let j = 0; j < rgb.length; j += 3) {
+    const luma = 0.299 * rgb[j] + 0.587 * rgb[j + 1] + 0.114 * rgb[j + 2];
+    lumaSum += luma;
+    if (luma >= 242) glarePixels += 1;
+    if (luma <= 35) darkPixels += 1;
+  }
+  const meanLuminance0to255 = roundTo(lumaSum / totalPx, 1);
   return {
     width,
     height,
@@ -117,6 +135,19 @@ export function decodeImageBufferToRgb(buffer, mimeType = 'image/jpeg') {
     colorHeuristics: {
       redSignRingRatio: roundTo(redBorderPixels / totalPx, 4),
       amberWarningRatio: roundTo(yellowWarningPixels / totalPx, 4)
+    },
+    illuminationProxy: {
+      meanLuminance0to255,
+      darkPixelRatio: roundTo(darkPixels / totalPx, 4),
+      glareHighlightRatio: roundTo(glarePixels / totalPx, 4),
+      relativeBrightnessClass:
+        meanLuminance0to255 < 55
+          ? 'VERY_DARK_LOW_ILLUMINATION_PROXY'
+          : meanLuminance0to255 < 110
+            ? 'DIM_OR_TWILIGHT_PROXY'
+            : 'DAYLIGHT_OR_WELL_LIT_PROXY',
+      measurementCaveat:
+        'PRELIMINARY_IMAGE_PROXY_NOT_MEASURED_LUX — camera auto-exposure prevents ordinary photographs from measuring physical lux or retroreflectivity.'
     }
   };
 }
@@ -205,6 +236,7 @@ export async function runRoadImageInference(
     imageWidth: decoded.width,
     imageHeight: decoded.height,
     colorHeuristics: decoded.colorHeuristics,
+    illuminationProxy: decoded.illuminationProxy,
     modelName: CV_MODEL_REGISTRY.objectDetector.modelName,
     modelVersion: CV_MODEL_REGISTRY.objectDetector.modelVersion,
     licence: CV_MODEL_REGISTRY.objectDetector.licence,

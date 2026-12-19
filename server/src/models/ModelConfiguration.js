@@ -12,6 +12,8 @@ const modelConfigurationSchema = new mongoose.Schema(
     exposureWeights: { type: mongoose.Schema.Types.Mixed, required: true },
     decisionThresholds: { type: mongoose.Schema.Types.Mixed, required: true },
     benchmarkOverrides: { type: mongoose.Schema.Types.Mixed, default: {} },
+    calibrationVersion: { type: String, default: 'baseline' },
+    adaptivePriors: { type: mongoose.Schema.Types.Mixed, default: {} },
     assumptionsRegistry: [{ type: mongoose.Schema.Types.Mixed }]
   },
   { timestamps: true }

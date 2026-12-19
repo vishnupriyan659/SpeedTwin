@@ -22,6 +22,11 @@ export function optimiseCorridorBudget({
   budgetINR = 5000000,
   countryPack = {}
 }) {
+  if (budgetINR != null && Number.isFinite(Number(budgetINR)) && Number(budgetINR) < 0) {
+    const err = new Error('Budget must be non-negative (>= 0 INR).');
+    err.statusCode = 400;
+    throw err;
+  }
   const cleanBudget = Math.max(0, Math.floor(Number(budgetINR) || 0));
 
   // Build eligible candidate interventions for actionable segments (PRIORITY_REVIEW & VERIFY_FIRST)
@@ -34,7 +39,9 @@ export function optimiseCorridorBudget({
   const flatCandidates = [];
 
   for (const seg of candidateSegments) {
-    const recs = recommendSegmentInterventions(seg, countryPack);
+    const recs = recommendSegmentInterventions(seg, countryPack).filter(
+      (r) => Number.isFinite(Number(r.estimatedCostINR)) && Number(r.estimatedCostINR) > 0
+    );
     if (recs.length === 0) continue;
     candidatesBySegment.push({
       segment: seg,

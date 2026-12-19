@@ -170,8 +170,9 @@ export async function fetchTrafficFlowForPoint({
         }
       }
 
-      // Reject distant highway snaps (>90m) so unmonitored rural village lanes honestly report LIVE_TRAFFIC_UNAVAILABLE
-      if (seg && Number.isFinite(Number(seg.currentSpeed)) && snapDistMetres <= 90) {
+      // Phase 0 Tightened Snap Gate: Reject distant/parallel road snaps (>55m) so unmonitored rural village lanes
+      // and adjacent service roads do not inherit highway flow erroneously.
+      if (seg && Number.isFinite(Number(seg.currentSpeed)) && snapDistMetres <= 55) {
         const cong = classifyCongestionLevel(seg.currentSpeed, seg.freeFlowSpeed, Boolean(seg.roadClosure));
         const delaySec =
           Number.isFinite(Number(seg.currentTravelTime)) &&

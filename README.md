@@ -1,48 +1,37 @@
-# SpeedTwin v9 — Integrated Rural Road and Highway Safety Intelligence & Proactive Speed Management System
+# SpeedTwin V10 — Self-Learning Rural Road Safety Digital Twin
 
 **Detect the Risk. Adapt the Speed. Prevent the Crash.**
 
 **Hackathon:** Road Safety Innovation Challenge & Hackathon 2027, IIT Madras  
-**Theme:** **PS1 — Safer Speeds on Rural Roads and Highways** (Unifying Speed Management, Road Design, Low-Cost Enforcement, Signage, and Night Visibility)
+**Theme:** **PS1 — Safer Speeds on Rural Roads and Highways** (Unifying Dynamic Speed Management, Road Design, Low-Cost Enforcement, Signage Intelligence, Night Visibility, Budget Optimisation, and Self-Learning Digital Twin)
 
-> **Mandatory Engineering & Safety Disclaimer:** SpeedTwin v9 provides preliminary Safe System screening benchmarks, infrastructure audit diagnostics, voluntary speed-compliance advisories, and stopping-sight-distance calculations—**not** legally enforceable speed limits, certified iRAP Star Ratings, automated metrological traffic fines, or live camera/radar obstacle detection. All engineering and speed-limit changes require field verification and NHAI / State PWD sign-off.
+> **Mandatory Engineering & Safety Disclaimer:** SpeedTwin V10 provides preliminary Safe System screening benchmarks, explainable speed advisories, infrastructure audit diagnostics, voluntary speed-compliance analytics, and stopping-sight-distance calculations—**not** legally enforceable speed limits, certified iRAP Star Ratings, automated metrological traffic fines, or real-time camera/radar obstacle detection. All engineering and speed-limit changes require field verification and NHAI / State PWD sign-off. Empirical real-world accuracy across all seven validation domains remains `NOT_EVALUATED` until independent field observations are collected.
 
 ---
 
-## 1. Rural Road Safety Problem & Unified Five-Module Architecture
+## 1. Unified Seven-Innovation MERN Architecture
 
-Rural highways and village-traversing corridors in India experience severe speed-mismatch fatalities where 80–100 km/h highway geometry meets undivided village ribbon settlements, unlit T-junctions, schools, agricultural access roads, and unverified signage.
+SpeedTwin V10 integrates the redesigned **`new-frontend/`** (Midnight-Teal Authority Workspace + Permanent Daytime Live Drive Map) with the audited **Express + MongoDB + Geospatial + Pretrained CV backend (`server/`, 132 registered API endpoints)**:
 
-SpeedTwin v9 unifies **all five PS1 focus areas** inside a single **MERN + Geospatial + Pretrained Computer Vision** platform sharing one 100 m road-segment topology, one attribute-level Evidence Ledger, and one **De-Correlated Unified Risk Engine**:
+1. **Dynamic Speed Intelligence:** Real destination routing (`POST /api/nav/routes` via OSRM + Overpass POIs + Open-Meteo elevation), ~100 m rural highway segmentation, 6-category speed separation, explainable safe-speed benchmarks (`GET /api/v10/speed/explain/:id`), GPS progression, and English/Tamil voice advisories.
+2. **RoadAudit (Design & Geometry):** Horizontal curvature & live Open-Meteo SRTM elevation slope assessment (`POST /api/v9/roadaudit/assessments/:segmentId`), human engineering review (`POST .../review`), and geotagged field survey uploads (`POST /api/v9/roadaudit/surveys`).
+3. **SpeedGuard (Low-Cost Enforcement):** Virtual point-to-point average-speed checkpoints (`POST /api/v9/speedguard/checkpoints`), k-anonymous (`>= 3` independent journeys) compliance heatmap (`GET /api/v9/speedguard/heatmap/:corridorId`), and patrol deployment planning.
+4. **SignAudit AI (Signage Intelligence):** Server-side Apache-2.0 `@tensorflow-models/coco-ssd` + `tesseract.js` OCR image inspection (`POST /api/v9/signaudit/inspect`), human engineer verification gate (`POST /api/v9/signaudit/:id/verify`), and signage inventory/gap audits.
+5. **NightSight (Night Visibility):** Exact NOAA Solar Declination twilight phases + live Open-Meteo weather (`GET /api/v9/nightsight/context`), paired Day/Twilight/Night IRC:73 Stopping Sight Distance comparison (`GET /api/v9/nightsight/day-night-compare/:segmentId`), honest `LIGHTING_UNKNOWN` handling, and road-marking upload.
+6. **Intervention & Budget Optimisation:** Hypothetical Before/After Scenario Simulator (`POST /api/scenarios/evaluate`) and Multiple-Choice Knapsack Budget Optimiser (`POST /api/budget/optimise`, strictly enforcing financial caps).
+7. **Self-Learning Rural Safety Digital Twin:** Frozen pre-intervention baselines (`POST /api/v10/self-learning/interventions`), lifecycle tracking, Evidence-Gated Knowledge Base (`INSUFFICIENT_SAMPLE` gating), adaptive parameter candidates with RBAC approval & versioned rollback (`POST .../rollback`), MongoDB `AuditLog` persistence, and 7-domain Scientific Validation (`GET /api/v10/validation/comprehensive` + 7 CSV field templates).
 
-1. **Module 1 — Speed Intelligence (`/speed-intelligence`):**
-   - Audited TomTom Flow v4 rural coverage (`zoom=14`, `<= 90 m` snap gate: `13/18` covered, `5/18` `LIVE_TRAFFIC_UNAVAILABLE`).
-   - Six-category speed separation: Verified Legal Limit, OSM Recorded Limit, Live Device GPS Speed, Provider Traffic Flow, Bayesian Operating-Speed Estimate, and Preliminary Safe-Speed Benchmark.
-   - **Continuous Speed Zones** (grouping 100 m analysis segments so drivers are never advised to oscillate speed every 100 m) and **High-to-Low Speed Transition Zones** approaching settlements.
-2. **Module 2 — RoadAudit (`/roadaudit`):**
-   - Explicit functional alignment distinction for the **Villupuram Rural Safety Pilot** (`962` real OSM roads, `324.88 km`), separating the **April 2025 upgraded four-lane NH-332 bypass** (`37.231 km`) from the **bypassed Koliyanur–Valavanur settlement highway** (`7.367 km`), **connecting NH-36** (`20.222 km`), **rural village connectors** (`43.832 km`), and **village internal habitation streets** (`213.748 km`), alongside **SH-58 Chengalpattu–Thirukazhukundram** (`10.454 km`, `106` segments).
-   - Automated horizontal curve, successive curve, hairpin, and junction screening (`CONFIRMED_ABSENT` vs `UNKNOWN` missing attributes), geotagged photo/video-frame survey ingestion, **Before-and-After Rural Road Design Simulator** (`HYPOTHETICAL ENGINEERING SCENARIO`), and CSV export.
-3. **Module 3 — SpeedGuard (`/speedguard` & `/drive`):**
-   - Cooldown-gated smartphone alerts distinguishing `POSTED_LIMIT_EXCEEDED`, `ADVISORY_BENCHMARK_EXCEEDED`, and `POSTED_LIMIT_UNKNOWN`, plus kinematic speed-sensitive advance warning lead distances.
-   - **Virtual Point-to-Point Average-Speed Checkpoints** (`v = d/t × 3.6`) with strict route-deviation, GPS-gap (`> 35 s`), and horizontal-accuracy (`> 55 m`) quality gates.
-   - Independent-journey compliance analytics (`20` pings from `1` vehicle = `1` journey; `< 3` journeys displayed neutrally as `INSUFFICIENT_DATA_NEUTRAL`), **Patrol Beat Resource Optimiser** vs 3 baselines, and **ODbL-clean IndexedDB Offline Rural Safety Packs**.
-4. **Module 4 — SignAudit AI (`/signaudit`):**
-   - Server-side **Apache-2.0 `@tensorflow-models/coco-ssd` (`lite_mobilenet_v2`)** + `jpeg-js`/`pngjs` RGB tensor decoding + **`tesseract.js` v5 numeric speed-limit OCR**, with an isolated sample benchmark generator (`isSampleDemo: true` never pollutes real rural segments).
-   - Mandatory **Human Engineer Verification Gate** (`PENDING_HUMAN_VERIFICATION` -> `SIGN_VERIFIED`) before updating `PostedSpeedLimit`, evidence-honest gap screening (`SIGN_NOT_OBSERVED` / `INSUFFICIENT_SURVEY_COVERAGE` vs `POSSIBLE_SIGNAGE_GAP`), maintenance task workflow, and PDF/CSV audit exports.
-5. **Module 5 — NightSight (`/nightsight`):**
-   - Exact **NOAA Solar Declination Calculator** (Villupuram Civil Dawn, Sunrise, Sunset, Civil Dusk IST) + scenario toggle (`ACTUAL`, `DAYTIME`, `TWILIGHT`, `NIGHTTIME`).
-   - Live **Open-Meteo Weather Feed** (CC-BY 4.0, 30-min MongoDB cache, noting atmospheric visibility ≠ geometric roadway sight distance).
-   - Honest `LIGHTING_UNKNOWN` default when OSM `lit=*` is unmapped (zero blanket nighttime multiplier), road-marking visual inspection, and interactive **IRC:73 Stopping Sight Distance (SSD) Physics Calculator** (`v = V/3.6`, `d = v·t_r + v²/(2·g·f)`).
-
-- **Secondary Urban Scalability Demo (`/chennai`):** Preserves the complete v8 Chennai City Live Traffic & Signal Mapping pilot (8 hubs, TomTom Flow Tiles v4, live incident filtering, `LIVE_SIGNAL_STATUS_UNAVAILABLE` signal honesty) under a secondary navigation switch.
+### Frontend Applications
+- **Primary Frontend (`new-frontend/`, port `3000`):** React 19, Vite 8, Tailwind CSS 4, MapLibre GL JS, Recharts, Zustand, Motion.
+- **Legacy Frontend Backup (`client/`, port `5173`):** Preserved completely untouched for backward compatibility (`npm.cmd run dev:legacy`).
 
 ---
 
 ## 2. Technology Stack (Strict MERN)
 
-- **Frontend:** React 18, Vite 6, Tailwind CSS, Zustand, MapLibre GL JS, Recharts, Lucide Icons, `idb` (IndexedDB Offline Safety Packs), Service Worker (`client/public/sw.js`).
-- **Backend:** Node.js (`>= 20`), Express 4, MongoDB & Mongoose (35 models with `2dsphere` indexes + automatic `mongodb-memory-server` development fallback), Socket.IO, Turf.js, `@tensorflow/tfjs` + `@tensorflow-models/coco-ssd`, `tesseract.js`, `jpeg-js`, `pngjs`, PDFKit, Multer, Helmet, Zod.
-- **Testing:** Vitest + Supertest (`47/47` unit & integration tests) and Playwright (`msedge` E2E verification).
+- **Frontend:** React 19, Vite 8, Tailwind CSS 4, Zustand, MapLibre GL JS, Recharts, Lucide Icons, Motion, jsPDF.
+- **Backend:** Node.js (`>= 20`), Express 4, MongoDB & Mongoose (`2dsphere` geospatial indexes + development `mongodb-memory-server` fallback; production strictly forbids fallback), Socket.IO, Turf.js, `@tensorflow/tfjs` + `@tensorflow-models/coco-ssd`, `tesseract.js`, `jpeg-js`, `pngjs`, PDFKit, Multer, Helmet, Zod, JWT + scrypt RBAC.
+- **Testing:** Vitest + Supertest backend integration suite (`14` test files) and Playwright Chromium E2E tests (`tests/e2e/newFrontendIntegration.spec.js`).
 
 ---
 
@@ -104,19 +93,23 @@ SpeedTwin v9 unifies **all five PS1 focus areas** inside a single **MERN + Geosp
 ## 5. Installation, Testing & Local Launch Commands (Windows PowerShell)
 
 ```powershell
-# 1. Install workspace dependencies
+# 1. Install workspace + primary frontend dependencies
 npm.cmd install
+npm.cmd install --prefix new-frontend
 
-# 2. Launch SpeedTwin v9 (Express API on :5000 + React Vite UI on :5173)
+# 2. Launch SpeedTwin V10 (Express API on :5000 + primary new-frontend on :3000)
 npm.cmd run dev
+
+# Optional: Launch legacy backup frontend (client/ on :5173)
+npm.cmd run dev:legacy
 
 # 3. Production build & automated test suites
 npm.cmd run build
 npm.cmd run test
-npx.cmd playwright test
+npm.cmd run test:e2e:new
 ```
 
-- **Villupuram Rural Road Safety Command Centre:** `http://localhost:5173/`
-- **Live Drive Mode (Mobile & Desktop):** `http://localhost:5173/drive`
-- **Urban Scalability Demo (Chennai Live Traffic):** `http://localhost:5173/chennai`
-- **Backend Health Endpoint (`v9.0.0`):** `http://localhost:5000/api/health`
+- **SpeedTwin V10 Primary Web Application (`new-frontend/`):** `http://localhost:3000/`
+- **Backend API & Health Endpoint (`132` registered endpoints):** `http://localhost:5000/api/health`
+- **Postman Collection:** [`docs/postman/SpeedTwin_Backend.postman_collection.json`](docs/postman/SpeedTwin_Backend.postman_collection.json)
+- **Final Frontend–Backend Integration Report:** [`docs/FINAL_FRONTEND_BACKEND_INTEGRATION_REPORT.md`](docs/FINAL_FRONTEND_BACKEND_INTEGRATION_REPORT.md)

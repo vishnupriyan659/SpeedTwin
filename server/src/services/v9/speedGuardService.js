@@ -254,8 +254,22 @@ export async function evaluateCheckpointTraversal({
   ]);
   const entryDistM = turf.distance(firstPt, entryPt, { units: 'kilometers' }) * 1000;
   const exitDistM = turf.distance(lastPt, exitPt, { units: 'kilometers' }) * 1000;
+  const reversedStartAtExit = turf.distance(firstPt, exitPt, { units: 'kilometers' }) * 1000;
+  const reversedEndAtEntry = turf.distance(lastPt, entryPt, { units: 'kilometers' }) * 1000;
 
-  if (entryDistM > 85 || exitDistM > 85) rejectionFlags.push('INCOMPLETE_CHECKPOINT_CROSSING');
+  if (reversedStartAtExit <= 85 && reversedEndAtEntry <= 85 && entryDistM > 85) {
+    rejectionFlags.push('WRONG_CROSSING_ORDER');
+  } else if (entryDistM > 85 || exitDistM > 85) {
+    rejectionFlags.push('INCOMPLETE_CHECKPOINT_CROSSING');
+  }
+
+  // Phase 5: Prevent duplicate crossing records for the same journey on the same checkpoint
+  const dupCrossing = await SpeedComplianceObservation.findOne({
+    checkpointId: cp._id,
+    journeyId: String(journeyId),
+    'qualityValidation.validForAnalytics': true
+  }).lean();
+  if (dupCrossing) rejectionFlags.push('DUPLICATE_CROSSING');
   if (maxGapSec > 35) rejectionFlags.push('EXCESSIVE_GPS_GAP');
   if (maxLatDevM > 70) rejectionFlags.push('ROUTE_DEVIATION');
   if (worstAccM > 55) rejectionFlags.push('INADEQUATE_LOCATION_ACCURACY');
