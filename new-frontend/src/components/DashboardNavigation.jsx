@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { motion } from 'motion/react';
 import {
   Search,
@@ -567,44 +568,51 @@ export default function DashboardNavigation() {
         </div>
       </header>
 
-      <AuthModal />
+      {typeof document !== 'undefined'
+        ? createPortal(
+            <>
+              <AuthModal />
 
-      {/* Mobile Bottom Navigation */}
-      <nav
-        aria-label="Mobile navigation"
-        className="fixed bottom-0 left-0 right-0 z-40 flex md:hidden items-center justify-around border-t border-white/10 bg-[#021219]/96 px-2 py-1.5 pb-safe"
-      >
-        {[
-          { id: 'overview', label: 'Overview', icon: Compass },
-          { id: 'live-drive', label: 'Live Drive', icon: Navigation },
-          { id: 'analytics', label: 'Analytics', icon: BarChart3 },
-          { id: 'strategy', label: 'Strategy', icon: Target },
-          { id: 'reports', label: 'Reports', icon: FileText },
-        ].map((item) => {
-          const Icon = item.icon;
-          const isActive = activeNav === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => handleNavClick(item.id)}
-              className={`relative flex min-h-[44px] min-w-[54px] flex-col items-center justify-center gap-0.5 rounded-xl px-1.5 text-[10.5px] font-medium transition-[color,transform] duration-180 active:scale-95 cursor-pointer ${
-                isActive ? 'text-[#5DF2BC]' : 'text-[#A3B9BE]'
-              }`}
-            >
-              {isActive && (
-                <motion.span
-                  layoutId={reducedMotion ? undefined : 'speedtwin-mobile-nav-pill'}
-                  transition={reducedMotion ? { duration: 0 } : MOTION_TRANSITION.navGlide}
-                  className="pointer-events-none absolute inset-0.5 rounded-xl bg-[#5DF2BC]/12 ring-1 ring-inset ring-[#5DF2BC]/20"
-                />
-              )}
-              <Icon className="relative z-10 h-4 w-4" />
-              <span className="relative z-10">{item.label}</span>
-            </button>
-          );
-        })}
-      </nav>
+              {/* Mobile Bottom Navigation — portalled to document.body so header will-change-transform never traps position:fixed */}
+              <nav
+                aria-label="Mobile navigation"
+                className="fixed bottom-0 left-0 right-0 z-40 flex md:hidden items-center justify-around border-t border-white/10 bg-[#021219]/96 px-2 py-1.5 pb-safe"
+              >
+                {[
+                  { id: 'overview', label: 'Overview', icon: Compass },
+                  { id: 'live-drive', label: 'Live Drive', icon: Navigation },
+                  { id: 'analytics', label: 'Analytics', icon: BarChart3 },
+                  { id: 'strategy', label: 'Strategy', icon: Target },
+                  { id: 'reports', label: 'Reports', icon: FileText },
+                ].map((item) => {
+                  const Icon = item.icon;
+                  const isActive = activeNav === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => handleNavClick(item.id)}
+                      className={`relative flex min-h-[44px] min-w-[54px] flex-col items-center justify-center gap-0.5 rounded-xl px-1.5 text-[10.5px] font-medium transition-[color,transform] duration-180 active:scale-95 cursor-pointer ${
+                        isActive ? 'text-[#5DF2BC]' : 'text-[#A3B9BE]'
+                      }`}
+                    >
+                      {isActive && (
+                        <motion.span
+                          layoutId={reducedMotion ? undefined : 'speedtwin-mobile-nav-pill'}
+                          transition={reducedMotion ? { duration: 0 } : MOTION_TRANSITION.navGlide}
+                          className="pointer-events-none absolute inset-0.5 rounded-xl bg-[#5DF2BC]/12 ring-1 ring-inset ring-[#5DF2BC]/20"
+                        />
+                      )}
+                      <Icon className="relative z-10 h-4 w-4" />
+                      <span className="relative z-10">{item.label}</span>
+                    </button>
+                  );
+                })}
+              </nav>
+            </>,
+            document.body
+          )
+        : null}
     </>
   );
 }

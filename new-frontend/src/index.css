@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@source "../index.html";
+@source "../src";
 @import "maplibre-gl/dist/maplibre-gl.css";
 
 @theme {
