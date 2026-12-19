@@ -215,3 +215,26 @@ export const v9Api = {
   listCrashes: (params = {}) => api.get('/v9/crashes', { params }).then((r) => r.data),
   importCrashes: (payload) => api.post('/v9/crashes/import', payload).then((r) => r.data)
 };
+
+export const v10Api = {
+  speedConfig: () => api.get('/v10/speed/config').then((r) => r.data),
+  explainSegmentSpeed: (id, params = {}) =>
+    api.get(`/v10/speed/explain/${id}`, { params }).then((r) => r.data),
+  transitions: (corridorId) => api.get(`/v10/speed/transitions/${corridorId}`).then((r) => r.data),
+  speedValidation: (params = {}) => api.get('/v10/validation/speed', { params }).then((r) => r.data),
+  ruralPilotExamples: () => api.get('/v10/pilot/examples').then((r) => r.data),
+  fieldSessions: () =>
+    api.get('/v10/field/sessions', { params: { sessionId: getAnonymousSessionId() } }).then((r) => r.data),
+  startFieldSession: (payload) => api.post('/v10/field/sessions/start', payload).then((r) => r.data),
+  stopFieldSession: (id) => api.post(`/v10/field/sessions/${id}/stop`).then((r) => r.data),
+  recordFieldObservation: (payload) => api.post('/v10/field/observations', payload).then((r) => r.data),
+  importFieldCsv: (payload) => api.post('/v10/field/observations/import-csv', payload).then((r) => r.data),
+  fieldTemplateUrl: () => `${API_BASE}/v10/field/template.csv`,
+  fieldExportCsvUrl: () =>
+    `${API_BASE}/v10/field/observations/export.csv?sessionId=${encodeURIComponent(getAnonymousSessionId())}`,
+  deleteFieldJourney: (journeyId) =>
+    api.delete(`/v10/field/journeys/${encodeURIComponent(journeyId)}`).then((r) => r.data),
+  predictionLogs: (params = {}) => api.get('/v10/predictions', { params }).then((r) => r.data),
+  linkPredictionObs: (predictionId, payload) =>
+    api.post(`/v10/predictions/${encodeURIComponent(predictionId)}/link-observation`, payload).then((r) => r.data)
+};

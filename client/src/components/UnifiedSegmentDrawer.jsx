@@ -76,6 +76,8 @@ export default function UnifiedSegmentDrawer({
   };
 
   const spdCats = tabs.speedIntelligence?.categories || {};
+  const spdExplain = tabs.speedIntelligence?.explainability || null;
+  const spdUnc = tabs.speedIntelligence?.uncertaintyAssessment || null;
   const rd = tabs.roadDesign || {};
   const comp = tabs.speedCompliance || {};
   const sig = tabs.signage || {};
@@ -222,10 +224,64 @@ export default function UnifiedSegmentDrawer({
                   <Box
                     title="6. Candidate Safety Benchmark"
                     value={`${spdCats.candidateSafetyBenchmark?.valueKmh ?? '—'} km/h`}
-                    sub="Advisory Safe System (NOT legal limit)"
+                    sub={`${spdCats.candidateSafetyBenchmark?.classification || 'ADVISORY'} · ${spdCats.candidateSafetyBenchmark?.dataFreshness || 'ON_DEMAND'}`}
                     highlight
                   />
                 </div>
+
+                {/* V10 Section 9: Model Uncertainty vs Evidence Completeness */}
+                {spdUnc && (
+                  <div
+                    className={`rounded-lg border p-2.5 space-y-1 ${
+                      spdUnc.confidenceClass === 'INSUFFICIENT_EVIDENCE'
+                        ? 'border-red-500/50 bg-red-950/60'
+                        : 'border-slate-800 bg-slate-900/70'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between text-[11px] font-semibold">
+                      <span className={spdUnc.confidenceClass === 'INSUFFICIENT_EVIDENCE' ? 'text-red-300' : 'text-cyan-300'}>
+                        {spdUnc.assessmentStatus}
+                      </span>
+                      <span className="font-mono text-[10px] text-slate-400">
+                        Conf: {spdUnc.confidenceClass}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 text-[10px] text-slate-300">
+                      <div>
+                        Evidence Completeness: <strong>{Math.round((spdUnc.evidenceCompleteness || 0) * 100)}%</strong> (Road attrs: {Math.round((spdUnc.roadAttributeCompleteness || 0) * 100)}%)
+                      </div>
+                      <div>
+                        Model Uncertainty: <strong className="font-mono">{spdUnc.modelUncertainty?.level}</strong>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* V10 Section 8: "Why this recommendation?" Explainable Speed Panel */}
+                {spdExplain && (
+                  <div className="rounded-lg border border-slate-800 bg-slate-900/70 p-2.5 space-y-1.5">
+                    <div className="font-semibold text-slate-200 text-[11px]">
+                      Why this recommendation?
+                    </div>
+                    <ul className="list-disc pl-4 text-[11px] text-slate-300 space-y-0.5">
+                      {(spdExplain.contributingRiskFactors || []).slice(0, 5).map((f, i) => (
+                        <li key={i}>
+                          <strong>{f.factor}</strong>{' '}
+                          <span className="text-slate-400">({f.evidenceBasis})</span>
+                        </li>
+                      ))}
+                    </ul>
+                    {(spdExplain.missingInformation || []).length > 0 && (
+                      <div className="text-[10px] text-amber-300">
+                        <strong>Missing (UNKNOWN):</strong> {spdExplain.missingInformation.slice(0, 4).join(' · ')}
+                      </div>
+                    )}
+                    <div className="text-[10px] text-slate-400">
+                      <strong>Sources:</strong> {(spdExplain.evidenceSources || []).join(' · ')}
+                    </div>
+                  </div>
+                )}
+
                 <div className="rounded-lg border border-slate-800 bg-slate-900/70 p-2.5 space-y-1">
                   <div className="font-semibold text-slate-200 text-[11px]">Context-Aware Benchmark Reasons</div>
                   <ul className="list-disc pl-4 text-[11px] text-slate-400 space-y-0.5">

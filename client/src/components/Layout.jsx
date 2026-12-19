@@ -20,7 +20,8 @@ import {
   Navigation,
   Building2,
   Activity,
-  Server
+  Server,
+  Sun
 } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore.js';
 import { PROVENANCE_META, TIER_LABELS } from '../utils/formatters.js';
@@ -64,6 +65,9 @@ export default function Layout({ children }) {
   } = useAppStore();
 
   const [dbMode, setDbMode] = useState(null);
+  const [theme, setTheme] = useState(() =>
+    typeof window !== 'undefined' ? window.localStorage.getItem('speedtwin_theme') || 'light' : 'light'
+  );
   const [showNewCorridorModal, setShowNewCorridorModal] = useState(false);
   const [newCorr, setNewCorr] = useState({
     name: '',
@@ -73,6 +77,11 @@ export default function Layout({ children }) {
     fetchLiveOsm: false
   });
   const [creating, setCreating] = useState(false);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    window.localStorage.setItem('speedtwin_theme', theme);
+  }, [theme]);
 
   useEffect(() => {
     corridorApi
@@ -258,6 +267,15 @@ export default function Layout({ children }) {
                 <option value="authority_reviewer">Role: PWD/NHAI Reviewer</option>
                 <option value="viewer">Role: Read-Only Viewer</option>
               </select>
+
+              <button
+                type="button"
+                onClick={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
+                title={`Switch to ${theme === 'light' ? 'Dark' : 'Light'} Theme`}
+                className="p-1.5 rounded-lg bg-[#111C2E] border border-slate-700 text-slate-300 hover:border-cyan-500/60"
+              >
+                {theme === 'light' ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5" />}
+              </button>
             </div>
           ) : (
             <div className="flex items-center gap-2 text-xs">

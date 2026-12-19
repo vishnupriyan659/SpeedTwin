@@ -89,6 +89,8 @@ export default function LiveDrivePage() {
   const [gpsError, setGpsError] = useState(null);
   const [followVehicle, setFollowVehicle] = useState(true);
   const [audioEnabled, setAudioEnabled] = useState(false);
+  const [alertLang, setAlertLang] = useState('EN_TA'); // EN_TA | EN | TA
+  const [driveModeBanner, setDriveModeBanner] = useState('LIVE GPS MODE'); // LIVE GPS MODE | RECORDED JOURNEY REPLAY | SIMULATED DEMONSTRATION MODE
   const [lookAheadM, setLookAheadM] = useState(450);
 
   const [currentFix, setCurrentFix] = useState(null);
@@ -341,11 +343,27 @@ export default function LiveDrivePage() {
           .catch(() => {});
       }
 
-      // Record new alerts cooldown & optional audio beep
+      // Record new alerts cooldown & optional concise Web Speech / audio chime
       const newAlerts = res.hazards?.alerts || [];
       if (newAlerts.length > 0) {
         newAlerts.forEach((a) => recentAlertKeysRef.current.set(a.alertKey, now));
-        if (audioEnabled) playGentleHazardTone();
+        if (audioEnabled) {
+          playGentleHazardTone();
+          try {
+            if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+              const first = newAlerts[0];
+              const utter = new SpeechSynthesisUtterance(
+                alertLang === 'TA' && first.titleTa ? first.titleTa : first.title
+              );
+              utter.lang = alertLang === 'TA' ? 'ta-IN' : 'en-IN';
+              utter.rate = 1.05;
+              window.speechSynthesis.cancel();
+              window.speechSynthesis.speak(utter);
+            }
+          } catch {
+            // Ignore speech synthesis block
+          }
+        }
       }
 
       // Track benchmark history for journey summary
@@ -432,6 +450,7 @@ export default function LiveDrivePage() {
   const startLiveGps = () => {
     stopAllTracking();
     setIsSyntheticMode(false);
+    setDriveModeBanner('LIVE GPS MODE');
     setGpsError(null);
 
     if (!navigator.geolocation) {
@@ -500,6 +519,7 @@ export default function LiveDrivePage() {
   const startSyntheticReplay = () => {
     stopAllTracking();
     setIsSyntheticMode(true);
+    setDriveModeBanner('SIMULATED DEMONSTRATION MODE');
     setGpsStatus('SYNTHETIC_DEMO');
     setGpsError(null);
     setTrailCoords([]);
@@ -634,6 +654,10 @@ export default function LiveDrivePage() {
             GPS: {gpsStatus}
           </span>
 
+          <span className="text-[11px] font-mono font-bold px-2.5 py-1 rounded-full bg-slate-900 border border-slate-700 text-cyan-300">
+            {driveModeBanner}
+          </span>
+
           <span className="text-slate-300 font-mono">
             Acc:{' '}
             {currentFix?.accuracyMetres != null
@@ -703,6 +727,15 @@ export default function LiveDrivePage() {
             title="Recenter / Follow Vehicle"
           >
             <Crosshair className="w-4 h-4" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setAlertLang((l) => (l === 'EN_TA' ? 'TA' : l === 'TA' ? 'EN' : 'EN_TA'))}
+            className="px-2 py-1.5 rounded-lg border border-slate-700 bg-slate-900 text-slate-200 text-[11px] font-semibold"
+            title="Switch Driver Warning Language (English / Tamil)"
+          >
+            {alertLang === 'EN_TA' ? 'EN + தமிழ்' : alertLang === 'TA' ? 'தமிழ்' : 'EN'}
           </button>
 
           <button
@@ -940,7 +973,12 @@ export default function LiveDrivePage() {
                     }`}
                   >
                     <div>
-                      <div className="font-semibold">{a.title}</div>
+                      <div className="font-semibold">
+                        {alertLang === 'TA' && a.titleTa ? a.titleTa : a.title}
+                      </div>
+                      {alertLang === 'EN_TA' && a.titleTa && (
+                        <div className="text-[10.5px] text-cyan-300 mt-0.5">{a.titleTa}</div>
+                      )}
                       <div className="text-[10px] opacity-80">{a.alertType}</div>
                     </div>
                     <span className="font-mono font-bold text-sm shrink-0">

@@ -202,4 +202,53 @@ test.describe('SpeedTwin v9 End-to-End Rural Authority, 5 PS1 Modules, Live Driv
     await page.getByRole('button', { name: /Submit Unverified Hazard Report/i }).click();
     await expect(page.getByText(/UNVERIFIED_USER_REPORT/i).first()).toBeVisible({ timeout: 10000 });
   });
+
+  test('V10 Phase 1: Clean Light Theme, 6 Genuine Rural Pilot Examples, Field Collection Workspace, Explainability & V10 Speed Validation', async ({
+    page
+  }) => {
+    test.setTimeout(120000);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    await expect(page.getByText(/VILLUPURAM RURAL ROAD SAFETY COMMAND CENTRE/i)).toBeVisible({ timeout: 25000 });
+    const firstSegBtn = page.locator('button', { hasText: /NH332K-S|SH58CH-S/ }).first();
+    await expect(firstSegBtn).toBeVisible({ timeout: 25000 });
+    await page.waitForTimeout(1800);
+    await page.screenshot({ path: 'docs/screenshots/v10-01-light-command-centre.png' });
+
+    // Open Unified Drawer & verify "Why this recommendation?" explainability
+    await firstSegBtn.click();
+    await expect(page.getByText(/Why this recommendation\?/i)).toBeVisible({ timeout: 20000 });
+    await page.getByLabel('Close Segment Inspector').click();
+
+    // Visit Speed Intelligence -> Zones & EN/TA Transitions -> 6 Rural Pilot Examples -> Field Collection Workspace
+    await page.getByRole('link', { name: '1. Speed Intelligence' }).click();
+    await expect(page.getByText(/Highway-to-Village & Road Characteristic Transitions/i)).toBeVisible({ timeout: 15000 });
+    await page.waitForTimeout(1500);
+    await page.screenshot({ path: 'docs/screenshots/v10-02-speed-zones-transitions-enta.png' });
+
+    await page.getByRole('button', { name: /6 Genuine Rural Pilot Examples/i }).click();
+    await expect(page.getByText(/Six Separated Speed Categories & Provenance Metadata/i)).toBeVisible({ timeout: 20000 });
+    await page.waitForTimeout(1000);
+    await page.screenshot({ path: 'docs/screenshots/v10-03-six-rural-pilot-examples.png' });
+
+    await page.getByRole('button', { name: /Field Data Collection Workspace/i }).click();
+    await expect(page.getByText(/Consented Field Speed Observation Session/i)).toBeVisible({ timeout: 15000 });
+    await page.waitForTimeout(800);
+    await page.screenshot({ path: 'docs/screenshots/v10-04-field-collection-workspace.png' });
+
+    // Visit Scientific Validation -> V10 Leakage-Free Speed Validation panel
+    await page.getByRole('link', { name: 'Scientific Validation' }).click();
+    await page.getByRole('button', { name: /Run Scientific Evaluation/i }).click();
+    await expect(page.getByText(/Leakage-Free Operating Speed Validation/i)).toBeVisible({ timeout: 45000 });
+    await page.locator('text=Leakage-Free Operating Speed Validation').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(600);
+    await page.screenshot({ path: 'docs/screenshots/v10-05-v10-speed-validation.png' });
+
+    // Visit Live Drive Mode -> verify explicit Mode Badge & EN/Tamil switcher
+    await page.goto('/drive');
+    await expect(page.getByText(/LIVE GPS MODE/i)).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole('button', { name: /EN \+ தமிழ்/i })).toBeVisible();
+    await page.waitForTimeout(1200);
+    await page.screenshot({ path: 'docs/screenshots/v10-06-live-drive-bilingual-light.png' });
+  });
 });

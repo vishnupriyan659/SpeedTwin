@@ -14,6 +14,7 @@ import { matchGpsPointToRoads } from '../services/live/mapMatchingService.js';
 import { evaluateUpcomingRoadHazards } from '../services/live/hazardAlertService.js';
 import { extractPostedSpeedLimitInfo } from '../services/live/postedSpeedLimitService.js';
 import { fetchTrafficFlowForPoint, fetchChennaiIncidents } from '../services/chennai/trafficProviderService.js';
+import { computeSolarDaylightState, fetchRuralWeatherIntelligence } from '../services/v9/nightSightService.js';
 
 export async function getNearbyRoads(req, res, next) {
   try {
@@ -150,6 +151,12 @@ export async function matchAndAssessLivePosition(req, res, next) {
       })
     ]);
 
+    const solar = computeSolarDaylightState({ latitude: Number(latitude), longitude: Number(longitude) });
+    const weather = await fetchRuralWeatherIntelligence({
+      latitude: Number(latitude),
+      longitude: Number(longitude)
+    }).catch(() => null);
+
     const hazards = evaluateUpcomingRoadHazards({
       position: [Number(longitude), Number(latitude)],
       headingDeg,
@@ -158,7 +165,9 @@ export async function matchAndAssessLivePosition(req, res, next) {
       segments: roadBundle.roads?.map((r) => r.precomputedSegment).filter(Boolean) || [],
       incidents: incidentsRes?.incidents || [],
       lookAheadMetres,
-      recentAlertKeys: new Set(recentAlertKeys)
+      recentAlertKeys: new Set(recentAlertKeys),
+      daylightCondition: solar.actualCondition,
+      weather
     });
 
     const io = req.app.get('io');

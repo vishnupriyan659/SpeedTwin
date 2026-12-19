@@ -13,21 +13,31 @@ import {
   Legend
 } from 'recharts';
 import { useAppStore } from '../store/useAppStore.js';
-import { validationApi } from '../api/client.js';
+import { validationApi, v10Api } from '../api/client.js';
 
 export default function ValidationPage() {
   const { activeCorridorId, setBusyMessage } = useAppStore();
   const [latest, setLatest] = useState(null);
   const [running, setRunning] = useState(false);
+  const [v10Val, setV10Val] = useState(null);
+  const [v10Target, setV10Target] = useState('MEAN_OPERATING_SPEED');
+  const [v10Holdout, setV10Holdout] = useState('TEMPORAL_OR_JOURNEY_SPLIT');
+  const [predLogs, setPredLogs] = useState([]);
 
   const loadRuns = async () => {
-    const res = await validationApi.list();
+    const [res, v10Res, logRes] = await Promise.all([
+      validationApi.list(),
+      v10Api.speedValidation({ target: v10Target, holdoutMode: v10Holdout }).catch(() => ({ validation: null })),
+      v10Api.predictionLogs().catch(() => ({ logs: [] }))
+    ]);
     setLatest(res.latest || null);
+    setV10Val(v10Res.validation || null);
+    setPredLogs(logRes.logs || []);
   };
 
   useEffect(() => {
     loadRuns();
-  }, []);
+  }, [v10Target, v10Holdout]);
 
   const handleRunValidation = async () => {
     setRunning(true);
@@ -339,6 +349,105 @@ export default function ValidationPage() {
                   sub={`60 km/h dry SSD: ${ps1Met.nightSight?.stoppingDistance60KmhDryMetres ?? 82.2} m · Missing lit: ${ps1Met.nightSight?.missingLightingDefault || 'LIGHTING_UNKNOWN'}`}
                 />
               </div>
+            </div>
+          )}
+
+          {/* SpeedTwin V10 Phase 1 — Leakage-Free Operating Speed Prediction Validation (Section 10 & 14) */}
+          {v10Val && (
+            <div className="rounded-xl border border-cyan-500/40 bg-slate-900/70 p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-xs font-bold text-cyan-300">
+                    SpeedTwin V10 — Leakage-Free Operating Speed Validation &amp; Self-Learning Audit ({v10Val.modelVersion})
+                  </h3>
+                  <p className="text-[11px] text-slate-400">
+                    Journey-level grouping prevents single-vehicle ping inflation. MAE/RMSE are never converted into arbitrary accuracy percentages.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <select
+                    aria-label="Prediction Target"
+                    value={v10Target}
+                    onChange={(e) => setV10Target(e.target.value)}
+                    className="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-[11px]"
+                  >
+                    <option value="MEAN_OPERATING_SPEED">Target: Mean Operating Speed</option>
+                    <option value="V85_FREE_FLOW_SPEED">Target: V85 Free-Flow Speed</option>
+                  </select>
+                  <select
+                    aria-label="Holdout Split Mode"
+                    value={v10Holdout}
+                    onChange={(e) => setV10Holdout(e.target.value)}
+                    className="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-[11px]"
+                  >
+                    <option value="TEMPORAL_OR_JOURNEY_SPLIT">Holdout: Temporal Journey Split</option>
+                    <option value="GEOGRAPHIC_CORRIDOR">Holdout: Geographic Corridor</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                <StatCard
+                  label="Validation Status"
+                  value={v10Val.status}
+                  sub={`Method: ${v10Val.activePredictionMethod}`}
+                />
+                <StatCard
+                  label="Independent Journeys"
+                  value={v10Val.datasetSummary?.distinctIndependentJourneys ?? 0}
+                  sub={`${v10Val.datasetSummary?.independentJourneySegmentRecords ?? 0} grouped journey-segment records`}
+                />
+                <StatCard
+                  label="Spatial Corridor Coverage"
+                  value={`${v10Val.datasetSummary?.spatialCoveragePct ?? 0}%`}
+                  sub={`${v10Val.datasetSummary?.segmentsWithIndependentObservations ?? 0}/${v10Val.datasetSummary?.totalCorridorSegments ?? 0} segments`}
+                />
+                <StatCard
+                  label="Self-Learning Audit Logs"
+                  value={predLogs.length}
+                  sub="Auto-mutation blocked until engineer review"
+                />
+              </div>
+
+              {v10Val.baselineComparison ? (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-xs text-left">
+                    <thead className="text-[11px] text-slate-400 border-b border-slate-800">
+                      <tr>
+                        <th className="py-1.5 pr-3">Model / Baseline</th>
+                        <th className="py-1.5 pr-3">MAE (km/h)</th>
+                        <th className="py-1.5 pr-3">RMSE (km/h)</th>
+                        <th className="py-1.5 pr-3">MedAE</th>
+                        <th className="py-1.5 pr-3">Mean Bias</th>
+                        <th className="py-1.5">95% CI (MAE)</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-800/70">
+                      {[
+                        ['Road-Category Baseline', v10Val.baselineComparison.roadCategoryBaseline],
+                        ['Historical Median Baseline', v10Val.baselineComparison.historicalMedianBaseline],
+                        ['Contextual Rule Baseline', v10Val.baselineComparison.contextualRuleBaseline],
+                        ['Ridge Regression Model', v10Val.baselineComparison.ridgeRegressionModel]
+                      ].map(([name, m]) => (
+                        <tr key={name}>
+                          <td className="py-1.5 pr-3 font-semibold text-slate-100">{name}</td>
+                          <td className="py-1.5 pr-3 font-mono">{m?.maeKmh ?? 'NOT_EVALUATED'}</td>
+                          <td className="py-1.5 pr-3 font-mono">{m?.rmseKmh ?? '—'}</td>
+                          <td className="py-1.5 pr-3 font-mono">{m?.medianAeKmh ?? '—'}</td>
+                          <td className="py-1.5 pr-3 font-mono">{m?.meanBiasKmh ?? '—'}</td>
+                          <td className="py-1.5 font-mono">
+                            {m?.maeCi95Kmh ? `[${m.maeCi95Kmh[0]}, ${m.maeCi95Kmh[1]}]` : '—'}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <div className="text-xs text-amber-300 bg-amber-950/20 border border-amber-500/30 rounded-lg p-3">
+                  <strong>{v10Val.status}:</strong> {v10Val.reason} {v10Val.scientificAdequacyNote}
+                </div>
+              )}
             </div>
           )}
 

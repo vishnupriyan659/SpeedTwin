@@ -50,3 +50,8 @@ export {
   HistoricalCrashRecord,
   InterventionScenario
 } from './v9/NightSightAndCrashModels.js';
+export { SpeedPredictionLog } from './v10/SpeedPredictionLog.js';
+export {
+  FieldObservationSession,
+  FieldSpeedObservation
+} from './v10/FieldObservationModels.js';

@@ -57,6 +57,23 @@ import {
   importHistoricalCrashesController
 } from '../controllers/v9Controller.js';
 import {
+  getContextualSpeedConfigController,
+  getSegmentExplainableSpeedController,
+  getV10TransitionsController,
+  getV10SpeedValidationController,
+  listFieldSessionsController,
+  startFieldSessionController,
+  stopFieldSessionController,
+  recordFieldObservationController,
+  importFieldObservationsCsvController,
+  downloadFieldCsvTemplateController,
+  exportFieldObservationsCsvController,
+  deleteFieldJourneyController,
+  getRuralPilotExamplesController,
+  listPredictionLogsController,
+  linkPredictionObservationController
+} from '../controllers/v10Controller.js';
+import {
   getNearbyRoads,
   assessSelectedRoad,
   matchAndAssessLivePosition,
@@ -278,5 +295,26 @@ router.post('/v9/nightsight/markings', requireReviewerRole, imageUploadMiddlewar
 // Section 12: Historical Crash Intelligence
 router.get('/v9/crashes', listHistoricalCrashesController);
 router.post('/v9/crashes/import', requireReviewerRole, importHistoricalCrashesController);
+
+// SpeedTwin V10 — Phase 1: Advanced Rural Speed Intelligence, Validation, Field Collection & Self-Learning Logs
+router.get('/v10/speed/config', getContextualSpeedConfigController);
+router.get('/v10/speed/explain/:id', validateObjectIdParam('id'), getSegmentExplainableSpeedController);
+router.get('/v10/speed/transitions/:corridorId', validateObjectIdParam('corridorId'), getV10TransitionsController);
+router.get('/v10/validation/speed', getV10SpeedValidationController);
+router.get('/v10/pilot/examples', getRuralPilotExamplesController);
+
+// Field Data Collection Workspace (Section 11)
+router.get('/v10/field/sessions', listFieldSessionsController);
+router.post('/v10/field/sessions/start', startFieldSessionController);
+router.post('/v10/field/sessions/:id/stop', validateObjectIdParam('id'), stopFieldSessionController);
+router.post('/v10/field/observations', recordFieldObservationController);
+router.post('/v10/field/observations/import-csv', importFieldObservationsCsvController);
+router.get('/v10/field/template.csv', downloadFieldCsvTemplateController);
+router.get('/v10/field/observations/export.csv', exportFieldObservationsCsvController);
+router.delete('/v10/field/journeys/:journeyId', deleteFieldJourneyController);
+
+// Self-Learning Digital Twin Prediction Audit Logs (Section 14)
+router.get('/v10/predictions', listPredictionLogsController);
+router.post('/v10/predictions/:predictionId/link-observation', requireReviewerRole, linkPredictionObservationController);
 
 export default router;

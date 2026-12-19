@@ -5,21 +5,179 @@
 @layer base {
   body {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    background-color: #070c18;
-    color: #e2e8f0;
+    background-color: #f8fafc;
+    color: #0f172a;
   }
 }
 
+/* =========================================================================
+ * SpeedTwin V10 — Clean, Professional Light Theme (Default)
+ * Preserves existing layout, visual hierarchy & collaborator dark classes
+ * while delivering crisp, high-contrast light GIS surfaces for projection.
+ * ========================================================================= */
+html:not([data-theme='dark']) body {
+  background-color: #f1f5f9;
+  color: #0f172a;
+}
+
+html:not([data-theme='dark']) .bg-\[\#070c18\],
+html:not([data-theme='dark']) .bg-\[\#0B1220\],
+html:not([data-theme='dark']) .bg-\[\#0B1220\]\/90,
+html:not([data-theme='dark']) .bg-\[\#0b1220\]\/95,
+html:not([data-theme='dark']) .bg-\[\#0B1220\]\/95,
+html:not([data-theme='dark']) .bg-\[\#090f1d\] {
+  background-color: #f8fafc !important;
+  color: #0f172a !important;
+}
+
+html:not([data-theme='dark']) .bg-\[\#111C2E\],
+html:not([data-theme='dark']) .bg-slate-900,
+html:not([data-theme='dark']) .bg-slate-900\/60,
+html:not([data-theme='dark']) .bg-slate-900\/70,
+html:not([data-theme='dark']) .bg-slate-900\/80,
+html:not([data-theme='dark']) .bg-slate-900\/90 {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+html:not([data-theme='dark']) .bg-slate-950,
+html:not([data-theme='dark']) .bg-slate-950\/50,
+html:not([data-theme='dark']) .bg-slate-950\/60,
+html:not([data-theme='dark']) .bg-slate-950\/70,
+html:not([data-theme='dark']) .bg-slate-950\/80 {
+  background-color: #f1f5f9 !important;
+  color: #0f172a !important;
+}
+
+html:not([data-theme='dark']) .bg-slate-800,
+html:not([data-theme='dark']) .bg-slate-800\/40 {
+  background-color: #e2e8f0 !important;
+  color: #0f172a !important;
+}
+
+html:not([data-theme='dark']) .border-slate-800,
+html:not([data-theme='dark']) .border-slate-800\/90,
+html:not([data-theme='dark']) .border-slate-800\/80,
+html:not([data-theme='dark']) .border-slate-800\/70,
+html:not([data-theme='dark']) .border-slate-700,
+html:not([data-theme='dark']) .border-slate-700\/90,
+html:not([data-theme='dark']) .border-slate-700\/80 {
+  border-color: #cbd5e1 !important;
+}
+
+html:not([data-theme='dark']) .divide-slate-800\/70 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #e2e8f0 !important;
+}
+
+/* High-contrast light-mode typography */
+html:not([data-theme='dark']) .text-slate-50,
+html:not([data-theme='dark']) .text-slate-100,
+html:not([data-theme='dark']) .text-\[\#F8FAFC\] {
+  color: #0f172a !important;
+}
+
+html:not([data-theme='dark']) .text-slate-200,
+html:not([data-theme='dark']) .text-slate-300 {
+  color: #334155 !important;
+}
+
+html:not([data-theme='dark']) .text-slate-400,
+html:not([data-theme='dark']) .text-slate-500 {
+  color: #475569 !important;
+}
+
+/* Semantic accent legibility on light backgrounds */
+html:not([data-theme='dark']) .text-emerald-300,
+html:not([data-theme='dark']) .text-emerald-400,
+html:not([data-theme='dark']) .text-emerald-200 {
+  color: #047857 !important;
+}
+
+html:not([data-theme='dark']) .text-cyan-300,
+html:not([data-theme='dark']) .text-cyan-400,
+html:not([data-theme='dark']) .text-cyan-200 {
+  color: #0e7490 !important;
+}
+
+html:not([data-theme='dark']) .text-amber-300,
+html:not([data-theme='dark']) .text-amber-400,
+html:not([data-theme='dark']) .text-amber-200 {
+  color: #b45309 !important;
+}
+
+html:not([data-theme='dark']) .text-red-300,
+html:not([data-theme='dark']) .text-red-400,
+html:not([data-theme='dark']) .text-red-200 {
+  color: #b91c1c !important;
+}
+
+html:not([data-theme='dark']) .text-purple-100,
+html:not([data-theme='dark']) .text-purple-200,
+html:not([data-theme='dark']) .text-purple-300 {
+  color: #6d28d9 !important;
+}
+
+/* Subtle tinted banners on light surfaces */
+html:not([data-theme='dark']) .bg-amber-950\/20,
+html:not([data-theme='dark']) .bg-amber-950\/30 {
+  background-color: #fffbeb !important;
+}
+
+html:not([data-theme='dark']) .bg-emerald-950\/20,
+html:not([data-theme='dark']) .bg-emerald-950\/40,
+html:not([data-theme='dark']) .bg-emerald-950\/50,
+html:not([data-theme='dark']) .bg-emerald-950\/60,
+html:not([data-theme='dark']) .bg-emerald-950 {
+  background-color: #ecfdf5 !important;
+}
+
+html:not([data-theme='dark']) .bg-cyan-950\/20,
+html:not([data-theme='dark']) .bg-cyan-950\/60,
+html:not([data-theme='dark']) .bg-cyan-950\/80 {
+  background-color: #ecfeff !important;
+}
+
+html:not([data-theme='dark']) .bg-red-950\/60,
+html:not([data-theme='dark']) .bg-red-950\/90 {
+  background-color: #fef2f2 !important;
+}
+
+html:not([data-theme='dark']) .bg-purple-950\/70,
+html:not([data-theme='dark']) .bg-purple-950\/90,
+html:not([data-theme='dark']) .bg-purple-950 {
+  background-color: #f5f3ff !important;
+}
+
+/* Keep solid primary action buttons white-on-color */
+html:not([data-theme='dark']) .bg-emerald-600,
+html:not([data-theme='dark']) .bg-cyan-600,
+html:not([data-theme='dark']) .bg-amber-600,
+html:not([data-theme='dark']) .bg-red-600 {
+  color: #ffffff !important;
+}
+
+/* MapLibre popups in light vs dark */
 .maplibregl-popup-content {
-  background: #0f172a !important;
-  color: #f1f5f9 !important;
-  border: 1px solid #334155 !important;
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border: 1px solid #cbd5e1 !important;
   border-radius: 10px !important;
   padding: 10px 12px !important;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45) !important;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14) !important;
 }
 
 .maplibregl-popup-tip {
+  border-top-color: #ffffff !important;
+}
+
+html[data-theme='dark'] .maplibregl-popup-content {
+  background: #0f172a !important;
+  color: #f1f5f9 !important;
+  border: 1px solid #334155 !important;
+}
+
+html[data-theme='dark'] .maplibregl-popup-tip {
   border-top-color: #0f172a !important;
 }
 
@@ -29,12 +187,18 @@
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #0f172a;
+  background: #f1f5f9;
 }
 ::-webkit-scrollbar-thumb {
-  background: #334155;
+  background: #cbd5e1;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #475569;
+  background: #94a3b8;
+}
+html[data-theme='dark'] ::-webkit-scrollbar-track {
+  background: #0f172a;
+}
+html[data-theme='dark'] ::-webkit-scrollbar-thumb {
+  background: #334155;
 }

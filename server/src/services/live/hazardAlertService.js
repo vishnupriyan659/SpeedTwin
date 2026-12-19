@@ -7,6 +7,24 @@ import { roundTo } from '../../utils/stats.js';
  * Identifies hazards ahead along the matched road & travel heading
  * without spamming alerts for unrelated parallel roads.
  */
+const TAMIL_ALERT_LABELS = {
+  SCHOOL_ZONE: 'முன்னால் பள்ளி பகுதி — வேகத்தைக் குறைக்கவும்',
+  HOSPITAL_ZONE: 'முன்னால் மருத்துவமனை பகுதி — கவனமாகச் செல்லவும்',
+  TRAFFIC_SIGNAL: 'முன்னால் போக்குவரத்து சிக்னல்',
+  SPEED_BREAKER: 'முன்னால் வேகத்தடை உள்ளது',
+  ROUNDABOUT: 'முன்னால் ரவுண்டானா சந்திப்பு',
+  PEDESTRIAN_MARKET: 'முன்னால் சந்தை / பாதசாரிகள் பகுதி',
+  BUS_STOP: 'முன்னால் பேருந்து நிறுத்தம்',
+  VERIFIED_BLACKSPOT: 'முன்னால் விபத்து அபாயப் பகுதி',
+  MAJOR_JUNCTION: 'முன்னால் முக்கிய சாலை சந்திப்பு',
+  SHARP_CURVE: 'முன்னால் கூர்மையான வளைவு — மெதுவாகச் செல்லவும்',
+  VILLAGE_SETTLEMENT: 'முன்னால் கிராமப் பகுதி — வேகத்தைக் குறைக்கவும்',
+  SPEED_LIMIT_DROP: 'முன்னால் வேக வரம்பு குறைகிறது',
+  NIGHTTIME_CAUTION: 'இரவு நேர எச்சரிக்கை — குறைந்த பார்வைத் தூரம்',
+  WEATHER_CAUTION: 'மழை / மூடுபனி எச்சரிக்கை — ஈரமான சாலை',
+  REPORTED_INCIDENT: 'முன்னால் சாலை இடையூறு அறிவிக்கப்பட்டுள்ளது'
+};
+
 export function evaluateUpcomingRoadHazards({
   position, // [lng, lat]
   headingDeg = null,
@@ -15,7 +33,9 @@ export function evaluateUpcomingRoadHazards({
   segments = [],
   incidents = [],
   lookAheadMetres = 450,
-  recentAlertKeys = new Set()
+  recentAlertKeys = new Set(),
+  daylightCondition = 'DAYTIME',
+  weather = null
 }) {
   if (!position || !Array.isArray(position) || position.length < 2) {
     return { alerts: [], allNearbyHazards: [] };
@@ -162,12 +182,39 @@ export function evaluateUpcomingRoadHazards({
     }
   }
 
+  // Nighttime & Weather contextual caution alerts (Section 7)
+  if (daylightCondition === 'NIGHTTIME' || daylightCondition === 'TWILIGHT') {
+    candidates.push({
+      alertKey: `NIGHT_CAUTION:${daylightCondition}`,
+      alertType: 'NIGHTTIME_CAUTION',
+      severity: 'MEDIUM',
+      title: `${daylightCondition === 'NIGHTTIME' ? 'Nighttime' : 'Twilight'} Visibility Caution — Maintain headlight stopping distance`,
+      distanceAheadM: 0,
+      coordinates: position
+    });
+  }
+  if (weather?.available && (weather.rainMm > 0.5 || weather.fogIndicator)) {
+    candidates.push({
+      alertKey: `WEATHER_CAUTION:${weather.fogIndicator ? 'FOG' : 'RAIN'}`,
+      alertType: 'WEATHER_CAUTION',
+      severity: 'HIGH',
+      title: weather.fogIndicator
+        ? 'Fog / Low Visibility Caution — Reduce speed for wet/fog stopping margin'
+        : `Active Rainfall (${weather.rainMm} mm) — Reduced tyre friction ahead`,
+      distanceAheadM: 0,
+      coordinates: position
+    });
+  }
+
   // Deduplicate by alertKey and sort nearest-first
   const uniqueMap = new Map();
   for (const c of candidates) {
     const existing = uniqueMap.get(c.alertKey);
     if (!existing || c.distanceAheadM < existing.distanceAheadM) {
-      uniqueMap.set(c.alertKey, c);
+      uniqueMap.set(c.alertKey, {
+        ...c,
+        titleTa: c.titleTa || TAMIL_ALERT_LABELS[c.alertType] || c.title
+      });
     }
   }
 
