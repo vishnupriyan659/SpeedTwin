@@ -5,6 +5,7 @@ import path from 'path';
 import fs from 'fs';
 import { env } from './config/env.js';
 import { apiRateLimiter, errorHandler } from './middleware/security.js';
+import { createCorsOriginChecker } from './utils/corsOrigins.js';
 import apiRouter from './routes/index.js';
 
 export function createApp() {
@@ -14,33 +15,15 @@ export function createApp() {
   app.use(
     helmet({
       crossOriginResourcePolicy: { policy: 'cross-origin' },
+      crossOriginOpenerPolicy: false,
+      originAgentCluster: false,
       contentSecurityPolicy: false
     })
   );
 
-  const allowedOrigins = [
-    ...String(env.CLIENT_URL || '')
-      .split(',')
-      .map((s) => s.trim())
-      .filter(Boolean),
-    'http://localhost:3000',
-    'http://127.0.0.1:3000',
-    'http://localhost:5173',
-    'http://127.0.0.1:5173',
-    'http://localhost:4173',
-    'http://127.0.0.1:4173',
-    'http://localhost:4174',
-    'http://127.0.0.1:4174'
-  ];
-
   app.use(
     cors({
-      origin: (origin, cb) => {
-        if (!origin || allowedOrigins.includes(origin) || /\.vercel\.app$|\.netlify\.app$/.test(origin)) {
-          return cb(null, true);
-        }
-        return cb(null, false);
-      },
+      origin: createCorsOriginChecker(),
       credentials: true
     })
   );

@@ -10,11 +10,13 @@ dotenv.config({ path: path.join(ROOT_DIR, '.env') });
 
 export const env = {
   ROOT_DIR,
+  HOST: process.env.HOST || '0.0.0.0',
   PORT: Number(process.env.PORT || 5000),
   NODE_ENV: process.env.NODE_ENV || 'development',
   MONGODB_URI: process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/speedtwin',
   USE_MEMORY_DB_FALLBACK: process.env.USE_MEMORY_DB_FALLBACK !== 'false',
   CLIENT_URL: process.env.CLIENT_URL || 'http://localhost:5173',
+  ALLOW_LAN_ORIGINS: process.env.ALLOW_LAN_ORIGINS !== 'false',
   OVERPASS_API_URL: process.env.OVERPASS_API_URL || 'https://overpass-api.de/api/interpreter',
   MAPILLARY_ACCESS_TOKEN: process.env.MAPILLARY_ACCESS_TOKEN || '',
   TOMTOM_API_KEY: process.env.TOMTOM_API_KEY || '',

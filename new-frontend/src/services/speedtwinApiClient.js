@@ -29,9 +29,45 @@ export function getAnonymousSessionId() {
   return TAB_ANON_SESSION_ID;
 }
 
+/**
+ * Resolves the backend API base URL for local, LAN, and same-origin deployments.
+ * - Empty/unset preserves UI_PREVIEW_DEMO mode.
+ * - "/" or "same-origin" resolves to window.location.origin (e.g. Express static hosting or Vite proxy).
+ * - Loopback hosts ("localhost" / "127.0.0.1") automatically adapt to the active LAN hostname when opened remotely.
+ */
+export function resolveBackendBaseUrl(rawValue) {
+  const raw = typeof rawValue === 'string' ? rawValue.trim() : '';
+  if (!raw) return '';
+
+  if (raw === '/' || raw.toLowerCase() === 'same-origin') {
+    if (typeof window !== 'undefined' && window.location?.origin) {
+      return window.location.origin.replace(/\/+$/, '');
+    }
+    return 'http://127.0.0.1:5000';
+  }
+
+  const cleaned = raw.replace(/\/+$/, '');
+  if (typeof window !== 'undefined' && window.location?.hostname) {
+    const pageHost = window.location.hostname;
+    const isLocalPage =
+      pageHost === 'localhost' || pageHost === '127.0.0.1' || pageHost === '::1' || pageHost === '[::1]';
+    if (!isLocalPage) {
+      try {
+        const parsed = new URL(cleaned);
+        if (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1') {
+          parsed.hostname = pageHost;
+          return parsed.toString().replace(/\/+$/, '');
+        }
+      } catch {
+        // Fall through to cleaned string when non-URL relative value is supplied
+      }
+    }
+  }
+  return cleaned;
+}
+
 export function getApiBaseUrl() {
-  const raw = import.meta.env?.VITE_SPEEDTWIN_API_BASE_URL;
-  return typeof raw === 'string' ? raw.trim().replace(/\/$/, '') : '';
+  return resolveBackendBaseUrl(import.meta.env?.VITE_SPEEDTWIN_API_BASE_URL);
 }
 
 export function isBackendConfigured() {

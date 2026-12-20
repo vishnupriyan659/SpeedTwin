@@ -3,6 +3,7 @@ import { Server as SocketIOServer } from 'socket.io';
 import { connectDatabase, disconnectDatabase } from './config/database.js';
 import { env } from './config/env.js';
 import { createApp } from './app.js';
+import { createCorsOriginChecker, getLocalNetworkUrls } from './utils/corsOrigins.js';
 
 async function startServer() {
   const dbStatus = await connectDatabase();
@@ -23,20 +24,7 @@ async function startServer() {
   const httpServer = http.createServer(app);
   const io = new SocketIOServer(httpServer, {
     cors: {
-      origin: [
-        ...String(env.CLIENT_URL || '')
-          .split(',')
-          .map((s) => s.trim())
-          .filter(Boolean),
-        'http://localhost:3000',
-        'http://127.0.0.1:3000',
-        'http://localhost:5173',
-        'http://127.0.0.1:5173',
-        'http://localhost:4173',
-        'http://127.0.0.1:4173',
-        'http://localhost:4174',
-        'http://127.0.0.1:4174'
-      ],
+      origin: createCorsOriginChecker(),
       credentials: true
     }
   });
@@ -51,8 +39,12 @@ async function startServer() {
     });
   });
 
-  httpServer.listen(env.PORT, () => {
-    console.log(`[SpeedTwin v8] API + Socket.IO Server listening on http://localhost:${env.PORT}`);
+  httpServer.listen(env.PORT, env.HOST, () => {
+    console.log(`[SpeedTwin v8] API + Socket.IO Server listening on http://localhost:${env.PORT} (host ${env.HOST})`);
+    const lanUrls = getLocalNetworkUrls(env.PORT);
+    if (lanUrls.length > 0) {
+      console.log(`[SpeedTwin v8] Local Network URL(s): ${lanUrls.join(', ')}`);
+    }
   });
 
   const shutdown = async () => {

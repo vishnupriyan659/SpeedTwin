@@ -28,6 +28,7 @@ import {
   buildCorridorBundle,
   hasCachedBundle,
 } from './previewDataAdapter.js';
+import { getApiBaseUrl } from '../services/speedtwinApiClient.js';
 
 export const ANALYTICS_DATA_MODES = {
   PREVIEW: 'preview',
@@ -97,10 +98,7 @@ export function isValidMongoObjectId(id) {
 }
 
 export function getConfiguredBackendBaseUrl() {
-  if (typeof import.meta !== 'undefined' && import.meta.env?.VITE_SPEEDTWIN_API_BASE_URL) {
-    return String(import.meta.env.VITE_SPEEDTWIN_API_BASE_URL).replace(/\/+$/, '');
-  }
-  return '';
+  return getApiBaseUrl();
 }
 
 export function isBackendConfigured() {
