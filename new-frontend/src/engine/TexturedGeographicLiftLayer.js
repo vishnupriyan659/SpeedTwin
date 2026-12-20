@@ -87,7 +87,7 @@ export class TexturedGeographicLiftLayer {
 
     // Active state
     this.activeSegment = null;
-    this.activeColor = '#35E5AA';
+    this.activeColor = '#32D296';
     this.enabled = false;
     this.reducedMotion = false;
 
@@ -162,7 +162,7 @@ export class TexturedGeographicLiftLayer {
   }
 
   updateColor(hexColor) {
-    this.activeColor = hexColor || '#35E5AA';
+    this.activeColor = hexColor || '#32D296';
     if (this.perimeterMat) {
       this.perimeterMat.color.set(this.activeColor);
     }
@@ -174,7 +174,7 @@ export class TexturedGeographicLiftLayer {
 
   async setSelection({ segment, color, enabled }) {
     this.enabled = Boolean(enabled);
-    this.activeColor = color || '#35E5AA';
+    this.activeColor = color || '#32D296';
 
     // If disabling or deselecting, smoothly lower the current cutout back into the landscape
     if (!this.enabled || !segment) {

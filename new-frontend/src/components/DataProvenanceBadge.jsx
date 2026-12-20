@@ -11,18 +11,18 @@ const ICONS = {
 };
 
 const DARK_TONES = {
-  emerald: 'border-[#5DF2BC]/35 bg-[#5DF2BC]/12 text-[#5DF2BC]',
-  sky: 'border-[#38BDF8]/35 bg-[#38BDF8]/12 text-[#7DD3FC]',
-  amber: 'border-[#FFB547]/35 bg-[#FFB547]/12 text-[#FFD18C]',
-  violet: 'border-[#A78BFA]/35 bg-[#A78BFA]/12 text-[#DDD6FE]',
-  slate: 'border-white/15 bg-white/8 text-[#9BB3B9]',
+  emerald: 'border-[#32D296]/40 bg-[#32D296]/14 text-[#32D296]',
+  sky: 'border-[#38BDF8]/40 bg-[#38BDF8]/14 text-[#7DD3FC]',
+  amber: 'border-[#FFB547]/40 bg-[#FFB547]/14 text-[#FFD085]',
+  violet: 'border-[#C2F75B]/40 bg-[#303925] text-[#C2F75B]',
+  slate: 'border-[#484A4E] bg-[#323336] text-[#B8BBC0]',
 };
 
 const LIGHT_TONES = {
   emerald: 'border-[#10B981]/35 bg-[#ECFDF5] text-[#047857]',
   sky: 'border-[#1A73E8]/35 bg-[#EBF3FE] text-[#1D4ED8]',
   amber: 'border-[#D97706]/35 bg-[#FFFBEB] text-[#9A6700]',
-  violet: 'border-[#7C3AED]/35 bg-[#F5F3FF] text-[#6D28D9]',
+  violet: 'border-[#65A30D]/35 bg-[#F7FEE7] text-[#3F6212]',
   slate: 'border-[#64748B]/30 bg-[#F1F5F9] text-[#475569]',
 };
 

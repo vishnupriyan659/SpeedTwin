@@ -102,7 +102,7 @@ export default function ImplementationPlanSection({ strategyData, corridorDrafts
         IN_PROGRESS: 'UNDER_CONSTRUCTION',
         COMPLETED: 'IMPLEMENTED',
         VERIFIED: 'POST_IMPLEMENTATION_MONITORING',
-      };
+  };
       const mappedStatus =
         statusMap[patch.reviewStatus] || statusMap[patch.implementationStatus] || 'BUDGETED';
       const res = await speedtwinApi.strategy.updateImplementation(item.backendTrackerId, {
@@ -134,7 +134,7 @@ export default function ImplementationPlanSection({ strategyData, corridorDrafts
         notes: item.notes || 'Frozen baseline created from Strategy Implementation Tracker',
       });
       if (!res.ok) {
-        setTrackerNotice({
+    setTrackerNotice({
           type: 'error',
           text: res.error || 'Failed to freeze baseline in MongoDB (sign in as Engineer/Reviewer).',
         });
@@ -169,10 +169,10 @@ export default function ImplementationPlanSection({ strategyData, corridorDrafts
   return (
     <div className="space-y-5">
       {/* 1. Implementation Tracker Summary */}
-      <section className="rounded-2xl border border-white/10 bg-[#05202A]/92 p-5 space-y-4">
+      <section className="rounded-2xl border border-[#393A3D] bg-[#2B2C2F] p-5 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-2xl">
-            <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#5DF2BC]">
+            <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#C2F75B]">
               <ClipboardList className="h-4 w-4" />
               <span>V10 Intervention Implementation Tracker</span>
               <DataProvenanceBadge
@@ -180,10 +180,10 @@ export default function ImplementationPlanSection({ strategyData, corridorDrafts
                 compact
               />
             </div>
-            <h2 className="mt-1 font-display text-lg font-extrabold text-[#F5FAFA]">
+            <h2 className="mt-1 font-display text-lg font-extrabold text-[#F5F5F3]">
               {strategyData.corridor.code} · {strategyData.corridor.name}
             </h2>
-            <p className="mt-1 text-xs leading-relaxed text-[#B7CCD1]">
+            <p className="mt-1 text-xs leading-relaxed text-[#B8BBC0]">
               Tracks proposal lifecycle from draft planning through role-gated review, baseline
               freeze, actual INR expenditure, implementation date, before/after field evidence, and
               completion records.
@@ -195,18 +195,18 @@ export default function ImplementationPlanSection({ strategyData, corridorDrafts
               <button
                 type="button"
                 onClick={() => setAuthModalOpen(true)}
-                className="st-interactive st-focus-ring inline-flex items-center gap-1.5 rounded-xl border border-white/14 bg-[#03161D] px-3 py-2 text-xs font-semibold text-[#CFE0E4] hover:border-[#5DF2BC]/45 hover:text-[#5DF2BC] cursor-pointer"
+                className="st-interactive st-focus-ring inline-flex items-center gap-1.5 rounded-xl border border-[#484A4E] bg-[#232426] px-3 py-2 text-xs font-semibold text-[#E3E4E5] hover:border-[#C2F75B]/50 hover:text-[#C2F75B] cursor-pointer"
               >
                 <Lock className="h-3.5 w-3.5 text-[#FFB547]" />
                 <span>Sign in as Engineer / Reviewer to Approve</span>
               </button>
             )}
-            <div className="rounded-xl border border-white/10 bg-[#03161D]/85 px-4 py-2 text-right text-xs tabular-nums">
-              <div className="text-[10px] text-[#8FA8AE]">Est. vs Actual Cost</div>
-              <div className="font-display text-sm font-extrabold text-[#5DF2BC]">
+            <div className="rounded-xl border border-[#393A3D] bg-[#232426] px-4 py-2 text-right text-xs tabular-nums">
+              <div className="text-[10px] text-[#A1A5AC]">Est. vs Actual Cost</div>
+              <div className="font-display text-sm font-extrabold text-[#C2F75B]">
                 {manualSummary.hasAnyPricedItem ? formatINRCompact(manualSummary.allocatedINR) : 'Unpriced'}{' '}
-                <span className="text-[#8FA8AE]">/</span>{' '}
-                <span className="text-[#F5FAFA]">
+                <span className="text-[#A1A5AC]">/</span>{' '}
+                <span className="text-[#F5F5F3]">
                   {totalActualCostINR > 0 ? formatINRCompact(totalActualCostINR) : '₹0 logged'}
                 </span>
               </div>
@@ -214,38 +214,38 @@ export default function ImplementationPlanSection({ strategyData, corridorDrafts
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-white/10 bg-white/10 sm:grid-cols-4 text-xs tabular-nums">
-          <div className="bg-[#03161D] px-3.5 py-2.5">
-            <div className="text-[10px] text-[#8FA8AE]">Tracked Proposals</div>
-            <div className="mt-0.5 font-display text-base font-extrabold text-[#F5FAFA]">
+        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-[#393A3D] bg-[#393A3D] sm:grid-cols-4 text-xs tabular-nums">
+          <div className="bg-[#232426] px-3.5 py-2.5">
+            <div className="text-[10px] text-[#A1A5AC]">Tracked Proposals</div>
+            <div className="mt-0.5 font-display text-base font-extrabold text-[#F5F5F3]">
               {corridorDrafts.length}
             </div>
-            <div className="text-[10px] text-[#7D989F]">
+            <div className="text-[10px] text-[#A1A5AC]">
               Across {manualSummary.coveredSegmentCount} segments
             </div>
           </div>
-          <div className="bg-[#03161D] px-3.5 py-2.5">
-            <div className="text-[10px] text-[#8FA8AE]">Approved (Role-Gated)</div>
-            <div className="mt-0.5 font-display text-base font-extrabold text-[#5DF2BC]">
+          <div className="bg-[#232426] px-3.5 py-2.5">
+            <div className="text-[10px] text-[#A1A5AC]">Approved (Role-Gated)</div>
+            <div className="mt-0.5 font-display text-base font-extrabold text-[#32D296]">
               {approvedCount}
             </div>
-            <div className="text-[10px] text-[#7D989F]">Server RBAC enforced when live</div>
+            <div className="text-[10px] text-[#A1A5AC]">Server RBAC enforced when live</div>
           </div>
-          <div className="bg-[#03161D] px-3.5 py-2.5">
-            <div className="text-[10px] text-[#8FA8AE]">Implemented / Verified</div>
+          <div className="bg-[#232426] px-3.5 py-2.5">
+            <div className="text-[10px] text-[#A1A5AC]">Implemented / Verified</div>
             <div className="mt-0.5 font-display text-base font-extrabold text-[#38BDF8]">
               {completedCount}
             </div>
-            <div className="text-[10px] text-[#7D989F]">
+            <div className="text-[10px] text-[#A1A5AC]">
               {verificationRequiredCount} pending field check
             </div>
           </div>
-          <div className="bg-[#03161D] px-3.5 py-2.5">
-            <div className="text-[10px] text-[#8FA8AE]">Planning Envelope</div>
+          <div className="bg-[#232426] px-3.5 py-2.5">
+            <div className="text-[10px] text-[#A1A5AC]">Planning Envelope</div>
             <div className="mt-0.5 font-display text-base font-extrabold text-[#FFB547]">
               {formatINRCompact(budgetINR)}
             </div>
-            <div className="text-[10px] text-[#7D989F]">
+            <div className="text-[10px] text-[#A1A5AC]">
               {strategyData.evidenceGapSegments.length} corridor evidence gaps
             </div>
           </div>
@@ -255,8 +255,8 @@ export default function ImplementationPlanSection({ strategyData, corridorDrafts
           <div
             className={`rounded-xl border px-3.5 py-2 text-xs ${
               trackerNotice.type === 'error'
-                ? 'border-[#FF4D61]/40 bg-[#FF4D61]/10 text-[#FFB3BC]'
-                : 'border-[#5DF2BC]/35 bg-[#5DF2BC]/10 text-[#A7F8DC]'
+                ? 'border-[#FF5267]/40 bg-[#2F1D21] text-[#FFA3AE]'
+                : 'border-[#32D296]/40 bg-[#1C2D27] text-[#32D296]'
             }`}
           >
             {trackerNotice.text}
@@ -265,13 +265,13 @@ export default function ImplementationPlanSection({ strategyData, corridorDrafts
       </section>
 
       {/* 2. Structured Filterable & Editable Implementation Tracker Table */}
-      <section className="rounded-2xl border border-white/10 bg-[#05202A]/92 p-4 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/8 pb-3">
+      <section className="rounded-2xl border border-[#393A3D] bg-[#2B2C2F] p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#393A3D] pb-3">
           <div>
-            <h3 className="font-display text-sm font-bold text-[#F5FAFA]">
+            <h3 className="font-display text-sm font-bold text-[#F5F5F3]">
               Implementation Lifecycle &amp; Evidence Register
             </h3>
-            <p className="text-[11px] text-[#8FA8AE]">
+            <p className="text-[11px] text-[#A1A5AC]">
               Update review status, implementation stage, actual cost (INR), dates, and before/after
               field evidence notes.
             </p>
@@ -282,7 +282,7 @@ export default function ImplementationPlanSection({ strategyData, corridorDrafts
               aria-label="Filter plan by intervention category"
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="st-focus-ring rounded-lg border border-white/12 bg-[#03161D] px-2.5 py-1.5 text-[11px] font-medium text-[#E2EEF0] cursor-pointer"
+              className="st-focus-ring rounded-lg border border-[#484A4E] bg-[#27282B] px-2.5 py-1.5 text-[11px] font-medium text-[#E3E4E5] cursor-pointer"
             >
               <option value="ALL">All categories</option>
               {INTERVENTION_CATEGORIES.map((c) => (
@@ -292,7 +292,7 @@ export default function ImplementationPlanSection({ strategyData, corridorDrafts
               ))}
             </select>
 
-            <div className="flex flex-wrap items-center gap-1 rounded-lg border border-white/10 bg-[#03161D] p-0.5">
+            <div className="flex flex-wrap items-center gap-1 rounded-lg border border-[#393A3D] bg-[#232426] p-0.5">
               {[
                 { id: 'ALL', label: 'All statuses' },
                 ...DRAFT_PLANNING_STATUSES.map((st) => ({ id: st.id, label: st.shortLabel })),
@@ -305,8 +305,8 @@ export default function ImplementationPlanSection({ strategyData, corridorDrafts
                     onClick={() => setStatusFilter(opt.id)}
                     className={`st-interactive st-focus-ring rounded-md px-2 py-1 text-[11px] font-semibold cursor-pointer ${
                       active
-                        ? 'bg-[#0D3947] text-[#5DF2BC]'
-                        : 'text-[#8FA8AE] hover:text-white'
+                        ? 'bg-[#303925] text-[#C2F75B]'
+                        : 'text-[#A1A5AC] hover:text-[#F5F5F3]'
                     }`}
                   >
                     {opt.label}
@@ -319,13 +319,13 @@ export default function ImplementationPlanSection({ strategyData, corridorDrafts
 
         {corridorDrafts.length === 0 ? (
           <div className="py-10 text-center space-y-2.5">
-            <div className="text-xs text-[#9BB3B9]">
+            <div className="text-xs text-[#B8BBC0]">
               No draft interventions have been added for {strategyData.corridor.code} yet.
             </div>
             <button
               type="button"
               onClick={() => setStrategyTab('planner')}
-              className="st-interactive rounded-xl bg-[#5DF2BC] px-4 py-2 font-display text-xs font-bold text-[#031B23] hover:bg-[#7af7ca] cursor-pointer"
+              className="st-interactive rounded-xl bg-[#C2F75B] px-4 py-2 font-display text-xs font-bold text-[#151A0E] hover:bg-[#D0FF79] active:bg-[#AFE342] cursor-pointer"
             >
               Open Intervention Planner
             </button>
@@ -333,7 +333,7 @@ export default function ImplementationPlanSection({ strategyData, corridorDrafts
         ) : (
           <div className="space-y-3">
             {/* Compact Sort Controls */}
-            <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#8FA8AE]">
+            <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#A1A5AC]">
               <span>Sort by:</span>
               {[
                 { id: 'startKm', label: 'Chainage' },
@@ -347,8 +347,8 @@ export default function ImplementationPlanSection({ strategyData, corridorDrafts
                   onClick={() => handleSort(col.id)}
                   className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 cursor-pointer ${
                     sortField === col.id
-                      ? 'border-[#5DF2BC]/45 bg-[#5DF2BC]/12 text-[#5DF2BC]'
-                      : 'border-white/10 bg-[#03161D] text-[#9BB3B9] hover:text-white'
+                      ? 'border-[#C2F75B]/50 bg-[#303925] text-[#C2F75B]'
+                      : 'border-[#484A4E] bg-[#232426] text-[#B8BBC0] hover:text-[#F5F5F3]'
                   }`}
                 >
                   <span>{col.label}</span>
@@ -366,13 +366,13 @@ export default function ImplementationPlanSection({ strategyData, corridorDrafts
               return (
                 <div
                   key={item.draftId}
-                  className="rounded-xl border border-white/10 bg-[#03161D]/82 p-4 space-y-3"
+                  className="rounded-xl border border-[#393A3D] bg-[#232426] p-4 space-y-3"
                 >
                   {/* Top Row: Segment, Treatment, Statuses & Actions */}
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="space-y-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2 text-xs">
-                        <span className="font-display font-bold text-[#F5FAFA] tabular-nums">
+                        <span className="font-display font-bold text-[#F5F5F3] tabular-nums">
                           Seg {item.segmentNumber} ({item.startKm.toFixed(2)}–{item.endKm.toFixed(2)}{' '}
                           km)
                         </span>
@@ -396,27 +396,27 @@ export default function ImplementationPlanSection({ strategyData, corridorDrafts
                         <span
                           className={`rounded-md border px-1.5 py-0.5 text-[10px] font-bold uppercase ${
                             reviewStatus === 'APPROVED'
-                              ? 'border-[#5DF2BC]/45 bg-[#5DF2BC]/14 text-[#5DF2BC]'
-                              : 'border-[#FFB547]/35 bg-[#FFB547]/10 text-[#FFD085]'
+                              ? 'border-[#32D296]/45 bg-[#1C2D27] text-[#32D296]'
+                              : 'border-[#FFB547]/40 bg-[#2E281C] text-[#FFE2B3]'
                           }`}
                         >
                           {reviewStatus.replace(/_/g, ' ')}
                         </span>
                         {item.baselineFrozenAt && (
-                          <span className="inline-flex items-center gap-1 rounded-md border border-[#38BDF8]/40 bg-[#38BDF8]/12 px-1.5 py-0.5 text-[10px] font-semibold text-[#7DD3FC]">
+                          <span className="inline-flex items-center gap-1 rounded-md border border-[#38BDF8]/40 bg-[#1E2A32] px-1.5 py-0.5 text-[10px] font-semibold text-[#38BDF8]">
                             <Snowflake className="h-3 w-3" />
                             Baseline Frozen
                           </span>
                         )}
                       </div>
-                      <h4 className="font-display text-sm font-bold text-[#F5FAFA]">{item.title}</h4>
+                      <h4 className="font-display text-sm font-bold text-[#F5F5F3]">{item.title}</h4>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-1.5">
                       <button
                         type="button"
                         onClick={() => handleFreezeBaseline(item)}
-                        className="st-interactive inline-flex items-center gap-1 rounded-lg border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-2.5 py-1 text-[11px] font-semibold text-[#7DD3FC] hover:bg-[#38BDF8]/20 cursor-pointer"
+                        className="st-interactive inline-flex items-center gap-1 rounded-lg border border-[#38BDF8]/40 bg-[#1E2A32] px-2.5 py-1 text-[11px] font-semibold text-[#38BDF8] hover:border-[#38BDF8]/65 cursor-pointer"
                       >
                         <Snowflake className="h-3 w-3" />
                         <span>{item.baselineFrozenAt ? 'Baseline Frozen' : 'Freeze Baseline'}</span>
@@ -439,8 +439,8 @@ export default function ImplementationPlanSection({ strategyData, corridorDrafts
                         }
                         className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold ${
                           canApprove
-                            ? 'border-[#5DF2BC]/45 bg-[#5DF2BC]/14 text-[#5DF2BC] hover:bg-[#5DF2BC]/22 cursor-pointer'
-                            : 'border-white/10 bg-white/[0.02] text-[#6B868E] cursor-not-allowed'
+                            ? 'border-[#32D296]/45 bg-[#1C2D27] text-[#32D296] hover:border-[#32D296] cursor-pointer'
+                            : 'border-[#393A3D] bg-[#1C1D1F] text-[#797D84] cursor-not-allowed'
                         }`}
                       >
                         {canApprove ? (
@@ -454,7 +454,7 @@ export default function ImplementationPlanSection({ strategyData, corridorDrafts
                       <button
                         type="button"
                         onClick={() => focusStrategyMapSegment(item.segmentId, 'planner')}
-                        className="st-interactive inline-flex items-center gap-1 rounded-lg border border-white/12 bg-white/[0.04] px-2 py-1 text-[11px] font-semibold text-[#E2EEF0] hover:border-[#5DF2BC]/45 hover:text-[#5DF2BC] cursor-pointer"
+                        className="st-interactive inline-flex items-center gap-1 rounded-lg border border-[#484A4E] bg-[#2B2C2F] px-2 py-1 text-[11px] font-semibold text-[#E3E4E5] hover:border-[#C2F75B]/50 hover:text-[#C2F75B] cursor-pointer"
                       >
                         <MapPin className="h-3 w-3" />
                         <span>Map</span>
@@ -464,7 +464,7 @@ export default function ImplementationPlanSection({ strategyData, corridorDrafts
                         type="button"
                         onClick={() => removeStrategyDraftIntervention(item.draftId)}
                         aria-label={`Remove ${item.title}`}
-                        className="st-interactive rounded-lg border border-white/10 p-1.5 text-[#9BB3B9] hover:border-[#FF6B7A]/50 hover:text-[#FF8C97] cursor-pointer"
+                        className="st-interactive rounded-lg border border-[#484A4E] p-1.5 text-[#B8BBC0] hover:border-[#FF5267]/50 hover:text-[#FFA3AE] cursor-pointer"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -472,13 +472,13 @@ export default function ImplementationPlanSection({ strategyData, corridorDrafts
                   </div>
 
                   {/* Implementation Tracking Fields */}
-                  <div className="grid grid-cols-1 gap-2.5 border-t border-white/8 pt-3 sm:grid-cols-2 lg:grid-cols-5 text-xs">
+                  <div className="grid grid-cols-1 gap-2.5 border-t border-[#393A3D] pt-3 sm:grid-cols-2 lg:grid-cols-5 text-xs">
                     <div>
-                      <label className="block text-[10px] text-[#8FA8AE] mb-1">Proposal Status</label>
+                      <label className="block text-[10px] text-[#A1A5AC] mb-1">Proposal Status</label>
                       <select
                         value={item.status}
                         onChange={(e) => handleTrackerPatch(item, { status: e.target.value })}
-                        className="st-focus-ring w-full rounded-lg border border-white/12 bg-[#021218] px-2 py-1.5 text-[11px] text-[#E2EEF0] cursor-pointer"
+                        className="st-focus-ring w-full rounded-lg border border-[#484A4E] bg-[#27282B] px-2 py-1.5 text-[11px] text-[#E3E4E5] cursor-pointer"
                       >
                         {DRAFT_PLANNING_STATUSES.map((st) => (
                           <option key={st.id} value={st.id}>
@@ -489,7 +489,7 @@ export default function ImplementationPlanSection({ strategyData, corridorDrafts
                     </div>
 
                     <div>
-                      <label className="block text-[10px] text-[#8FA8AE] mb-1">
+                      <label className="block text-[10px] text-[#A1A5AC] mb-1">
                         Implementation Stage
                       </label>
                       <select
@@ -497,7 +497,7 @@ export default function ImplementationPlanSection({ strategyData, corridorDrafts
                         onChange={(e) =>
                           handleTrackerPatch(item, { implementationStatus: e.target.value })
                         }
-                        className="st-focus-ring w-full rounded-lg border border-white/12 bg-[#021218] px-2 py-1.5 text-[11px] text-[#E2EEF0] cursor-pointer"
+                        className="st-focus-ring w-full rounded-lg border border-[#484A4E] bg-[#27282B] px-2 py-1.5 text-[11px] text-[#E3E4E5] cursor-pointer"
                       >
                         {IMPLEMENTATION_STATUSES.map((st) => (
                           <option key={st.id} value={st.id}>
@@ -508,7 +508,7 @@ export default function ImplementationPlanSection({ strategyData, corridorDrafts
                     </div>
 
                     <div>
-                      <label className="block text-[10px] text-[#8FA8AE] mb-1">
+                      <label className="block text-[10px] text-[#A1A5AC] mb-1">
                         Est. Cost: {formatINR(item.indicativeCostINR, 'Unpriced')}
                       </label>
                       <input
@@ -521,12 +521,12 @@ export default function ImplementationPlanSection({ strategyData, corridorDrafts
                             actualCostINR: e.target.value === '' ? null : Number(e.target.value),
                           })
                         }
-                        className="st-focus-ring w-full rounded-lg border border-white/12 bg-[#021218] px-2.5 py-1.5 text-[11px] text-white placeholder-[#7D989F] tabular-nums"
+                        className="st-focus-ring w-full rounded-lg border border-[#484A4E] bg-[#27282B] px-2.5 py-1.5 text-[11px] text-[#F5F5F3] placeholder-[#797D84] tabular-nums"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-[10px] text-[#8FA8AE] mb-1">
+                      <label className="block text-[10px] text-[#A1A5AC] mb-1">
                         Implementation Date
                       </label>
                       <input
@@ -535,16 +535,16 @@ export default function ImplementationPlanSection({ strategyData, corridorDrafts
                         onChange={(e) =>
                           handleTrackerPatch(item, { implementationDate: e.target.value })
                         }
-                        className="st-focus-ring w-full rounded-lg border border-white/12 bg-[#021218] px-2 py-1.5 text-[11px] text-white"
+                        className="st-focus-ring w-full rounded-lg border border-[#484A4E] bg-[#27282B] px-2 py-1.5 text-[11px] text-[#F5F5F3]"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-[10px] text-[#8FA8AE] mb-1">
+                      <label className="block text-[10px] text-[#A1A5AC] mb-1">
                         Completion Record
                       </label>
                       <div className="flex items-center gap-1.5">
-                        <FileCheck2 className="h-3.5 w-3.5 text-[#5DF2BC] shrink-0" />
+                        <FileCheck2 className="h-3.5 w-3.5 text-[#C2F75B] shrink-0" />
                         <input
                           type="text"
                           placeholder="Work order / cert ref"
@@ -552,7 +552,7 @@ export default function ImplementationPlanSection({ strategyData, corridorDrafts
                           onChange={(e) =>
                             handleTrackerPatch(item, { completionRecord: e.target.value })
                           }
-                          className="st-focus-ring w-full rounded-lg border border-white/12 bg-[#021218] px-2 py-1.5 text-[11px] text-white placeholder-[#7D989F]"
+                          className="st-focus-ring w-full rounded-lg border border-[#484A4E] bg-[#27282B] px-2 py-1.5 text-[11px] text-[#F5F5F3] placeholder-[#797D84]"
                         />
                       </div>
                     </div>
@@ -567,7 +567,7 @@ export default function ImplementationPlanSection({ strategyData, corridorDrafts
                       onChange={(e) =>
                         handleTrackerPatch(item, { beforeEvidenceNote: e.target.value })
                       }
-                      className="st-focus-ring rounded-lg border border-white/10 bg-[#021218] px-2.5 py-1.5 text-[11px] text-[#E2EEF0] placeholder-[#6B868E]"
+                      className="st-focus-ring rounded-lg border border-[#484A4E] bg-[#27282B] px-2.5 py-1.5 text-[11px] text-[#E3E4E5] placeholder-[#797D84]"
                     />
                     <input
                       type="text"
@@ -576,7 +576,7 @@ export default function ImplementationPlanSection({ strategyData, corridorDrafts
                       onChange={(e) =>
                         handleTrackerPatch(item, { afterEvidenceNote: e.target.value })
                       }
-                      className="st-focus-ring rounded-lg border border-white/10 bg-[#021218] px-2.5 py-1.5 text-[11px] text-[#E2EEF0] placeholder-[#6B868E]"
+                      className="st-focus-ring rounded-lg border border-[#484A4E] bg-[#27282B] px-2.5 py-1.5 text-[11px] text-[#E3E4E5] placeholder-[#797D84]"
                     />
                   </div>
                 </div>
@@ -587,14 +587,14 @@ export default function ImplementationPlanSection({ strategyData, corridorDrafts
       </section>
 
       {/* 3. Corridor Evidence Gaps Requiring Field Verification */}
-      <section className="rounded-2xl border border-white/10 bg-[#05202A]/92 p-4 space-y-3">
+      <section className="rounded-2xl border border-[#393A3D] bg-[#2B2C2F] p-4 space-y-3">
         <div className="flex items-center gap-2">
           <AlertTriangle className="h-4 w-4 text-[#FFB547]" />
-          <h3 className="font-display text-sm font-bold text-[#F5FAFA]">
+          <h3 className="font-display text-sm font-bold text-[#F5F5F3]">
             Important Evidence Gaps Requiring Field Verification
           </h3>
         </div>
-        <p className="text-xs text-[#9BB3B9]">
+        <p className="text-xs text-[#B8BBC0]">
           Before finalising rural interventions on {strategyData.corridor.code}, verify missing
           posted speed signs ({strategyData.summary.missingPostedLimitCount} segments), unassessed
           stretches ({strategyData.summary.decisionCounts.CANNOT_ASSESS} segments), and street
@@ -607,18 +607,18 @@ export default function ImplementationPlanSection({ strategyData, corridorDrafts
               key={seg.id}
               type="button"
               onClick={() => focusStrategyMapSegment(seg.id, 'planner')}
-              className="st-interactive flex flex-col justify-between gap-1 rounded-xl border border-white/8 bg-[#03161D]/72 p-3 text-left text-xs hover:border-[#5DF2BC]/45 cursor-pointer tabular-nums"
+              className="st-interactive flex flex-col justify-between gap-1 rounded-xl border border-[#393A3D] bg-[#232426] p-3 text-left text-xs hover:border-[#C2F75B]/50 cursor-pointer tabular-nums"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="font-display font-bold text-[#F5FAFA]">
+                <span className="font-display font-bold text-[#F5F5F3]">
                   Segment {seg.segmentNumber}
                 </span>
                 <span className="text-[10.5px] text-[#FFB547]">
                   {seg.evidenceCompletenessPct}% evidence
                 </span>
               </div>
-              <div className="truncate text-[11px] text-[#B7CCD1]">{seg.roadContext}</div>
-              <div className="text-[10px] text-[#8FA8AE]">
+              <div className="truncate text-[11px] text-[#B8BBC0]">{seg.roadContext}</div>
+              <div className="text-[10px] text-[#A1A5AC]">
                 {seg.decision === 'CANNOT_ASSESS'
                   ? 'Cannot assess — missing inputs'
                   : seg.recordedPostedLimitKmh === null
@@ -630,8 +630,8 @@ export default function ImplementationPlanSection({ strategyData, corridorDrafts
         </div>
       </section>
 
-      <div className="flex items-start gap-2.5 rounded-xl border border-white/8 bg-[#03161D]/65 px-4 py-3 text-[11px] text-[#9BB3B9]">
-        <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#5DF2BC]" />
+      <div className="flex items-start gap-2.5 rounded-xl border border-[#393A3D] bg-[#232426] px-4 py-3 text-[11px] text-[#B8BBC0]">
+        <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#C2F75B]" />
         <span>
           Once a baseline is frozen and implementation is completed with genuine post-treatment
           field observations, open the <strong>Self-Learning Twin</strong> tab to evaluate outcomes

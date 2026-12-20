@@ -1,5 +1,5 @@
 /* SpeedTwin 8.6-Second Cinematic Brand Introduction — Scoped Styles
- * Uses the application's existing Manrope / Inter typography and deep midnight-teal palette.
+ * Uses the application's existing Manrope / Inter typography and deep Graphite & Electric Lime palette.
  * Avoids live CSS filter: blur() on active fullscreen WebGL canvases (which triggers GPU
  * compositor readbacks and webglcontextlost); optical softening is handled natively in-shader.
  */

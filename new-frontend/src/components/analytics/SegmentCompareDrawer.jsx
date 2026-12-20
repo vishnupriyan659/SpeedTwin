@@ -27,7 +27,7 @@ export default function SegmentCompareDrawer({ analytics }) {
           initial={reducedMotion ? { opacity: 1 } : { opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#021219]/80 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#232426]/80 p-4"
           onClick={() => setAnalyticsCompareOpen(false)}
         >
           <motion.div
@@ -36,14 +36,14 @@ export default function SegmentCompareDrawer({ analytics }) {
             exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.98 }}
             transition={reducedMotion ? { duration: 0 } : { duration: 0.22, ease: MOTION_EASE.out }}
             onClick={(e) => e.stopPropagation()}
-            className="flex max-h-[86vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-white/14 bg-[#05202A] text-[#F5FAFA] shadow-2xl"
+            className="flex max-h-[86vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[#484A4E] bg-[#232426] text-[#F5F5F3] shadow-2xl"
           >
-            <div className="flex items-center justify-between gap-3 border-b border-white/10 px-5 py-3.5">
+            <div className="flex items-center justify-between gap-3 border-b border-[#393A3D] px-5 py-3.5">
               <div>
                 <h2 className="font-display text-base font-bold">
                   Segment Comparison · {analytics.corridor.code}
                 </h2>
-                <p className="text-[11px] text-[#8FA8AE]">
+                <p className="text-[11px] text-[#A1A5AC]">
                   Side-by-side preliminary screening comparison ({comparedSegments.length} segments)
                 </p>
               </div>
@@ -51,7 +51,7 @@ export default function SegmentCompareDrawer({ analytics }) {
                 <button
                   type="button"
                   onClick={clearAnalyticsCompare}
-                  className="st-interactive st-focus-ring inline-flex items-center gap-1 rounded-lg border border-white/12 px-2.5 py-1 text-[11px] font-medium text-[#B7CCD1] hover:text-white cursor-pointer"
+                  className="st-interactive st-focus-ring inline-flex items-center gap-1 rounded-lg border border-[#484A4E] bg-[#2B2C2F] px-2.5 py-1 text-[11px] font-medium text-[#B8BBC0] hover:bg-[#393A3D] hover:text-[#F5F5F3] cursor-pointer"
                 >
                   <Trash2 className="h-3 w-3" />
                   <span>Clear all</span>
@@ -60,7 +60,7 @@ export default function SegmentCompareDrawer({ analytics }) {
                   type="button"
                   onClick={() => setAnalyticsCompareOpen(false)}
                   aria-label="Close comparison"
-                  className="st-interactive st-focus-ring flex h-8 w-8 items-center justify-center rounded-lg text-[#9BB3B9] hover:bg-white/10 hover:text-white cursor-pointer"
+                  className="st-interactive st-focus-ring flex h-8 w-8 items-center justify-center rounded-lg text-[#A1A5AC] hover:bg-[#393A3D] hover:text-[#F5F5F3] cursor-pointer"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -70,39 +70,39 @@ export default function SegmentCompareDrawer({ analytics }) {
             <div className="overflow-auto st-scroll p-5">
               <table className="w-full min-w-[600px] border-collapse text-left text-xs tabular-nums">
                 <thead>
-                  <tr className="border-b border-white/10 text-[#9BB3B9]">
+                  <tr className="border-b border-[#393A3D] text-[#A1A5AC]">
                     <th className="py-2.5 pr-4 font-semibold">Metric</th>
                     {comparedSegments.map((seg) => (
-                      <th key={seg.id} className="px-3 py-2.5 font-display text-[#F5FAFA]">
+                      <th key={seg.id} className="px-3 py-2.5 font-display text-[#F5F5F3]">
                         <div className="flex items-center justify-between gap-2">
                           <span>Segment {seg.segmentNumber}</span>
                           <button
                             type="button"
                             onClick={() => toggleAnalyticsCompareSegment(seg.id)}
                             aria-label={`Remove Segment ${seg.segmentNumber}`}
-                            className="text-[#8FA8AE] hover:text-white cursor-pointer"
+                            className="text-[#A1A5AC] hover:text-[#F5F5F3] cursor-pointer"
                           >
                             <X className="h-3.5 w-3.5" />
                           </button>
                         </div>
-                        <div className="mt-0.5 font-sans text-[10.5px] font-normal text-[#8FA8AE]">
+                        <div className="mt-0.5 font-sans text-[10.5px] font-normal text-[#A1A5AC]">
                           {seg.startKm.toFixed(2)}–{seg.endKm.toFixed(2)} km
                         </div>
                       </th>
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/8">
+                <tbody className="divide-y divide-[#393A3D]">
                   <tr>
-                    <td className="py-2.5 pr-4 text-[#9BB3B9]">Road context</td>
+                    <td className="py-2.5 pr-4 text-[#B8BBC0]">Road context</td>
                     {comparedSegments.map((s) => (
-                      <td key={s.id} className="px-3 py-2.5 text-[#E2EEF0]">
+                      <td key={s.id} className="px-3 py-2.5 text-[#E3E4E5]">
                         {s.roadContext}
                       </td>
                     ))}
                   </tr>
                   <tr>
-                    <td className="py-2.5 pr-4 text-[#9BB3B9]">Screening decision</td>
+                    <td className="py-2.5 pr-4 text-[#B8BBC0]">Screening decision</td>
                     {comparedSegments.map((s) => (
                       <td
                         key={s.id}
@@ -114,7 +114,7 @@ export default function SegmentCompareDrawer({ analytics }) {
                     ))}
                   </tr>
                   <tr>
-                    <td className="py-2.5 pr-4 text-[#9BB3B9]">Operating speed (85th)</td>
+                    <td className="py-2.5 pr-4 text-[#B8BBC0]">Operating speed (85th)</td>
                     {comparedSegments.map((s) => (
                       <td key={s.id} className="px-3 py-2.5 font-display font-bold text-[#38BDF8]">
                         {s.operatingSpeedKmh !== null ? `${s.operatingSpeedKmh} km/h` : 'Unavailable'}
@@ -122,9 +122,9 @@ export default function SegmentCompareDrawer({ analytics }) {
                     ))}
                   </tr>
                   <tr>
-                    <td className="py-2.5 pr-4 text-[#9BB3B9]">Preliminary benchmark</td>
+                    <td className="py-2.5 pr-4 text-[#B8BBC0]">Preliminary benchmark</td>
                     {comparedSegments.map((s) => (
-                      <td key={s.id} className="px-3 py-2.5 font-display font-bold text-[#35E5AA]">
+                      <td key={s.id} className="px-3 py-2.5 font-display font-bold text-[#32D296]">
                         {s.preliminaryBenchmarkKmh !== null
                           ? `${s.preliminaryBenchmarkKmh} km/h`
                           : 'Unavailable'}
@@ -132,9 +132,9 @@ export default function SegmentCompareDrawer({ analytics }) {
                     ))}
                   </tr>
                   <tr>
-                    <td className="py-2.5 pr-4 text-[#9BB3B9]">Verified posted limit</td>
+                    <td className="py-2.5 pr-4 text-[#B8BBC0]">Verified posted limit</td>
                     {comparedSegments.map((s) => (
-                      <td key={s.id} className="px-3 py-2.5 text-[#E2EEF0]">
+                      <td key={s.id} className="px-3 py-2.5 text-[#E3E4E5]">
                         {s.recordedPostedLimitKmh !== null
                           ? `${s.recordedPostedLimitKmh} km/h`
                           : 'Unknown'}
@@ -142,16 +142,16 @@ export default function SegmentCompareDrawer({ analytics }) {
                     ))}
                   </tr>
                   <tr>
-                    <td className="py-2.5 pr-4 text-[#9BB3B9]">Benchmark differential</td>
+                    <td className="py-2.5 pr-4 text-[#B8BBC0]">Benchmark differential</td>
                     {comparedSegments.map((s) => (
                       <td
                         key={s.id}
                         className={`px-3 py-2.5 font-display font-bold ${
                           s.benchmarkDifferentialKmh === null
-                            ? 'text-[#8FA8AE]'
+                            ? 'text-[#A1A5AC]'
                             : s.benchmarkDifferentialKmh > 0
-                              ? 'text-[#FF6B7A]'
-                              : 'text-[#35E5AA]'
+                              ? 'text-[#FF5267]'
+                              : 'text-[#32D296]'
                         }`}
                       >
                         {s.benchmarkDifferentialKmh !== null
@@ -161,7 +161,7 @@ export default function SegmentCompareDrawer({ analytics }) {
                     ))}
                   </tr>
                   <tr>
-                    <td className="py-2.5 pr-4 text-[#9BB3B9]">Screening risk score</td>
+                    <td className="py-2.5 pr-4 text-[#B8BBC0]">Screening risk score</td>
                     {comparedSegments.map((s) => (
                       <td key={s.id} className="px-3 py-2.5">
                         {s.priorityScore !== null ? `${s.priorityScore} / 100` : 'Unavailable'}
@@ -169,7 +169,7 @@ export default function SegmentCompareDrawer({ analytics }) {
                     ))}
                   </tr>
                   <tr>
-                    <td className="py-2.5 pr-4 text-[#9BB3B9]">VRU / Highway risk</td>
+                    <td className="py-2.5 pr-4 text-[#B8BBC0]">VRU / Highway risk</td>
                     {comparedSegments.map((s) => (
                       <td key={s.id} className="px-3 py-2.5">
                         {s.vruRisk !== null ? s.vruRisk : '—'} /{' '}
@@ -178,7 +178,7 @@ export default function SegmentCompareDrawer({ analytics }) {
                     ))}
                   </tr>
                   <tr>
-                    <td className="py-2.5 pr-4 text-[#9BB3B9]">Evidence completeness</td>
+                    <td className="py-2.5 pr-4 text-[#B8BBC0]">Evidence completeness</td>
                     {comparedSegments.map((s) => (
                       <td key={s.id} className="px-3 py-2.5 font-semibold">
                         {s.evidenceCompletenessPct}%
@@ -186,7 +186,7 @@ export default function SegmentCompareDrawer({ analytics }) {
                     ))}
                   </tr>
                   <tr>
-                    <td className="py-2.5 pr-4 text-[#9BB3B9]">Uncertainty spread</td>
+                    <td className="py-2.5 pr-4 text-[#B8BBC0]">Uncertainty spread</td>
                     {comparedSegments.map((s) => (
                       <td key={s.id} className="px-3 py-2.5 text-[#FFB547]">
                         {s.uncertaintySpreadKmh !== null ? `±${s.uncertaintySpreadKmh} km/h` : 'Unavailable'}
@@ -194,15 +194,15 @@ export default function SegmentCompareDrawer({ analytics }) {
                     ))}
                   </tr>
                   <tr>
-                    <td className="py-2.5 pr-4 text-[#9BB3B9]">Primary contributor</td>
+                    <td className="py-2.5 pr-4 text-[#B8BBC0]">Primary contributor</td>
                     {comparedSegments.map((s) => (
-                      <td key={s.id} className="px-3 py-2.5 text-[#CFE0E4]">
+                      <td key={s.id} className="px-3 py-2.5 text-[#E3E4E5]">
                         {s.riskContributors?.[0]?.factor || 'Unavailable'}
                       </td>
                     ))}
                   </tr>
                   <tr>
-                    <td className="py-3 pr-4 text-[#9BB3B9]">Actions</td>
+                    <td className="py-3 pr-4 text-[#B8BBC0]">Actions</td>
                     {comparedSegments.map((s) => (
                       <td key={s.id} className="px-3 py-3">
                         <div className="flex flex-wrap gap-1.5">
@@ -212,7 +212,7 @@ export default function SegmentCompareDrawer({ analytics }) {
                               setAnalyticsCompareOpen(false);
                               setAnalyticsSelectedSegment(s.id, { focusMap: true });
                             }}
-                            className="inline-flex items-center gap-1 rounded-lg border border-white/12 bg-white/[0.04] px-2 py-1 text-[10.5px] font-semibold text-[#E2EEF0] hover:border-[#5DF2BC]/45 hover:text-[#5DF2BC] cursor-pointer"
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#484A4E] bg-[#2B2C2F] px-2 py-1 text-[10.5px] font-semibold text-[#E3E4E5] hover:border-[#C2F75B]/55 hover:text-[#C2F75B] cursor-pointer"
                           >
                             <MapPin className="h-3 w-3" />
                             <span>Locate</span>
@@ -223,7 +223,7 @@ export default function SegmentCompareDrawer({ analytics }) {
                               setAnalyticsCompareOpen(false);
                               openCorridorInOverview(analytics.corridor.id, s.id);
                             }}
-                            className="inline-flex items-center gap-1 rounded-lg bg-[#5DF2BC]/14 px-2 py-1 text-[10.5px] font-semibold text-[#5DF2BC] hover:bg-[#5DF2BC]/24 cursor-pointer"
+                            className="inline-flex items-center gap-1 rounded-lg bg-[#303925] px-2 py-1 text-[10.5px] font-semibold text-[#C2F75B] hover:bg-[#C2F75B]/24 cursor-pointer"
                           >
                             <span>Overview</span>
                             <ArrowUpRight className="h-3 w-3" />

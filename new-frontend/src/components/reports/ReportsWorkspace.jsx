@@ -106,9 +106,9 @@ export default function ReportsWorkspace() {
   const tabDirection = tabDirectionRef.current;
 
   return (
-    <div className="flex h-full w-full flex-col overflow-hidden bg-[#03171F]">
+    <div className="flex h-full w-full flex-col overflow-hidden bg-[#171819]">
       {/* Refined Single-Band Reports Sub-Header (maximizes vertical space for A4 preview) */}
-      <header className="shrink-0 border-b border-white/10 bg-[#041B23]/96 px-4 sm:px-6">
+      <header className="shrink-0 border-b border-[#393A3D] bg-[#212224] px-4 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
           {/* 4 Internal Reports Section Tabs with Travelling Mint Indicator */}
           <nav
@@ -124,14 +124,14 @@ export default function ReportsWorkspace() {
                   type="button"
                   onClick={() => setReportsTab(tab.id)}
                   className={`relative inline-flex items-center gap-2 whitespace-nowrap px-3.5 py-3 text-[13.5px] font-semibold transition-colors cursor-pointer ${
-                    active ? 'text-[#5DF2BC]' : 'text-[#9AB8C0] hover:text-white'
+                    active ? 'text-[#C2F75B]' : 'text-[#A1A5AC] hover:text-[#F5F5F3]'
                   }`}
                 >
                   <Icon className="h-4 w-4" />
                   <span className="hidden sm:inline">{tab.label}</span>
                   <span className="sm:hidden">{tab.shortLabel}</span>
                   {tab.id === 'history' && historyCount > 0 && (
-                    <span className="rounded-full bg-[#35DFC0]/18 px-1.5 py-0.5 font-mono text-[11px] font-bold text-[#5DF2BC]">
+                    <span className="rounded-full bg-[#303925] px-1.5 py-0.5 font-mono text-[11px] font-bold text-[#C2F75B]">
                       {historyCount}
                     </span>
                   )}
@@ -139,7 +139,7 @@ export default function ReportsWorkspace() {
                     <motion.span
                       layoutId="reports-subnav-underline"
                       transition={reducedMotion ? { duration: 0 } : MOTION_TRANSITION.navGlide}
-                      className="absolute bottom-0 left-2.5 right-2.5 h-[2.5px] rounded-full bg-[#35DFC0] shadow-[0_0_10px_rgba(53,223,192,0.55)]"
+                      className="absolute bottom-0 left-2.5 right-2.5 h-[2.5px] rounded-full bg-[#C2F75B]"
                     />
                   )}
                 </button>
@@ -158,7 +158,7 @@ export default function ReportsWorkspace() {
                   id="reports-header-corridor"
                   value={corridorId}
                   onChange={(e) => selectCorridor(e.target.value)}
-                  className="rounded-lg border border-white/12 bg-[#072631] px-2.5 py-1.5 text-[13px] font-semibold text-[#F5FAFA] focus:border-[#35DFC0] focus:outline-none"
+                  className="rounded-lg border border-[#484A4E] bg-[#27282B] px-2.5 py-1.5 text-[13px] font-semibold text-[#F5F5F3] focus:border-[#C2F75B] focus:outline-none"
                 >
                   {corridors.map((c) => (
                     <option key={c.id} value={c.id}>

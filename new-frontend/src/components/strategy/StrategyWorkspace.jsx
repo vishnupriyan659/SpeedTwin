@@ -33,7 +33,7 @@ const DigitalTwinSection = lazy(() => import('./sections/DigitalTwinSection.jsx'
 
 function StrategySectionFallback() {
   return (
-    <div className="space-y-4 rounded-2xl border border-white/10 bg-[#05202A]/80 p-5">
+    <div className="space-y-4 rounded-2xl border border-[#393A3D] bg-[#2B2C2F] p-5">
       <div className="st-skeleton h-20 rounded-xl" />
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
         <div className="st-skeleton h-[260px] rounded-xl xl:col-span-6" />
@@ -98,18 +98,18 @@ export default function StrategyWorkspace() {
   const tabDirection = tabDirectionRef.current;
 
   return (
-    <div className="flex h-full w-full flex-col overflow-hidden bg-[#03171F] text-[#F5FAFA]">
+    <div className="flex h-full w-full flex-col overflow-hidden bg-[#171819] text-[#F5F5F3]">
       {/* 1. Compact Contextual Planning Toolbar */}
       <motion.div
         initial={reducedMotion ? false : { opacity: 0, y: -8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={reducedMotion ? { duration: 0 } : { duration: 0.28, ease: MOTION_EASE.out }}
-        className="shrink-0 border-b border-white/10 bg-[#041C25]/96 px-4 py-2.5 md:px-6"
+        className="shrink-0 border-b border-[#393A3D] bg-[#1C1D1F] px-4 py-2.5 md:px-6"
       >
         <div className="mx-auto flex max-w-[1520px] flex-wrap items-center justify-between gap-3">
           {/* Left: Corridor Selector + Assessment & Data Mode Context */}
           <div className="flex flex-wrap items-center gap-3 min-w-0">
-            <div className="flex items-center gap-1 rounded-xl border border-white/12 bg-[#03141B] p-1">
+            <div className="flex items-center gap-1 rounded-xl border border-[#393A3D] bg-[#232426] p-1">
               {corridors.map((c) => {
                 const active = c.id === activeCorridorId;
                 return (
@@ -119,8 +119,8 @@ export default function StrategyWorkspace() {
                     onClick={() => selectCorridor(c.id)}
                     className={`st-interactive st-focus-ring rounded-lg px-2.5 py-1 font-display text-xs font-bold cursor-pointer ${
                       active
-                        ? 'bg-[#0E3A47] text-[#5DF2BC]'
-                        : 'text-[#9BB3B9] hover:text-white'
+                        ? 'bg-[#303925] text-[#C2F75B]'
+                        : 'text-[#B8BBC0] hover:text-[#F5F5F3]'
                     }`}
                   >
                     {c.code}
@@ -129,20 +129,20 @@ export default function StrategyWorkspace() {
               })}
             </div>
 
-            <div className="hidden sm:block h-4 w-px bg-white/12" />
+            <div className="hidden sm:block h-4 w-px bg-[#393A3D]" />
 
             <div className="min-w-0">
               <div className="flex items-center gap-2 text-xs">
-                <span className="truncate font-semibold text-[#F5FAFA]">
+                <span className="truncate font-semibold text-[#F5F5F3]">
                   {strategyData.corridor.name}
                 </span>
-                <span className="hidden md:inline text-[#7D989F]">·</span>
-                <span className="hidden md:inline text-[#9BB3B9] tabular-nums">
+                <span className="hidden md:inline text-[#797D84]">·</span>
+                <span className="hidden md:inline text-[#B8BBC0] tabular-nums">
                   {strategyData.summary.decisionCounts.PRIORITY_REVIEW} priority ·{' '}
                   {strategyData.summary.decisionCounts.VERIFY_FIRST} verify first
                 </span>
               </div>
-              <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-[#8FA8AE]">
+              <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-[#A1A5AC]">
                 <DataProvenanceBadge
                   state={isBackendConfigured() ? 'CONNECTED_BACKEND' : 'UI_PREVIEW_DEMO'}
                   compact
@@ -161,10 +161,10 @@ export default function StrategyWorkspace() {
             <button
               type="button"
               onClick={() => setStrategyTab('budget')}
-              className="st-interactive st-focus-ring inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-[#03141B] px-2.5 py-1 text-xs font-semibold text-[#E2EEF0] hover:border-[#5DF2BC]/45 cursor-pointer tabular-nums"
+              className="st-interactive st-focus-ring inline-flex items-center gap-1.5 rounded-lg border border-[#484A4E] bg-[#232426] px-2.5 py-1 text-xs font-semibold text-[#E3E4E5] hover:border-[#C2F75B]/50 cursor-pointer tabular-nums"
               title="Open Budget Optimiser"
             >
-              <IndianRupee className="h-3 w-3 text-[#5DF2BC]" />
+              <IndianRupee className="h-3 w-3 text-[#C2F75B]" />
               <span>{formatINRCompact(budgetINR)}</span>
             </button>
 
@@ -172,7 +172,7 @@ export default function StrategyWorkspace() {
               <button
                 type="button"
                 onClick={() => resetStrategyPlanningState(strategyData.corridor.id)}
-                className="st-interactive st-focus-ring inline-flex items-center gap-1 rounded-lg border border-white/14 bg-white/[0.04] px-2.5 py-1 text-xs font-semibold text-[#CFE0E4] hover:border-[#FF6B7A]/50 hover:text-[#FF8C97] cursor-pointer"
+                className="st-interactive st-focus-ring inline-flex items-center gap-1 rounded-lg border border-[#484A4E] bg-[#2B2C2F] px-2.5 py-1 text-xs font-semibold text-[#E3E4E5] hover:border-[#FF5267]/50 hover:text-[#FFA3AE] cursor-pointer"
               >
                 <RotateCcw className="h-3 w-3" />
                 <span>Reset</span>
@@ -182,10 +182,10 @@ export default function StrategyWorkspace() {
             <button
               type="button"
               onClick={() => openCorridorInOverview(activeCorridorId, selectedSegmentId)}
-              className="st-interactive st-focus-ring hidden sm:inline-flex items-center gap-1 rounded-lg border border-white/14 bg-white/[0.04] px-2.5 py-1 text-xs font-semibold text-[#CFE0E4] hover:border-white/25 hover:text-white cursor-pointer"
+              className="st-interactive st-focus-ring hidden sm:inline-flex items-center gap-1 rounded-lg border border-[#484A4E] bg-[#2B2C2F] px-2.5 py-1 text-xs font-semibold text-[#E3E4E5] hover:border-[#C2F75B]/45 hover:text-[#F5F5F3] cursor-pointer"
             >
               <span>Inspect in Overview</span>
-              <ArrowUpRight className="h-3 w-3 text-[#5DF2BC]" />
+              <ArrowUpRight className="h-3 w-3 text-[#C2F75B]" />
             </button>
 
             <button
@@ -202,7 +202,7 @@ export default function StrategyWorkspace() {
                   if (firstTarget) setStrategySelectedSegment(firstTarget.id);
                 }
               }}
-              className="st-interactive st-focus-ring inline-flex items-center gap-1.5 rounded-lg bg-[#35DFC0] px-3 py-1 font-display text-xs font-bold text-[#031B23] hover:bg-[#5DF2BC] cursor-pointer shadow-[0_6px_18px_rgba(53,223,192,0.2)]"
+              className="st-interactive st-focus-ring inline-flex items-center gap-1.5 rounded-lg bg-[#C2F75B] px-3 py-1 font-display text-xs font-bold text-[#151A0E] hover:bg-[#D0FF79] cursor-pointer shadow-[0_6px_18px_rgba(53,223,192,0.2)]"
             >
               <ClipboardCheck className="h-3.5 w-3.5" />
               <span>
@@ -218,7 +218,7 @@ export default function StrategyWorkspace() {
       {/* 2. Travelling Mint Secondary Navigation (5 Internal Sections) */}
       <nav
         aria-label="Strategy planning sections"
-        className="shrink-0 border-b border-white/10 bg-[#031921]/95 px-4 md:px-6"
+        className="shrink-0 border-b border-[#393A3D] bg-[#212224] px-4 md:px-6"
       >
         <div className="mx-auto flex max-w-[1520px] items-center gap-1 overflow-x-auto st-scroll">
           {STRATEGY_TABS.map((tab) => {
@@ -231,7 +231,7 @@ export default function StrategyWorkspace() {
                 type="button"
                 onClick={() => setStrategyTab(tab.id)}
                 className={`st-focus-ring relative flex shrink-0 items-center gap-1.5 whitespace-nowrap px-3.5 py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
-                  isActive ? 'text-[#F5FAFA]' : 'text-[#8FA8AE] hover:text-[#E2EEF0]'
+                  isActive ? 'text-[#F5F5F3]' : 'text-[#A1A5AC] hover:text-[#E3E4E5]'
                 }`}
               >
                 <span>{tab.label}</span>
@@ -241,7 +241,7 @@ export default function StrategyWorkspace() {
                     initial={reducedMotion ? false : { scale: 0.78, opacity: 0.5 }}
                     animate={{ scale: 1, opacity: 1 }}
                     transition={reducedMotion ? { duration: 0 } : MOTION_TRANSITION.navGlide}
-                    className="rounded bg-[#5DF2BC]/18 px-1.5 py-0.5 text-[10px] font-bold text-[#5DF2BC] tabular-nums"
+                    className="rounded bg-[#303925] px-1.5 py-0.5 text-[10px] font-bold text-[#C2F75B] tabular-nums"
                   >
                     {corridorDrafts.length}
                   </motion.span>
@@ -250,7 +250,7 @@ export default function StrategyWorkspace() {
                   <motion.span
                     layoutId={reducedMotion ? undefined : 'strategy-subnav-underline'}
                     transition={reducedMotion ? { duration: 0 } : MOTION_TRANSITION.navGlide}
-                    className="absolute bottom-0 left-2 right-2 h-[2.5px] rounded-t-full bg-[#5DF2BC] shadow-[0_0_10px_rgba(93,242,188,0.65)]"
+                    className="absolute bottom-0 left-2 right-2 h-[2.5px] rounded-t-full bg-[#C2F75B]"
                   />
                 )}
               </button>

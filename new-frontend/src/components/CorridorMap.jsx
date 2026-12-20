@@ -51,10 +51,10 @@ if (typeof window !== 'undefined' && typeof maplibregl.setWorkerUrl === 'functio
 function PoiBadgeIcon({ type }) {
   const cls = 'h-3 w-3 shrink-0';
   if (type === 'school') return <GraduationCap className={`${cls} text-[#FFB547]`} />;
-  if (type === 'hospital') return <Cross className={`${cls} text-[#FF4757]`} />;
-  if (type === 'junction') return <GitFork className={`${cls} text-[#35DFC0]`} />;
-  if (type === 'bus_stop') return <Bus className={`${cls} text-[#3478F6]`} />;
-  return <Footprints className={`${cls} text-[#CFE0E4]`} />;
+  if (type === 'hospital') return <Cross className={`${cls} text-[#FF5267]`} />;
+  if (type === 'junction') return <GitFork className={`${cls} text-[#38BDF8]`} />;
+  if (type === 'bus_stop') return <Bus className={`${cls} text-[#60A5FA]`} />;
+  return <Footprints className={`${cls} text-[#E3E4E5]`} />;
 }
 
 function buildFallbackStreetStyle() {
@@ -334,14 +334,14 @@ export default function CorridorMap({ bundle }) {
       features: (st.bundle.safetyZones || [])
         .filter((zone) => Boolean(zone?.polygon?.geometry))
         .map((zone) => ({
-          ...zone.polygon,
-          properties: {
-            id: zone.id,
-            name: zone.name,
-            color: DECISION_META[zone.severity]?.color || '#FFB547',
-            isActive: st.selectedSegment?.safetyZoneId === zone.id,
-          },
-        })),
+        ...zone.polygon,
+        properties: {
+          id: zone.id,
+          name: zone.name,
+          color: DECISION_META[zone.severity]?.color || '#FFB547',
+          isActive: st.selectedSegment?.safetyZoneId === zone.id,
+        },
+      })),
     };
   }, []);
 
@@ -356,7 +356,7 @@ export default function CorridorMap({ bundle }) {
           properties: {
             label: st.bundle.corridor.startLabel,
             kind: 'start',
-            color: '#35DFC0',
+            color: '#32D296',
           },
           geometry: { type: 'Point', coordinates: st.bundle.corridor.startCoord },
         },
@@ -463,7 +463,7 @@ export default function CorridorMap({ bundle }) {
       candidates.push({
         id: 'corridor-start',
         kind: 'endpoint',
-        accent: '#35DFC0',
+        accent: '#32D296',
         priority: 82,
         text: `Start · ${st.bundle.corridor.startLabel}`,
         x: startPt.x,
@@ -1631,20 +1631,20 @@ export default function CorridorMap({ bundle }) {
 
   if (mapInitError && !is3DActive) {
     return (
-      <div className="flex h-full w-full items-center justify-center bg-[#031C24] p-6">
-        <div className="max-w-md rounded-2xl border border-[#FF4757]/30 bg-[#082C35] p-6 text-center">
-          <AlertTriangle className="mx-auto mb-2 h-6 w-6 text-[#FF4757]" />
-          <div className="font-display text-sm font-bold text-[#F4F8FA]">
+      <div className="flex h-full w-full items-center justify-center bg-[#171819] p-6">
+        <div className="max-w-md rounded-2xl border border-[#FF5267]/35 bg-[#2B2C2F] p-6 text-center">
+          <AlertTriangle className="mx-auto mb-2 h-6 w-6 text-[#FF5267]" />
+          <div className="font-display text-sm font-bold text-[#F5F5F3]">
             WebGL Map Engine Unavailable
           </div>
-          <p className="mt-1.5 text-xs text-[#A3B9BE]">{mapInitError}</p>
+          <p className="mt-1.5 text-xs text-[#B8BBC0]">{mapInitError}</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div ref={wrapperRef} className="relative h-full w-full overflow-hidden bg-[#031C24]">
+    <div ref={wrapperRef} className="relative h-full w-full overflow-hidden bg-[#171819]">
       {/* Mode 1 (Street Map) & Mode 2 (Satellite): Persistent MapLibre GL JS Canvas */}
       <div
         ref={mapContainerRef}
@@ -1687,7 +1687,7 @@ export default function CorridorMap({ bundle }) {
                     >
                       <div
                         style={{ fontSize: `${labelFontSize}px` }}
-                        className="flex items-center gap-1.5 rounded-lg border border-white/25 bg-[#031C24]/95 px-2.5 py-1 font-semibold leading-none text-[#F4F8FA] shadow-xl whitespace-nowrap"
+                        className="flex items-center gap-1.5 rounded-lg border border-[#484A4E] bg-[#232426] px-2.5 py-1 font-semibold leading-none text-[#F5F5F3] shadow-xl whitespace-nowrap"
                       >
                         <span
                           className="h-2 w-2 rounded-full shrink-0"
@@ -1695,8 +1695,8 @@ export default function CorridorMap({ bundle }) {
                         />
                         <span>{item.text}</span>
                       </div>
-                      <div style={{ height: `${item.stemHeight}px` }} className="w-px bg-[#031C24]/80" />
-                      <div className="h-1.5 w-1.5 -mt-0.5 rounded-full bg-white ring-1 ring-[#031C24]" />
+                      <div style={{ height: `${item.stemHeight}px` }} className="w-px bg-[#232426]" />
+                      <div className="h-1.5 w-1.5 -mt-0.5 rounded-full bg-[#F5F5F3] ring-1 ring-[#232426]" />
                     </motion.div>
                   </div>
                 );
@@ -1714,7 +1714,7 @@ export default function CorridorMap({ bundle }) {
                   >
                     <div
                       style={{ fontSize: `${labelFontSize}px` }}
-                      className="flex items-center gap-1.5 rounded-md border border-white/20 bg-[#031C24]/92 px-2 py-0.5 font-semibold leading-tight text-[#F4F8FA] shadow-md whitespace-nowrap"
+                      className="flex items-center gap-1.5 rounded-md border border-[#484A4E] bg-[#232426] px-2 py-0.5 font-semibold leading-tight text-[#F5F5F3] shadow-md whitespace-nowrap"
                     >
                       <span
                         className="h-1.5 w-1.5 rounded-full shrink-0"
@@ -1722,7 +1722,7 @@ export default function CorridorMap({ bundle }) {
                       />
                       <span>{item.text}</span>
                     </div>
-                    <div style={{ height: `${item.stemHeight}px` }} className="w-px bg-[#031C24]/65" />
+                    <div style={{ height: `${item.stemHeight}px` }} className="w-px bg-[#232426]" />
                   </div>
                 );
               }
@@ -1748,10 +1748,10 @@ export default function CorridorMap({ bundle }) {
                       if (item.segmentId) selectSegment(item.segmentId, { focusCamera: true });
                     }}
                     style={{ fontSize: `${labelFontSize}px`, lineHeight: 1.15 }}
-                    className={`st-interactive flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[#F4F8FA] cursor-pointer whitespace-nowrap transition-all duration-200 ${
+                    className={`st-interactive flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[#F5F5F3] cursor-pointer whitespace-nowrap transition-all duration-200 ${
                       isNearbyHighlighted
-                        ? 'scale-[1.06] border-[#5DF2BC]/85 bg-[#062C37]/96 shadow-[0_6px_18px_rgba(93,242,188,0.24)] ring-1 ring-[#5DF2BC]/35'
-                        : 'border-white/20 bg-[#031C24]/92 shadow-md hover:border-[#35DFC0]/80 hover:text-white'
+                        ? 'scale-[1.06] border-[#C2F75B]/85 bg-[#232426] shadow-[0_6px_18px_rgba(93,242,188,0.24)] ring-1 ring-[#C2F75B]/45'
+                        : 'border-[#484A4E] bg-[#232426] shadow-md hover:border-[#C2F75B] hover:text-[#F5F5F3]'
                     }`}
                   >
                     <PoiBadgeIcon type={item.poiType} />
@@ -1760,7 +1760,7 @@ export default function CorridorMap({ bundle }) {
                   <div
                     style={{ height: `${item.stemHeight}px` }}
                     className={`w-px transition-colors duration-200 ${
-                      isNearbyHighlighted ? 'bg-[#5DF2BC]/75' : 'bg-[#031C24]/50'
+                      isNearbyHighlighted ? 'bg-[#C2F75B]' : 'bg-[#232426]'
                     }`}
                   />
                 </div>
@@ -1785,12 +1785,12 @@ export default function CorridorMap({ bundle }) {
                     initial={reducedMotion ? { opacity: 1 } : 'initial'}
                     animate={reducedMotion ? { opacity: 1 } : 'animate'}
                     exit={reducedMotion ? { opacity: 0 } : 'exit'}
-                    className="min-w-[218px] max-w-[258px] rounded-xl border border-white/25 bg-[#031C24]/96 px-3 py-2 text-[#F4F8FA] shadow-2xl backdrop-blur-md"
+                    className="min-w-[218px] max-w-[258px] rounded-xl border border-[#484A4E] bg-[#232426] px-3 py-2 text-[#F5F5F3] shadow-2xl"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5 min-w-0">
                         <span
-                          className="h-2.5 w-2.5 rounded-full shrink-0 ring-2 ring-white/50"
+                          className="h-2.5 w-2.5 rounded-full shrink-0 ring-2 ring-[#F5F5F3]/40"
                           style={{ backgroundColor: hoverOverlay.color }}
                         />
                         <span className="font-display text-xs font-extrabold tabular-nums">
@@ -1808,16 +1808,16 @@ export default function CorridorMap({ bundle }) {
                         {hoverOverlay.meta.label}
                       </span>
                     </div>
-                    <div className="mt-0.5 truncate text-[11px] font-medium text-[#D6E6EA]">
+                    <div className="mt-0.5 truncate text-[11px] font-medium text-[#E3E4E5]">
                       {hoverOverlay.segment.roadContext}
                     </div>
-                    <div className="mt-1 flex items-center justify-between gap-2 border-t border-white/10 pt-1 text-[10px] text-[#A3B9BE] tabular-nums">
+                    <div className="mt-1 flex items-center justify-between gap-2 border-t border-[#393A3D] pt-1 text-[10px] text-[#A1A5AC] tabular-nums">
                       <span>
                         {hoverOverlay.segment.startKm.toFixed(2)}–{hoverOverlay.segment.endKm.toFixed(2)} km
                       </span>
                       {hoverOverlay.segment.preliminaryBenchmarkKmh !== null &&
                         hoverOverlay.segment.preliminaryBenchmarkKmh !== undefined && (
-                          <span className="font-semibold text-[#35DFC0]">
+                          <span className="font-semibold text-[#C2F75B]">
                             Benchmark {hoverOverlay.segment.preliminaryBenchmarkKmh} km/h
                           </span>
                         )}
@@ -1834,7 +1834,7 @@ export default function CorridorMap({ bundle }) {
                   initial={reducedMotion ? { opacity: 1 } : 'initial'}
                   animate={reducedMotion ? { opacity: 1 } : 'animate'}
                   exit={reducedMotion ? { opacity: 0 } : 'exit'}
-                  className={`absolute z-30 flex items-center gap-1.5 rounded-xl border border-[#35DFC0]/55 bg-[#031C24]/95 px-2.5 py-1.5 text-[11px] font-semibold text-[#F4F8FA] shadow-xl backdrop-blur-md ${
+                  className={`absolute z-30 flex items-center gap-1.5 rounded-xl border border-[#484A4E] bg-[#232426] px-2.5 py-1.5 text-[11px] font-semibold text-[#F5F5F3] shadow-xl ${
                     hoverOverlay.edge === 'left'
                       ? 'left-3 top-1/2 -translate-y-1/2'
                       : hoverOverlay.edge === 'right'
@@ -1844,9 +1844,9 @@ export default function CorridorMap({ bundle }) {
                           : 'bottom-14 left-1/2 -translate-x-1/2'
                   }`}
                 >
-                  {hoverOverlay.edge === 'left' && <ArrowLeft className="h-3.5 w-3.5 text-[#35DFC0]" />}
-                  {hoverOverlay.edge === 'top' && <ArrowUp className="h-3.5 w-3.5 text-[#35DFC0]" />}
-                  {hoverOverlay.edge === 'bottom' && <ArrowDown className="h-3.5 w-3.5 text-[#35DFC0]" />}
+                  {hoverOverlay.edge === 'left' && <ArrowLeft className="h-3.5 w-3.5 text-[#C2F75B]" />}
+                  {hoverOverlay.edge === 'top' && <ArrowUp className="h-3.5 w-3.5 text-[#C2F75B]" />}
+                  {hoverOverlay.edge === 'bottom' && <ArrowDown className="h-3.5 w-3.5 text-[#C2F75B]" />}
                   <span
                     className="h-2 w-2 rounded-full shrink-0"
                     style={{ backgroundColor: hoverOverlay.color }}
@@ -1854,7 +1854,7 @@ export default function CorridorMap({ bundle }) {
                   <span className="tabular-nums">
                     Seg {hoverOverlay.segment.segmentNumber} · {hoverOverlay.segment.startKm.toFixed(2)} km
                   </span>
-                  {hoverOverlay.edge === 'right' && <ArrowRight className="h-3.5 w-3.5 text-[#35DFC0]" />}
+                  {hoverOverlay.edge === 'right' && <ArrowRight className="h-3.5 w-3.5 text-[#C2F75B]" />}
                 </motion.div>
               )}
             </AnimatePresence>
@@ -1867,13 +1867,13 @@ export default function CorridorMap({ bundle }) {
             transition={
               reducedMotion ? { duration: 0 } : { duration: 0.42, delay: 0.28, ease: MOTION_EASE.out }
             }
-            className="pointer-events-auto absolute bottom-3 left-3 z-20 flex flex-wrap items-center gap-x-1.5 gap-y-1 rounded-xl border border-white/15 bg-[#031C24]/94 px-2.5 py-1.5 text-[11px] text-[#E2EEF2] shadow-[0_10px_28px_rgba(2,14,20,0.48)] backdrop-blur-md max-w-[calc(100%-24px)]"
+            className="pointer-events-auto absolute bottom-3 left-3 z-20 flex flex-wrap items-center gap-x-1.5 gap-y-1 rounded-xl border border-[#484A4E] bg-[#232426] px-2.5 py-1.5 text-[11px] text-[#E3E4E5] shadow-[0_10px_28px_rgba(0,0,0,0.45)] max-w-[calc(100%-24px)]"
           >
             {[
-              { key: 'MONITOR', label: 'Monitor', color: '#35DFC0' },
+              { key: 'MONITOR', label: 'Monitor', color: '#32D296' },
               { key: 'VERIFY_FIRST', label: 'Verify first', color: '#FFB547' },
-              { key: 'PRIORITY_REVIEW', label: 'Priority', color: '#FF4757' },
-              { key: 'CANNOT_ASSESS', label: 'Unassessed', color: '#94A3B8' },
+              { key: 'PRIORITY_REVIEW', label: 'Priority', color: '#FF5267' },
+              { key: 'CANNOT_ASSESS', label: 'Unassessed', color: '#98A2B3' },
             ].map((item) => {
               const isActive = decisionFilter === item.key;
               const isHover = hoveredDecisionCategory === item.key;
@@ -1888,10 +1888,10 @@ export default function CorridorMap({ bundle }) {
                   title={`Hover to spotlight or click to filter ${item.label} segments`}
                   className={`st-interactive flex items-center gap-1.5 rounded-lg px-2 py-0.5 whitespace-nowrap cursor-pointer transition-colors ${
                     isActive
-                      ? 'bg-white/14 text-white ring-1 ring-[#5DF2BC]/55'
+                      ? 'bg-[#303925] text-[#F5F5F3] ring-1 ring-[#C2F75B]/55'
                       : isHover
-                        ? 'bg-white/10 text-white'
-                        : 'text-[#DCE9ED] hover:bg-white/8 hover:text-white'
+                        ? 'bg-[#393A3D] text-[#F5F5F3]'
+                        : 'text-[#E3E4E5] hover:bg-[#323336] hover:text-[#F5F5F3]'
                   }`}
                 >
                   <span
@@ -1904,16 +1904,16 @@ export default function CorridorMap({ bundle }) {
             })}
 
             {mapMode === 'street' && (
-              <span className="hidden sm:inline border-l border-white/14 pl-2.5 text-[10px] text-[#9BB3B9] whitespace-nowrap">
+              <span className="hidden sm:inline border-l border-[#393A3D] pl-2.5 text-[10px] text-[#A1A5AC] whitespace-nowrap">
                 Street Vector · OSM Corridor
               </span>
             )}
 
             {mapMode === 'satellite' && (
-              <span className="hidden sm:inline-flex items-center gap-1.5 border-l border-white/14 pl-2.5 text-[10px] text-[#9BB3B9] tabular-nums whitespace-nowrap">
+              <span className="hidden sm:inline-flex items-center gap-1.5 border-l border-[#393A3D] pl-2.5 text-[10px] text-[#A1A5AC] tabular-nums whitespace-nowrap">
                 {imageryStatus.satelliteLoadState === 'loading' && (
                   <>
-                    <Loader2 className="h-3 w-3 animate-spin text-[#35DFC0]" />
+                    <Loader2 className="h-3 w-3 animate-spin text-[#C2F75B]" />
                     <span>Loading satellite imagery...</span>
                   </>
                 )}
@@ -1936,7 +1936,7 @@ export default function CorridorMap({ bundle }) {
               <button
                 type="button"
                 onClick={() => inspectSegmentIn3D(selectedSegment.id)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#35DFC0]/45 bg-[#082C35]/95 px-3 py-1.5 font-display text-xs font-semibold text-[#35DFC0] shadow-xl transition-colors hover:bg-[#0E3F4B] cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#C2F75B]/50 bg-[#232426] px-3 py-1.5 font-display text-xs font-semibold text-[#C2F75B] shadow-xl transition-colors hover:bg-[#393A3D] cursor-pointer whitespace-nowrap"
               >
                 <Box className="h-3.5 w-3.5" />
                 <span>Lift Seg {selectedSegment.segmentNumber} in 3D</span>
@@ -1949,12 +1949,12 @@ export default function CorridorMap({ bundle }) {
             !noticeDismissed &&
             !imageryStatus.satelliteErrorCategory &&
             imageryStatus.primaryProviderNotice && (
-              <div className="pointer-events-auto absolute top-3 left-1/2 z-20 -translate-x-1/2 flex max-w-[min(560px,calc(100%-88px))] items-center gap-2 rounded-xl border border-[#35DFC0]/35 bg-[#031C24]/95 px-3 py-1.5 text-[11px] text-[#D6E6EA] shadow-xl">
+              <div className="pointer-events-auto absolute top-3 left-1/2 z-20 -translate-x-1/2 flex max-w-[min(560px,calc(100%-88px))] items-center gap-2 rounded-xl border border-[#484A4E] bg-[#232426] px-3 py-1.5 text-[11px] text-[#E3E4E5] shadow-xl">
                 <span className="truncate">{imageryStatus.primaryProviderNotice}</span>
                 <button
                   type="button"
                   onClick={retrySatelliteImagery}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#35DFC0]/16 px-2 py-0.5 text-[10px] font-semibold text-[#35DFC0] hover:bg-[#35DFC0]/28 cursor-pointer"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#303925] px-2 py-0.5 text-[10px] font-semibold text-[#C2F75B] hover:bg-[#393A3D] cursor-pointer"
                 >
                   <RefreshCw className="h-3 w-3" />
                   <span>Retry</span>
@@ -1963,7 +1963,7 @@ export default function CorridorMap({ bundle }) {
                   type="button"
                   onClick={() => setNoticeDismissed(true)}
                   aria-label="Dismiss notice"
-                  className="text-[#8FA8AE] hover:text-white cursor-pointer"
+                  className="text-[#A1A5AC] hover:text-[#F5F5F3] cursor-pointer"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -1972,13 +1972,13 @@ export default function CorridorMap({ bundle }) {
 
           {/* Full Satellite Failure Banner (Street Map stays preserved underneath + clear Retry button!) */}
           {mapMode === 'satellite' && imageryStatus.satelliteErrorCategory && (
-            <div className="pointer-events-auto absolute top-3 left-1/2 z-20 -translate-x-1/2 flex max-w-[min(540px,calc(100%-88px))] items-center gap-2.5 rounded-xl border border-[#FFB547]/50 bg-[#1F170B]/96 px-3.5 py-2 text-xs text-[#FFD89A] shadow-xl">
+            <div className="pointer-events-auto absolute top-3 left-1/2 z-20 -translate-x-1/2 flex max-w-[min(540px,calc(100%-88px))] items-center gap-2.5 rounded-xl border border-[#FFB547]/55 bg-[#232426] px-3.5 py-2 text-xs text-[#F5F5F3] shadow-xl">
               <AlertTriangle className="h-4 w-4 shrink-0 text-[#FFB547]" />
               <span className="truncate">{imageryStatus.satelliteErrorCategory}</span>
               <button
                 type="button"
                 onClick={retrySatelliteImagery}
-                className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#FFB547] px-2.5 py-1 text-[11px] font-bold text-[#1F170B] hover:bg-[#ffc66e] cursor-pointer"
+                className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#FFB547] px-2.5 py-1 text-[11px] font-bold text-[#171819] hover:bg-[#ffc66e] cursor-pointer"
               >
                 <RefreshCw className="h-3 w-3" />
                 <span>Retry</span>

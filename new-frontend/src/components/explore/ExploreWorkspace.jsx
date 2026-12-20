@@ -246,17 +246,17 @@ export default function ExploreWorkspace() {
 
   if (loadError) {
     return (
-      <div className="flex h-full w-full items-center justify-center bg-[#031B23] p-6 text-center">
-        <div className="max-w-md rounded-2xl border border-[#FF4D61]/35 bg-[#06222C] p-6">
-          <AlertTriangle className="mx-auto mb-2.5 h-6 w-6 text-[#FF4D61]" />
-          <div className="font-display text-sm font-bold text-white">
+      <div className="flex h-full w-full items-center justify-center bg-[#171819] p-6 text-center">
+        <div className="max-w-md rounded-2xl border border-[#FF5267]/35 bg-[#2B2C2F] p-6">
+          <AlertTriangle className="mx-auto mb-2.5 h-6 w-6 text-[#FF5267]" />
+          <div className="font-display text-sm font-bold text-[#F5F5F3]">
             Unable to Load Corridor Explorer
           </div>
-          <p className="mt-1.5 text-xs text-[#A3B9BE]">{loadError}</p>
+          <p className="mt-1.5 text-xs text-[#B8BBC0]">{loadError}</p>
           <button
             type="button"
             onClick={loadData}
-            className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#35DFC0] px-4 py-2 text-xs font-bold text-[#031B23] hover:bg-[#5DF2BC] cursor-pointer"
+            className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#C2F75B] px-4 py-2 text-xs font-bold text-[#151A0E] hover:bg-[#D0FF79] cursor-pointer"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             <span>Retry</span>
@@ -267,13 +267,13 @@ export default function ExploreWorkspace() {
   }
 
   return (
-    <div className="relative flex h-full w-full flex-col overflow-hidden bg-[#031B23]">
+    <div className="relative flex h-full w-full flex-col overflow-hidden bg-[#171819]">
       {/* 1. Compact Contextual Top Toolbar */}
       <motion.div
         initial={reducedMotion ? false : { opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={reducedMotion ? { duration: 0 } : { duration: 0.34, ease: MOTION_EASE.out }}
-        className="relative z-30 flex shrink-0 items-center justify-between gap-2.5 border-b border-white/10 bg-[#051E27]/96 px-3 py-2 md:px-4 backdrop-blur-md"
+        className="relative z-30 flex shrink-0 items-center justify-between gap-2.5 border-b border-[#393A3D] bg-[#232426] px-3 py-2 md:px-4"
       >
         <div className="flex min-w-0 flex-1 items-center gap-2">
           {/* Desktop Collapse / Mobile Drawer Toggle */}
@@ -288,7 +288,7 @@ export default function ExploreWorkspace() {
             }}
             aria-label={sidebarOpen ? 'Collapse discovery sidebar' : 'Expand discovery sidebar'}
             title={sidebarOpen ? 'Collapse discovery sidebar' : 'Open discovery sidebar'}
-            className="st-interactive st-focus-ring flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-white/12 bg-[#031921] text-[#CFE0E4] hover:border-[#35DFC0]/55 hover:text-[#5DF2BC] cursor-pointer"
+            className="st-interactive st-focus-ring flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#484A4E] bg-[#2B2C2F] text-[#E3E4E5] hover:border-[#C2F75B] hover:text-[#C2F75B] cursor-pointer"
           >
             {sidebarOpen ? (
               <PanelLeftClose className="h-4 w-4" />
@@ -318,11 +318,11 @@ export default function ExploreWorkspace() {
             title="Fit available assessed corridors in view"
             className={`st-interactive st-focus-ring hidden sm:inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold cursor-pointer whitespace-nowrap ${
               !selectedCorridorId
-                ? 'bg-[#35DFC0] text-[#031B23] hover:bg-[#5DF2BC] shadow-[0_4px_14px_rgba(53,223,192,0.22)]'
-                : 'border border-white/12 bg-[#031921] font-semibold text-[#DCE9ED] hover:border-[#35DFC0]/55 hover:text-[#5DF2BC]'
+                ? 'bg-[#C2F75B] text-[#151A0E] hover:bg-[#D0FF79]'
+                : 'border border-[#484A4E] bg-[#2B2C2F] font-semibold text-[#E3E4E5] hover:border-[#C2F75B] hover:text-[#C2F75B]'
             }`}
           >
-            <Scan className={`h-3.5 w-3.5 ${!selectedCorridorId ? 'text-[#031B23]' : 'text-[#5DF2BC]'}`} />
+            <Scan className={`h-3.5 w-3.5 ${!selectedCorridorId ? 'text-[#151A0E]' : 'text-[#C2F75B]'}`} />
             <span>Fit Corridors</span>
           </button>
 
@@ -335,43 +335,43 @@ export default function ExploreWorkspace() {
               title="Inspect data sources and coverage status"
               className={`st-interactive st-focus-ring inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-semibold cursor-pointer whitespace-nowrap ${
                 provenanceOpen
-                  ? 'border-[#5DF2BC]/55 bg-[#0C3542] text-[#5DF2BC]'
-                  : 'border-white/12 bg-[#031921] text-[#B8CDD2] hover:border-white/25 hover:text-white'
+                  ? 'border-[#C2F75B]/60 bg-[#303925] text-[#C2F75B]'
+                  : 'border-[#484A4E] bg-[#2B2C2F] text-[#B8BBC0] hover:bg-[#393A3D] hover:text-[#F5F5F3]'
               }`}
             >
-              <Database className="h-3.5 w-3.5 text-[#5DF2BC]" />
+              <Database className="h-3.5 w-3.5 text-[#C2F75B]" />
               <span className="hidden lg:inline">Data Sources</span>
             </button>
 
             <PopoverSurface
               open={provenanceOpen}
-              className="absolute right-0 top-full z-50 mt-1.5 w-[min(340px,calc(100vw-24px))] rounded-2xl border border-white/16 bg-[#06222C]/98 p-3.5 text-[#F4F8FA] shadow-2xl backdrop-blur-md"
+              className="absolute right-0 top-full z-50 mt-1.5 w-[min(340px,calc(100vw-24px))] rounded-2xl border border-[#484A4E] bg-[#2B2C2F] p-3.5 text-[#F5F5F3] shadow-2xl"
             >
-              <div className="text-xs font-bold text-white">Explore Data Sources</div>
+              <div className="text-xs font-bold text-[#F5F5F3]">Explore Data Sources</div>
               <div className="mt-2.5 space-y-2 text-xs leading-relaxed">
                 <div>
-                  <span className="font-semibold text-[#5DF2BC]">Road Geometry: </span>
-                  <span className="text-[#B6CAD0]">
+                  <span className="font-semibold text-[#C2F75B]">Road Geometry: </span>
+                  <span className="text-[#B8BBC0]">
                     OpenStreetMap highway centerlines (NH-332 &amp; SH-58) with computed curvature.
                   </span>
                 </div>
                 <div>
-                  <span className="font-semibold text-[#FFD085]">Preliminary Screening: </span>
-                  <span className="text-[#B6CAD0]">
+                  <span className="font-semibold text-[#FFB547]">Preliminary Screening: </span>
+                  <span className="text-[#B8BBC0]">
                     Demonstration triage metrics awaiting full field survey integration.
                   </span>
                 </div>
                 <div>
-                  <span className="font-semibold text-[#7FB8FF]">Map Basemaps: </span>
-                  <span className="text-[#B6CAD0]">
+                  <span className="font-semibold text-[#38BDF8]">Map Basemaps: </span>
+                  <span className="text-[#B8BBC0]">
                     OpenFreeMap vector streets &amp; satellite imagery.
                   </span>
                 </div>
-                <div className="border-t border-white/10 pt-2">
-                  <div className="font-semibold text-[#9EB5BC]">
+                <div className="border-t border-[#393A3D] pt-2">
+                  <div className="font-semibold text-[#B8BBC0]">
                     Currently Unavailable
                   </div>
-                  <p className="mt-0.5 text-[11px] leading-relaxed text-[#849FA6]">
+                  <p className="mt-0.5 text-[11px] leading-relaxed text-[#A1A5AC]">
                     Urban pilot datasets, official district boundary polygons, traffic signals,
                     speed breakers, roundabouts, live traffic conditions, incident feeds, and
                     automated new-corridor onboarding.
@@ -384,16 +384,16 @@ export default function ExploreWorkspace() {
           <button
             type="button"
             onClick={() => setOnboardingOpen(true)}
-            className="st-interactive st-focus-ring inline-flex items-center gap-1.5 rounded-xl border border-white/14 bg-[#031921] px-2.5 py-1.5 text-xs font-semibold text-[#DCE9ED] hover:border-[#35DFC0]/55 hover:text-[#5DF2BC] cursor-pointer whitespace-nowrap"
+            className="st-interactive st-focus-ring inline-flex items-center gap-1.5 rounded-xl border border-[#484A4E] bg-[#2B2C2F] px-2.5 py-1.5 text-xs font-semibold text-[#E3E4E5] hover:border-[#C2F75B] hover:text-[#C2F75B] cursor-pointer whitespace-nowrap"
           >
-            <PlusCircle className="h-3.5 w-3.5 text-[#5DF2BC]" />
+            <PlusCircle className="h-3.5 w-3.5 text-[#C2F75B]" />
             <span className="hidden sm:inline">Onboard Corridor</span>
           </button>
         </div>
       </motion.div>
 
       {/* Mobile Horizontally Scrollable Rural Safety Filter Strip (< md only) */}
-      <div className="flex shrink-0 items-center gap-1.5 overflow-x-auto border-b border-white/8 bg-[#041B23]/95 px-3 py-1.5 md:hidden">
+      <div className="flex shrink-0 items-center gap-1.5 overflow-x-auto border-b border-[#393A3D] bg-[#1C1D1F] px-3 py-1.5 md:hidden">
         {RURAL_DISCOVERY_PRESETS.map((preset) => {
           const active = filters.ruralPreset === preset.id;
           return (
@@ -403,8 +403,8 @@ export default function ExploreWorkspace() {
               onClick={() => setFilter('ruralPreset', preset.id)}
               className={`shrink-0 rounded-lg border px-2.5 py-1 text-[11px] font-medium whitespace-nowrap cursor-pointer ${
                 active
-                  ? 'border-[#5DF2BC]/60 bg-[#35DFC0]/16 text-[#6BF2C2]'
-                  : 'border-white/10 bg-[#06222C] text-[#B8CDD2]'
+                  ? 'border-[#C2F75B]/60 bg-[#303925] text-[#C2F75B]'
+                  : 'border-[#393A3D] bg-[#2B2C2F] text-[#B8BBC0]'
               }`}
             >
               {preset.shortLabel}
@@ -417,7 +417,7 @@ export default function ExploreWorkspace() {
       <div className="relative flex min-h-0 flex-1 overflow-hidden">
         {loading ? (
           <div className="flex h-full w-full">
-            <div className="hidden md:block w-[320px] lg:w-[344px] shrink-0 border-r border-white/10 bg-[#06222C] p-4 space-y-4">
+            <div className="hidden md:block w-[320px] lg:w-[344px] shrink-0 border-r border-[#393A3D] bg-[#232426] p-4 space-y-4">
               <div className="h-5 w-40 rounded-lg st-skeleton" />
               <div className="grid grid-cols-3 gap-2">
                 {[0, 1, 2, 3, 4, 5].map((i) => (
@@ -427,7 +427,7 @@ export default function ExploreWorkspace() {
               <div className="h-24 rounded-xl st-skeleton" />
               <div className="h-24 rounded-xl st-skeleton" />
             </div>
-            <div className="flex-1 bg-[#041D25] p-6">
+            <div className="flex-1 bg-[#171819] p-6">
               <div className="h-full w-full rounded-2xl st-skeleton opacity-30" />
             </div>
           </div>

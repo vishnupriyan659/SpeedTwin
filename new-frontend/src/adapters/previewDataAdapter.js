@@ -25,10 +25,10 @@ export const DECISION_META = {
     code: 'MONITOR',
     label: 'Monitor',
     shortLabel: 'Monitor',
-    color: '#35E5AA',
-    softBg: 'rgba(53, 229, 170, 0.16)',
-    softText: '#6BF2C2',
-    borderColor: 'rgba(53, 229, 170, 0.38)',
+    color: '#32D296',
+    softBg: 'rgba(50, 210, 150, 0.14)',
+    softText: '#5FE3B0',
+    borderColor: 'rgba(50, 210, 150, 0.38)',
     description:
       'Routine corridor monitoring recommended. Not a certification of zero risk; continue periodic speed and roadside observation.',
   },
@@ -37,7 +37,7 @@ export const DECISION_META = {
     label: 'Verify first',
     shortLabel: 'Verify first',
     color: '#FFB547',
-    softBg: 'rgba(255, 181, 71, 0.18)',
+    softBg: 'rgba(255, 181, 71, 0.16)',
     softText: '#FFD085',
     borderColor: 'rgba(255, 181, 71, 0.42)',
     description:
@@ -47,10 +47,10 @@ export const DECISION_META = {
     code: 'PRIORITY_REVIEW',
     label: 'Priority review',
     shortLabel: 'Priority',
-    color: '#FF4D61',
-    softBg: 'rgba(255, 77, 97, 0.18)',
-    softText: '#FF94A1',
-    borderColor: 'rgba(255, 77, 97, 0.42)',
+    color: '#FF5267',
+    softBg: 'rgba(255, 82, 103, 0.16)',
+    softText: '#FF8A98',
+    borderColor: 'rgba(255, 82, 103, 0.42)',
     description:
       'Elevated multi-factor risk screening signal. Prioritise engineering safety audit and speed management intervention review.',
   },
@@ -58,10 +58,10 @@ export const DECISION_META = {
     code: 'CANNOT_ASSESS',
     label: 'Cannot assess',
     shortLabel: 'Unassessed',
-    color: '#A3AAB8',
-    softBg: 'rgba(163, 170, 184, 0.18)',
-    softText: '#CDD3DD',
-    borderColor: 'rgba(163, 170, 184, 0.36)',
+    color: '#98A2B3',
+    softBg: 'rgba(152, 162, 179, 0.16)',
+    softText: '#C5CCD6',
+    borderColor: 'rgba(152, 162, 179, 0.36)',
     description:
       'Insufficient verified evidence to classify segment risk. Field imagery, posted limit confirmation, or speed telemetry missing.',
   },
@@ -689,47 +689,47 @@ export function buildCorridorBundle(corridorId) {
 }
 
 export function getSegmentColour(segment, colourMode, useSyntheticDemo = false) {
-  if (!segment) return '#A3AAB8';
+  if (!segment) return '#98A2B3';
 
   if (colourMode === 'decision') {
-    return DECISION_META[segment.decision]?.color || '#A3AAB8';
+    return DECISION_META[segment.decision]?.color || '#98A2B3';
   }
   if (colourMode === 'priorityScore') {
     const v = segment.priorityScore;
-    if (v === null || v === undefined) return '#A3AAB8';
-    if (v >= 75) return '#FF4D61';
+    if (v === null || v === undefined) return '#98A2B3';
+    if (v >= 75) return '#FF5267';
     if (v >= 52) return '#FFB547';
-    return '#35E5AA';
+    return '#32D296';
   }
   if (colourMode === 'vruRisk') {
     const v = segment.vruRisk;
-    if (v === null || v === undefined) return '#A3AAB8';
-    if (v >= 70) return '#FF4D61';
+    if (v === null || v === undefined) return '#98A2B3';
+    if (v >= 70) return '#FF5267';
     if (v >= 48) return '#FFB547';
-    return '#38D9E6';
+    return '#38BDF8';
   }
   if (colourMode === 'openHighwayRisk') {
     const v = segment.openHighwayRisk;
-    if (v === null || v === undefined) return '#A3AAB8';
-    if (v >= 68) return '#FF4D61';
+    if (v === null || v === undefined) return '#98A2B3';
+    if (v >= 68) return '#FF5267';
     if (v >= 48) return '#FFB547';
-    return '#35E5AA';
+    return '#32D296';
   }
   if (colourMode === 'operatingSpeed') {
     const v = useSyntheticDemo ? segment.syntheticDemoSpeedKmh : segment.operatingSpeedKmh;
-    if (v === null || v === undefined) return '#A3AAB8';
-    if (v >= 72) return '#FF4D61';
+    if (v === null || v === undefined) return '#98A2B3';
+    if (v >= 72) return '#FF5267';
     if (v >= 60) return '#FFB547';
-    return '#38D9E6';
+    return '#38BDF8';
   }
   if (colourMode === 'uncertaintySpread') {
     const v = segment.uncertaintySpreadKmh;
-    if (v === null || v === undefined) return '#A3AAB8';
-    if (v >= 14) return '#FF4D61';
+    if (v === null || v === undefined) return '#98A2B3';
+    if (v >= 14) return '#FF5267';
     if (v >= 9) return '#FFB547';
-    return '#35E5AA';
+    return '#32D296';
   }
-  return '#35E5AA';
+  return '#32D296';
 }
 
 const LIVE_CORRIDOR_LIST_CACHE = { corridors: null };
@@ -746,7 +746,7 @@ function mapBackendCorridorSummary(c) {
   const isSh58 = ref.includes('58') || String(c.name || '').toLowerCase().includes('chengalpattu');
   const slug = isNh332 ? 'nh-332' : isSh58 ? 'sh-58' : String(c._id);
   const metaMatch = CORRIDORS_CATALOG.find((x) => x.id === slug);
-  return {
+    return {
     id: String(c._id),
     slug,
     code: c.highwayRef || metaMatch?.code || 'CORRIDOR',
@@ -887,16 +887,16 @@ function transformLiveBackendBundle(corridorMeta, raw) {
 
     const evidenceItems = [
       {
-        id: 'posted-signage',
+      id: 'posted-signage',
         label: 'OSM / Verified Posted Speed Limit',
         status: postedLimit != null ? 'available' : 'missing',
         value: postedLimit != null ? `${postedLimit} km/h (OSM tag — verify physically)` : 'Unknown — not confirmed',
       },
       {
-        id: 'operating-speed',
+      id: 'operating-speed',
         label: 'Operating Speed Observations',
         status: opSpeed != null ? 'available' : 'pending',
-        value:
+      value:
           opSpeed != null
             ? `${Math.round(opSpeed)} km/h (${sp.provenanceStatus})`
             : 'Missing — field speed survey required',
@@ -959,11 +959,11 @@ function transformLiveBackendBundle(corridorMeta, raw) {
       contextualFeatures: cf,
       verificationStatus:
         decision === 'VERIFY_FIRST'
-          ? 'Field verification pending'
+        ? 'Field verification pending'
           : decision === 'PRIORITY_REVIEW'
-            ? 'Escalated for safety audit'
-            : decision === 'CANNOT_ASSESS'
-              ? 'Blocked — evidence missing'
+          ? 'Escalated for safety audit'
+          : decision === 'CANNOT_ASSESS'
+            ? 'Blocked — evidence missing'
               : 'Screened — routine monitoring',
       safetyZoneId: null,
       safetyZoneName: null,
@@ -993,10 +993,10 @@ function transformLiveBackendBundle(corridorMeta, raw) {
     let gpsCenter = startSegObj?.gpsMid || [corridorBbox[0], corridorBbox[1]];
     try {
       const zoneLine = turf.lineSliceAlong(
-        corridorLine,
+    corridorLine,
         Math.max(0, startSegObj.startKm),
         Math.max(startSegObj.startKm + 0.05, endSegObj.endKm),
-        { units: 'kilometers' }
+      { units: 'kilometers' }
       );
       polygon = turf.buffer(zoneLine, 0.075, { units: 'kilometers', steps: 14 });
       gpsCenter = turf.centroid(polygon).geometry.coordinates;
@@ -1118,7 +1118,7 @@ function transformLiveBackendBundle(corridorMeta, raw) {
     .sort((a, b) => b.priorityScore - a.priorityScore)
     .slice(0, 12);
 
-  return {
+    return {
     corridor: {
       ...corridorMeta,
       id: corridorId,

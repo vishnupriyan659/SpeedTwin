@@ -35,27 +35,27 @@ export default function LiveDrive3DSimulator({ bundle, onBackToNavMap }) {
   const tier = seg?.tier || RISK_TIERS.green;
 
   return (
-    <div className="relative h-full w-full overflow-hidden bg-[#04131D]">
+    <div className="relative h-full w-full overflow-hidden bg-[#171819]">
       <div ref={mountRef} className="absolute inset-0 h-full w-full" />
 
       <div className="pointer-events-auto absolute left-3 top-3 z-20 flex items-center gap-2">
         <button
           type="button"
           onClick={onBackToNavMap}
-          className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#2E8BFF]/45 bg-[#04131D]/90 px-3 text-xs font-bold text-[#F8FAFC] shadow-lg hover:bg-[#0B273A] cursor-pointer"
+          className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#484A4E] bg-[#232426] px-3 text-xs font-bold text-[#F5F5F3] shadow-lg hover:bg-[#323336] hover:border-[#C2F75B] cursor-pointer"
         >
-          <ArrowLeft className="h-3.5 w-3.5 text-[#2E8BFF]" />
+          <ArrowLeft className="h-3.5 w-3.5 text-[#C2F75B]" />
           <span>Back to GPS Navigation</span>
         </button>
-        <span className="rounded-xl border border-[#FFD166]/45 bg-[#241D0B]/90 px-2.5 py-1.5 text-[11px] font-bold tracking-wide text-[#FFE08F]">
+        <span className="rounded-xl border border-[#FFB547]/45 bg-[#2E281C] px-2.5 py-1.5 text-[11px] font-bold tracking-wide text-[#FFB547]">
           OPTIONAL 3D SIMULATOR · DEMO ONLY
         </span>
       </div>
 
-      <div className="pointer-events-auto absolute bottom-4 left-1/2 z-20 -translate-x-1/2 flex items-center gap-3 rounded-2xl border border-white/14 bg-[#04131D]/92 px-4 py-2 text-xs text-[#F8FAFC] shadow-2xl">
-        <Navigation className="h-4 w-4 text-[#20D99A]" />
+      <div className="pointer-events-auto absolute bottom-4 left-1/2 z-20 -translate-x-1/2 flex items-center gap-3 rounded-2xl border border-[#484A4E] bg-[#232426] px-4 py-2 text-xs text-[#F5F5F3] shadow-2xl">
+        <Navigation className="h-4 w-4 text-[#C2F75B]" />
         <span className="font-bold tabular-nums">{telemetry?.currentSpeedKmh ?? 0} km/h (SIM)</span>
-        <span className="text-white/25">·</span>
+        <span className="text-[#484A4E]">·</span>
         <span style={{ color: tier.textColor }} className="font-semibold">
           Advisory {seg?.recommendedSpeedKmh ?? '--'} km/h
         </span>
@@ -63,7 +63,7 @@ export default function LiveDrive3DSimulator({ bundle, onBackToNavMap }) {
           type="button"
           onClick={() => setPlaying((p) => !p)}
           aria-label={playing ? 'Pause 3D simulator' : 'Resume 3D simulator'}
-          className="ml-1 flex h-8 w-8 items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 cursor-pointer"
+          className="ml-1 flex h-8 w-8 items-center justify-center rounded-xl bg-[#323336] hover:bg-[#393A3D] text-[#C2F75B] cursor-pointer"
         >
           {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
         </button>
@@ -71,7 +71,7 @@ export default function LiveDrive3DSimulator({ bundle, onBackToNavMap }) {
           type="button"
           onClick={() => engineRef.current?.jumpToNextHazard()}
           aria-label="Next 3D landmark"
-          className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 cursor-pointer"
+          className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#323336] hover:bg-[#393A3D] text-[#E3E4E5] cursor-pointer"
         >
           <SkipForward className="h-3.5 w-3.5" />
         </button>

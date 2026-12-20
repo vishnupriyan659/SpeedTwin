@@ -111,19 +111,19 @@ function findSatelliteInsertBeforeId(map) {
 function getSegmentVisualColour(seg, visualMode) {
   if (visualMode === 'night') {
     if (seg.nightAttentionCandidate) {
-      return seg.decision === 'PRIORITY_REVIEW' ? '#818CF8' : '#6366F1';
+      return seg.decision === 'PRIORITY_REVIEW' ? '#FFB547' : '#38BDF8';
     }
-    return '#94A3B8';
+    return '#98A2B3';
   }
   if (visualMode === 'exceedance') {
     const d = seg.benchmarkDifferentialKmh;
-    if (d === null || d === undefined) return '#94A3B8';
-    if (d > 12) return '#FF4D61';
+    if (d === null || d === undefined) return '#98A2B3';
+    if (d > 12) return '#FF5267';
     if (d > 5) return '#FF8A3D';
     if (d > 0) return '#FFB547';
-    return '#22C55E';
+    return '#32D296';
   }
-  return DECISION_META[seg.decision]?.color || '#A3AAB8';
+  return DECISION_META[seg.decision]?.color || '#98A2B3';
 }
 
 export default function AnalyticsCorridorMap({
@@ -359,12 +359,12 @@ export default function AnalyticsCorridorMap({
               'school',
               '#FFB547',
               'hospital',
-              '#FF4D61',
+              '#FF5267',
               'junction',
-              '#35E5AA',
+              '#32D296',
               '#38BDF8',
             ],
-            'circle-stroke-color': '#031B23',
+            'circle-stroke-color': '#171819',
             'circle-stroke-width': 1.5,
           },
         });
@@ -698,23 +698,23 @@ export default function AnalyticsCorridorMap({
   }, [analytics?.segments, hoveredSegmentId, selectedSegmentId]);
 
   return (
-    <div className="flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#05202A]/90">
+    <div className="flex flex-col overflow-hidden rounded-2xl border border-[#393A3D] bg-[#2B2C2F]">
       {/* Compact Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-4 py-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#393A3D] px-4 py-2.5">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <h3 className="font-display text-sm font-bold text-[#F5FAFA] truncate">{title}</h3>
-            <span className="text-[11px] text-[#8FA8AE] tabular-nums whitespace-nowrap">
+            <h3 className="font-display text-sm font-bold text-[#F5F5F3] truncate">{title}</h3>
+            <span className="text-[11px] text-[#A1A5AC] tabular-nums whitespace-nowrap">
               {analytics?.corridor?.code} · {analytics?.corridor?.lengthKm} km
             </span>
           </div>
-          <p className="text-[11px] text-[#8FA8AE]">
+          <p className="text-[11px] text-[#A1A5AC]">
             Hover charts or map to spotlight segments · Click to lock and focus
           </p>
         </div>
 
         {/* Street / Satellite Compact Switcher */}
-        <div className="flex items-center gap-1 rounded-lg border border-white/10 bg-[#03161D] p-0.5">
+        <div className="flex items-center gap-1 rounded-lg border border-[#393A3D] bg-[#1C1D1F] p-0.5">
           {[
             { id: 'street', label: 'Street', icon: MapIcon },
             { id: 'satellite', label: 'Satellite', icon: Satellite },
@@ -727,7 +727,7 @@ export default function AnalyticsCorridorMap({
                 type="button"
                 onClick={() => setAnalyticsMapMode(m.id)}
                 className={`st-interactive st-focus-ring inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold cursor-pointer ${
-                  active ? 'bg-[#0E3946] text-[#5DF2BC]' : 'text-[#9BB3B9] hover:text-white'
+                  active ? 'bg-[#C2F75B] text-[#151A0E]' : 'text-[#B8BBC0] hover:text-[#F5F5F3]'
                 }`}
               >
                 <Icon className="h-3 w-3" />
@@ -739,18 +739,18 @@ export default function AnalyticsCorridorMap({
       </div>
 
       {/* Map Viewport */}
-      <div className={`relative w-full ${heightClass} bg-[#EDF2F0]`}>
+      <div className={`relative w-full ${heightClass} bg-[#F4F6F4]`}>
         <div ref={containerRef} className="h-full w-full" />
 
         {!mapReady && (
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-[#041B23]/20 text-xs font-medium text-[#031B23]">
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-[#F4F6F4]/80 text-xs font-medium text-[#232426]">
             Initialising geospatial basemap…
           </div>
         )}
 
         {/* Synchronised Segment Hover / Selection Readout */}
         {activeSegment && (
-          <div className="pointer-events-none absolute left-3 top-3 z-10 max-w-[260px] rounded-xl border border-white/15 bg-[#031B23]/94 px-3 py-2 text-xs text-[#F5FAFA] shadow-xl backdrop-blur-md">
+          <div className="pointer-events-none absolute left-3 top-3 z-10 max-w-[260px] rounded-xl border border-[#484A4E] bg-[#1C1D1F] px-3 py-2 text-xs text-[#F5F5F3] shadow-xl">
             <div className="flex items-center justify-between gap-2">
               <span className="font-display font-bold tabular-nums">
                 Segment {activeSegment.segmentNumber}
@@ -762,10 +762,10 @@ export default function AnalyticsCorridorMap({
                 {DECISION_META[activeSegment.decision]?.shortLabel}
               </span>
             </div>
-            <div className="mt-0.5 truncate text-[11px] text-[#B7CCD1]">
+            <div className="mt-0.5 truncate text-[11px] text-[#B8BBC0]">
               {activeSegment.roadContext}
             </div>
-            <div className="mt-1.5 flex items-center gap-3 text-[10.5px] text-[#9BB3B9] tabular-nums">
+            <div className="mt-1.5 flex items-center gap-3 text-[10.5px] text-[#A1A5AC] tabular-nums">
               <span>
                 {activeSegment.startKm.toFixed(2)}–{activeSegment.endKm.toFixed(2)} km
               </span>
@@ -779,7 +779,7 @@ export default function AnalyticsCorridorMap({
               </span>
               <span>
                 Bench:{' '}
-                <strong className="text-[#35E5AA]">
+                <strong className="text-[#32D296]">
                   {activeSegment.preliminaryBenchmarkKmh !== null
                     ? `${activeSegment.preliminaryBenchmarkKmh}`
                     : '—'}
@@ -796,7 +796,7 @@ export default function AnalyticsCorridorMap({
             onClick={() => mapRef.current?.zoomIn({ duration: reducedMotion ? 0 : 220 })}
             aria-label="Zoom in map"
             title="Zoom in"
-            className="st-interactive st-focus-ring flex h-8 w-8 items-center justify-center rounded-lg border border-white/16 bg-[#031B23]/92 text-[#E3EFF2] shadow-md hover:text-[#5DF2BC] cursor-pointer"
+            className="st-interactive st-focus-ring flex h-8 w-8 items-center justify-center rounded-lg border border-[#484A4E] bg-[#232426] text-[#E3E4E5] shadow-md hover:border-[#C2F75B] hover:text-[#C2F75B] cursor-pointer"
           >
             <Plus className="h-3.5 w-3.5" />
           </button>
@@ -805,7 +805,7 @@ export default function AnalyticsCorridorMap({
             onClick={() => mapRef.current?.zoomOut({ duration: reducedMotion ? 0 : 220 })}
             aria-label="Zoom out map"
             title="Zoom out"
-            className="st-interactive st-focus-ring flex h-8 w-8 items-center justify-center rounded-lg border border-white/16 bg-[#031B23]/92 text-[#E3EFF2] shadow-md hover:text-[#5DF2BC] cursor-pointer"
+            className="st-interactive st-focus-ring flex h-8 w-8 items-center justify-center rounded-lg border border-[#484A4E] bg-[#232426] text-[#E3E4E5] shadow-md hover:border-[#C2F75B] hover:text-[#C2F75B] cursor-pointer"
           >
             <Minus className="h-3.5 w-3.5" />
           </button>
@@ -814,7 +814,7 @@ export default function AnalyticsCorridorMap({
             onClick={() => fitCorridorBounds(true)}
             aria-label="Fit entire corridor"
             title="Fit full corridor"
-            className="st-interactive st-focus-ring flex h-8 w-8 items-center justify-center rounded-lg border border-white/16 bg-[#031B23]/92 text-[#E3EFF2] shadow-md hover:text-[#5DF2BC] cursor-pointer"
+            className="st-interactive st-focus-ring flex h-8 w-8 items-center justify-center rounded-lg border border-[#484A4E] bg-[#232426] text-[#E3E4E5] shadow-md hover:border-[#C2F75B] hover:text-[#C2F75B] cursor-pointer"
           >
             <Scan className="h-3.5 w-3.5" />
           </button>
@@ -825,7 +825,7 @@ export default function AnalyticsCorridorMap({
             }
             aria-label="Reset map north"
             title="Reset north"
-            className="st-interactive st-focus-ring flex h-8 w-8 items-center justify-center rounded-lg border border-white/16 bg-[#031B23]/92 text-[#E3EFF2] shadow-md hover:text-[#5DF2BC] cursor-pointer"
+            className="st-interactive st-focus-ring flex h-8 w-8 items-center justify-center rounded-lg border border-[#484A4E] bg-[#232426] text-[#E3E4E5] shadow-md hover:border-[#C2F75B] hover:text-[#C2F75B] cursor-pointer"
           >
             <Compass className="h-3.5 w-3.5" />
           </button>
@@ -833,13 +833,13 @@ export default function AnalyticsCorridorMap({
 
         {/* Discreet Satellite Retry Notification (when imagery fails; Street Map retained) */}
         {mapMode === 'satellite' && satState.error && (
-          <div className="pointer-events-auto absolute left-1/2 top-2.5 z-20 -translate-x-1/2 flex max-w-[min(420px,calc(100%-88px))] items-center gap-2 rounded-xl border border-[#FFB547]/50 bg-[#1F170B]/95 px-3 py-1.5 text-[11px] text-[#FFD89A] shadow-xl backdrop-blur-md">
+          <div className="pointer-events-auto absolute left-1/2 top-2.5 z-20 -translate-x-1/2 flex max-w-[min(420px,calc(100%-88px))] items-center gap-2 rounded-xl border border-[#FFB547]/55 bg-[#232426] px-3 py-1.5 text-[11px] text-[#F5F5F3] shadow-xl">
             <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[#FFB547]" />
             <span className="truncate">{satState.error}</span>
             <button
               type="button"
               onClick={() => setSatState((p) => ({ ...p, retrySeq: p.retrySeq + 1 }))}
-              className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#FFB547] px-2 py-0.5 text-[10.5px] font-bold text-[#1F170B] hover:bg-[#ffc670] cursor-pointer"
+              className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#FFB547] px-2 py-0.5 text-[10.5px] font-bold text-[#151A0E] hover:bg-[#ffc670] cursor-pointer"
             >
               <RefreshCw className="h-3 w-3" />
               <span>Retry</span>
@@ -848,27 +848,27 @@ export default function AnalyticsCorridorMap({
         )}
 
         {/* Clean Legend Footer + Imagery Attribution */}
-        <div className="pointer-events-none absolute bottom-2.5 left-2.5 right-2.5 z-10 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/14 bg-[#031B23]/90 px-2.5 py-1 text-[10px] text-[#D6E6EA] backdrop-blur-md">
+        <div className="pointer-events-none absolute bottom-2.5 left-2.5 right-2.5 z-10 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#484A4E] bg-[#232426] px-2.5 py-1 text-[10px] text-[#E3E4E5]">
           <div className="flex flex-wrap items-center gap-3">
             {visualMode === 'night' ? (
               <>
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-[#818CF8]" />
+                  <span className="h-2 w-2 rounded-full bg-[#FFB547]" />
                   Priority night-attention candidate
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-[#6366F1]" />
+                  <span className="h-2 w-2 rounded-full bg-[#38BDF8]" />
                   Frontage / curve screening candidate
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-[#94A3B8]" />
+                  <span className="h-2 w-2 rounded-full bg-[#98A2B3]" />
                   Other corridor segments
                 </span>
               </>
             ) : visualMode === 'exceedance' ? (
               <>
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-[#22C55E]" />≤ Benchmark
+                  <span className="h-2 w-2 rounded-full bg-[#32D296]" />≤ Benchmark
                 </span>
                 <span className="flex items-center gap-1.5">
                   <span className="h-2 w-2 rounded-full bg-[#FFB547]" />
@@ -879,14 +879,14 @@ export default function AnalyticsCorridorMap({
                   +6 to +12 km/h
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-[#FF4D61]" />
+                  <span className="h-2 w-2 rounded-full bg-[#FF5267]" />
                   &gt; +12 km/h
                 </span>
               </>
             ) : (
               <>
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-[#35E5AA]" />
+                  <span className="h-2 w-2 rounded-full bg-[#32D296]" />
                   Monitor
                 </span>
                 <span className="flex items-center gap-1.5">
@@ -894,20 +894,20 @@ export default function AnalyticsCorridorMap({
                   Verify first
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-[#FF4D61]" />
+                  <span className="h-2 w-2 rounded-full bg-[#FF5267]" />
                   Priority review
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-[#A3AAB8]" />
+                  <span className="h-2 w-2 rounded-full bg-[#98A2B3]" />
                   Unassessed
                 </span>
               </>
             )}
           </div>
-          <span className="inline-flex items-center gap-1 text-[9.5px] text-[#9EB5BC]">
+          <span className="inline-flex items-center gap-1 text-[9.5px] text-[#A1A5AC]">
             {mapMode === 'satellite' && satState.status === 'loading' ? (
               <>
-                <Loader2 className="h-2.5 w-2.5 animate-spin text-[#35DFC0]" />
+                <Loader2 className="h-2.5 w-2.5 animate-spin text-[#C2F75B]" />
                 <span>Loading satellite…</span>
               </>
             ) : mapMode === 'satellite' && satState.status === 'loaded' && satState.attribution ? (

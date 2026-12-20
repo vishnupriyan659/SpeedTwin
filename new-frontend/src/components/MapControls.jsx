@@ -82,10 +82,10 @@ function RailActionButton({
       aria-expanded={ariaExpanded}
       className={`group st-focus-ring flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-lg transition-colors duration-150 cursor-pointer ${
         active
-          ? 'bg-[#35DFC0]/20 text-[#5DF2BC] ring-1 ring-[#5DF2BC]/35'
+          ? 'bg-[#303925] text-[#C2F75B] ring-1 ring-[#C2F75B]/50'
           : muted
-            ? 'text-[#D6E6EA]/55 hover:bg-[#0E3F4B] hover:text-[#5DF2BC]'
-            : 'text-[#DCE9ED] hover:bg-[#0E3F4B] hover:text-[#5DF2BC]'
+            ? 'text-[#A1A5AC] hover:bg-[#393A3D] hover:text-[#F5F5F3]'
+            : 'text-[#F5F5F3] hover:bg-[#393A3D] hover:text-[#C2F75B]'
       }`}
     >
       {children}
@@ -161,11 +161,11 @@ export default function MapControls({ onToggleFullscreen, isFullscreen }) {
             exit={reducedMotion ? { opacity: 0 } : { opacity: 0, x: 4 }}
             transition={reducedMotion ? { duration: 0 } : { duration: 0.14, ease: MOTION_EASE.out }}
             style={{ top: `${hoveredTip.y}px` }}
-            className="pointer-events-none absolute right-full mr-2.5 z-50 -translate-y-1/2 hidden sm:flex items-center gap-1.5 rounded-lg border border-white/18 bg-[#031B23]/96 px-2.5 py-1 text-[11px] font-medium text-[#F4F8FA] shadow-[0_8px_24px_rgba(2,14,20,0.55)] backdrop-blur-md whitespace-nowrap"
+            className="pointer-events-none absolute right-full mr-2.5 z-50 -translate-y-1/2 hidden sm:flex items-center gap-1.5 rounded-lg border border-[#484A4E] bg-[#232426] px-2.5 py-1 text-[11px] font-medium text-[#F5F5F3] shadow-[0_8px_24px_rgba(0,0,0,0.45)] whitespace-nowrap"
           >
             <span>{hoveredTip.label}</span>
             {hoveredTip.detail && (
-              <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-semibold text-[#5DF2BC] tabular-nums">
+              <span className="rounded bg-[#303925] px-1.5 py-0.5 text-[10px] font-semibold text-[#C2F75B] tabular-nums">
                 {hoveredTip.detail}
               </span>
             )}
@@ -182,7 +182,7 @@ export default function MapControls({ onToggleFullscreen, isFullscreen }) {
             : 'Map navigation controls'
         }
         onMouseLeave={hideTip}
-        className="flex max-h-[calc(100vh-190px)] flex-col items-center gap-0.5 overflow-y-auto st-scroll rounded-2xl border border-white/16 bg-[#031B23]/92 p-1 shadow-[0_12px_32px_rgba(2,14,20,0.55)] ring-1 ring-black/25 backdrop-blur-md"
+        className="flex max-h-[calc(100vh-190px)] flex-col items-center gap-0.5 overflow-y-auto st-scroll rounded-2xl border border-[#484A4E] bg-[#171819] p-1 shadow-[0_12px_32px_rgba(2,14,20,0.55)] ring-1 ring-black/25"
       >
         {/* 1-2: Zoom In / Zoom Out */}
         <RailActionButton
@@ -209,7 +209,7 @@ export default function MapControls({ onToggleFullscreen, isFullscreen }) {
           <Minus className="h-3.5 w-3.5 transition-transform duration-150 group-hover:scale-110" />
         </RailActionButton>
 
-        <div className="my-0.5 h-px w-5 bg-white/12 shrink-0" />
+        <div className="my-0.5 h-px w-5 bg-[#393A3D] shrink-0" />
 
         {/* 3-4: Rotate Left / Rotate Right */}
         <RailActionButton
@@ -261,7 +261,7 @@ export default function MapControls({ onToggleFullscreen, isFullscreen }) {
           <ChevronDown className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-y-0.5" />
         </RailActionButton>
 
-        <div className="my-0.5 h-px w-5 bg-white/12 shrink-0" />
+        <div className="my-0.5 h-px w-5 bg-[#393A3D] shrink-0" />
 
         {/* 7-8: Top View / Isometric View (3D inspection presets — gated behind feature flag) */}
         {FEATURE_FLAGS.ENABLE_3D_DIGITAL_TWIN && (
@@ -351,7 +351,7 @@ export default function MapControls({ onToggleFullscreen, isFullscreen }) {
           </RailActionButton>
         )}
 
-        <div className="my-0.5 h-px w-5 bg-white/12 shrink-0" />
+        <div className="my-0.5 h-px w-5 bg-[#393A3D] shrink-0" />
 
         {/* Layers, Colour Modes & Granular Filter Popover */}
         <RailActionButton
@@ -391,16 +391,16 @@ export default function MapControls({ onToggleFullscreen, isFullscreen }) {
       {/* Layers, Modes, Labels & Granular POI Filters Popover */}
       <PopoverSurface
         open={layersOpen}
-        className="absolute right-10 sm:right-11 top-0 z-40 max-h-[min(78vh,560px)] w-[min(296px,calc(100vw-68px))] overflow-y-auto st-scroll rounded-2xl border border-white/14 bg-[#082C35]/98 p-3.5 shadow-2xl backdrop-blur-md"
+        className="absolute right-10 sm:right-11 top-0 z-40 max-h-[min(78vh,560px)] w-[min(296px,calc(100vw-68px))] overflow-y-auto st-scroll rounded-2xl border border-[#484A4E] bg-[#2B2C2F] p-3.5 shadow-2xl"
       >
           <div className="mb-2.5 flex items-center justify-between">
-            <h3 className="font-display text-xs font-bold tracking-wide text-[#F4F8FA] uppercase">
+            <h3 className="font-display text-xs font-bold tracking-wide text-[#F5F5F3] uppercase">
               Map Layers & Display
             </h3>
             <button
               type="button"
               onClick={() => setLayersOpen(false)}
-              className="text-xs font-semibold text-[#35DFC0] hover:text-white cursor-pointer"
+              className="text-xs font-semibold text-[#C2F75B] hover:text-[#D0FF79] cursor-pointer"
             >
               Done
             </button>
@@ -408,11 +408,11 @@ export default function MapControls({ onToggleFullscreen, isFullscreen }) {
 
           {/* Viewing Modes */}
           <div className="mb-3">
-            <div className="mb-1.5 text-[11px] font-medium text-[#A3B9BE]">Viewing Mode</div>
+            <div className="mb-1.5 text-[11px] font-medium text-[#A1A5AC]">Viewing Mode</div>
             <div
               className={`grid ${
                 MAP_MODES.length === 2 ? 'grid-cols-2' : 'grid-cols-3'
-              } gap-1 rounded-xl bg-[#031C24] p-1`}
+              } gap-1 rounded-xl bg-[#171819] p-1`}
             >
               {MAP_MODES.map((m) => {
                 const Icon = m.icon;
@@ -424,8 +424,8 @@ export default function MapControls({ onToggleFullscreen, isFullscreen }) {
                     onClick={() => setMapMode(m.id)}
                     className={`flex flex-col items-center justify-center gap-0.5 rounded-lg py-1.5 text-[11px] font-semibold transition-colors cursor-pointer ${
                       active
-                        ? 'bg-[#0E3A47] text-[#35DFC0]'
-                        : 'text-[#A3B9BE] hover:text-white'
+                        ? 'bg-[#C2F75B] text-[#151A0E]'
+                        : 'text-[#A1A5AC] hover:bg-[#323336] hover:text-[#F5F5F3]'
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5" />
@@ -437,9 +437,9 @@ export default function MapControls({ onToggleFullscreen, isFullscreen }) {
           </div>
 
           {/* Label Modes + Size Slider (10px - 16px) */}
-          <div className="mb-3 rounded-xl border border-white/10 bg-[#031C24] p-2.5 space-y-2.5">
+          <div className="mb-3 rounded-xl border border-[#393A3D] bg-[#232426] p-2.5 space-y-2.5">
             <div>
-              <div className="mb-1.5 text-[11px] font-medium text-[#A3B9BE]">
+              <div className="mb-1.5 text-[11px] font-medium text-[#A1A5AC]">
                 Geographical Labels
               </div>
               <div className="grid grid-cols-4 gap-1">
@@ -452,8 +452,8 @@ export default function MapControls({ onToggleFullscreen, isFullscreen }) {
                       onClick={() => setLabelMode(lm.id)}
                       className={`rounded-lg py-1 text-[10px] font-semibold transition-colors cursor-pointer ${
                         active
-                          ? 'bg-[#35DFC0]/18 text-[#35DFC0] ring-1 ring-[#35DFC0]/40'
-                          : 'bg-white/5 text-[#A3B9BE] hover:text-white'
+                          ? 'bg-[#303925] text-[#C2F75B] ring-1 ring-[#C2F75B]/50'
+                          : 'bg-[#2B2C2F] text-[#A1A5AC] hover:bg-[#393A3D] hover:text-[#F5F5F3]'
                       }`}
                     >
                       {lm.label}
@@ -464,9 +464,9 @@ export default function MapControls({ onToggleFullscreen, isFullscreen }) {
             </div>
 
             <div>
-              <div className="mb-1 flex items-center justify-between text-[11px] text-[#A3B9BE] tabular-nums">
+              <div className="mb-1 flex items-center justify-between text-[11px] text-[#A1A5AC] tabular-nums">
                 <span>Label font size</span>
-                <span className="font-semibold text-[#F4F8FA]">{labelFontSize}px</span>
+                <span className="font-semibold text-[#F5F5F3]">{labelFontSize}px</span>
               </div>
               <input
                 type="range"
@@ -476,14 +476,14 @@ export default function MapControls({ onToggleFullscreen, isFullscreen }) {
                 value={labelFontSize}
                 onChange={(e) => setLabelFontSize(Number(e.target.value))}
                 aria-label="Adjust map label size"
-                className="h-1.5 w-full cursor-pointer accent-[#35DFC0]"
+                className="h-1.5 w-full cursor-pointer accent-[#C2F75B]"
               />
             </div>
           </div>
 
           {/* Granular Corridor Overlays & POI Filters */}
-          <div className="mb-3 rounded-xl border border-white/10 bg-[#031C24] p-2.5 space-y-2">
-            <div className="text-[11px] font-medium text-[#A3B9BE]">Corridor Overlays & POIs</div>
+          <div className="mb-3 rounded-xl border border-[#393A3D] bg-[#232426] p-2.5 space-y-2">
+            <div className="text-[11px] font-medium text-[#A1A5AC]">Corridor Overlays & POIs</div>
             {[
               { label: 'Safety review zones', checked: showSafetyZones, onToggle: toggleSafetyZones },
               { label: 'Schools & hospitals', checked: showSchoolsHospitals, onToggle: toggleSchoolsHospitals },
@@ -492,14 +492,14 @@ export default function MapControls({ onToggleFullscreen, isFullscreen }) {
             ].map((item) => (
               <label
                 key={item.label}
-                className="flex items-center justify-between text-xs text-[#D6E6EA] cursor-pointer"
+                className="flex items-center justify-between text-xs text-[#E3E4E5] cursor-pointer"
               >
                 <span>{item.label}</span>
                 <input
                   type="checkbox"
                   checked={item.checked}
                   onChange={item.onToggle}
-                  className="h-3.5 w-3.5 accent-[#35DFC0]"
+                  className="h-3.5 w-3.5 accent-[#C2F75B]"
                 />
               </label>
             ))}
@@ -507,7 +507,7 @@ export default function MapControls({ onToggleFullscreen, isFullscreen }) {
 
           {/* All 6 Risk & Operational Colour Modes */}
           <div>
-            <div className="mb-1.5 text-[11px] font-medium text-[#A3B9BE]">
+            <div className="mb-1.5 text-[11px] font-medium text-[#A1A5AC]">
               Corridor Colour Mode
             </div>
             <div className="flex flex-col gap-0.5">
@@ -520,8 +520,8 @@ export default function MapControls({ onToggleFullscreen, isFullscreen }) {
                     onClick={() => setColourMode(mode.id)}
                     className={`flex items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors cursor-pointer ${
                       active
-                        ? 'bg-[#35DFC0]/16 text-[#35DFC0]'
-                        : 'text-[#D6E6EA] hover:bg-white/6'
+                        ? 'bg-[#303925] text-[#C2F75B]'
+                        : 'text-[#E3E4E5] hover:bg-[#393A3D]'
                     }`}
                   >
                     <span className="font-medium">{mode.label}</span>

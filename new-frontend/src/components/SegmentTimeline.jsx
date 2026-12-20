@@ -171,7 +171,7 @@ export default function SegmentTimeline({ bundle }) {
               }`;
 
   return (
-    <div className="relative w-full rounded-xl border border-white/12 bg-[#072630]/94 px-3 py-2 md:px-4 md:py-2 shadow-[0_10px_28px_rgba(2,14,20,0.48)] ring-1 ring-inset ring-white/[0.05] backdrop-blur-md">
+    <div className="relative w-full rounded-xl border border-[#484A4E] bg-[#232426] px-3 py-2 md:px-4 md:py-2 shadow-[0_10px_28px_rgba(2,14,20,0.48)] ring-1 ring-inset ring-white/[0.05]">
       {/* Synchronised Rich Hover Tooltip (Timeline, Highway & Sidebar) */}
       <AnimatePresence>
         {hoveredSegment && hoveredMeta && (
@@ -185,9 +185,9 @@ export default function SegmentTimeline({ bundle }) {
               initial={reducedMotion ? { opacity: 1 } : 'initial'}
               animate={reducedMotion ? { opacity: 1 } : 'animate'}
               exit={reducedMotion ? { opacity: 0 } : 'exit'}
-              className="rounded-xl border border-white/20 bg-[#031C24]/96 px-3 py-1.5 text-[11px] shadow-2xl whitespace-nowrap backdrop-blur-md"
+              className="rounded-xl border border-[#484A4E] bg-[#232426] px-3 py-1.5 text-[11px] shadow-2xl whitespace-nowrap"
             >
-              <div className="flex items-center gap-2 font-medium text-[#F4F8FA] tabular-nums">
+              <div className="flex items-center gap-2 font-medium text-[#F5F5F3] tabular-nums">
                 <span
                   className="h-2 w-2 rounded-full shrink-0"
                   style={{
@@ -199,7 +199,7 @@ export default function SegmentTimeline({ bundle }) {
                   }}
                 />
                 <span className="font-display font-bold">Seg {hoveredSegment.segmentNumber}</span>
-                <span className="text-[#D6E6EA]">{hoveredSegment.roadContext}</span>
+                <span className="text-[#E3E4E5]">{hoveredSegment.roadContext}</span>
                 <span
                   style={{
                     backgroundColor: hoveredMeta.softBg,
@@ -211,13 +211,13 @@ export default function SegmentTimeline({ bundle }) {
                   {hoveredMeta.label}
                 </span>
               </div>
-              <div className="mt-0.5 flex items-center justify-between gap-3 text-[10px] text-[#9BB3B9] tabular-nums">
+              <div className="mt-0.5 flex items-center justify-between gap-3 text-[10px] text-[#A1A5AC] tabular-nums">
                 <span>
                   {hoveredSegment.startKm.toFixed(2)}–{hoveredSegment.endKm.toFixed(2)} km
                 </span>
                 {hoveredSegment.preliminaryBenchmarkKmh !== null &&
                   hoveredSegment.preliminaryBenchmarkKmh !== undefined && (
-                    <span className="font-semibold text-[#35DFC0]">
+                    <span className="font-semibold text-[#C2F75B]">
                       Benchmark {hoveredSegment.preliminaryBenchmarkKmh} km/h
                     </span>
                   )}
@@ -231,7 +231,7 @@ export default function SegmentTimeline({ bundle }) {
         {/* Left: Corridor Profile Title + Prev / Next / Demo Playback Controls */}
         <div className="flex items-center justify-between md:justify-start gap-2 shrink-0">
           <div className="flex items-center gap-1.5">
-            <span className="font-display text-xs font-bold text-[#F4F8FA] whitespace-nowrap">
+            <span className="font-display text-xs font-bold text-[#F5F5F3] whitespace-nowrap">
               Corridor Profile
             </span>
             {demoPlaying && (
@@ -251,7 +251,7 @@ export default function SegmentTimeline({ bundle }) {
               }}
               title="Previous segment"
               aria-label="Previous segment"
-              className="st-interactive st-focus-ring flex h-6 w-6 items-center justify-center rounded-lg border border-white/10 bg-[#031C24] text-[#D6E6EA] hover:border-[#35DFC0]/50 hover:text-[#35DFC0] cursor-pointer"
+              className="st-interactive st-focus-ring flex h-6 w-6 items-center justify-center rounded-lg border border-[#484A4E] bg-[#2B2C2F] text-[#E3E4E5] hover:border-[#C2F75B]/60 hover:bg-[#393A3D] hover:text-[#C2F75B] cursor-pointer"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
             </button>
@@ -273,7 +273,7 @@ export default function SegmentTimeline({ bundle }) {
               className={`st-interactive st-focus-ring relative overflow-hidden flex h-6 items-center gap-1 rounded-lg border px-2 text-[10px] font-semibold cursor-pointer ${
                 demoPlaying
                   ? 'border-[#FFB547]/55 bg-[#FFB547]/14 text-[#FFD085]'
-                  : 'border-white/10 bg-[#031C24] text-[#CFE0E4] hover:border-[#35DFC0]/50 hover:text-[#35DFC0]'
+                  : 'border-[#484A4E] bg-[#2B2C2F] text-[#E3E4E5] hover:border-[#C2F75B]/60 hover:bg-[#393A3D] hover:text-[#C2F75B]'
               }`}
             >
               {demoPlaying && !reducedMotion && (
@@ -308,7 +308,7 @@ export default function SegmentTimeline({ bundle }) {
               }}
               title="Next segment"
               aria-label="Next segment"
-              className="st-interactive st-focus-ring flex h-6 w-6 items-center justify-center rounded-lg border border-white/10 bg-[#031C24] text-[#D6E6EA] hover:border-[#35DFC0]/50 hover:text-[#35DFC0] cursor-pointer"
+              className="st-interactive st-focus-ring flex h-6 w-6 items-center justify-center rounded-lg border border-[#484A4E] bg-[#2B2C2F] text-[#E3E4E5] hover:border-[#C2F75B]/60 hover:bg-[#393A3D] hover:text-[#C2F75B] cursor-pointer"
             >
               <ChevronRight className="h-3.5 w-3.5" />
             </button>
@@ -402,7 +402,7 @@ export default function SegmentTimeline({ bundle }) {
                       <motion.span
                         layoutId={reducedMotion ? undefined : 'corridor-timeline-selected'}
                         transition={reducedMotion ? { duration: 0 } : MOTION_TRANSITION.tabSlide}
-                        className="pointer-events-none absolute inset-x-[-1px] inset-y-[1px] z-20 rounded-full ring-2 ring-white shadow-[0_0_12px_rgba(93,242,188,0.6)]"
+                        className="pointer-events-none absolute inset-x-[-1px] inset-y-[1px] z-20 rounded-full ring-2 ring-[#F5F5F3]"
                       />
                     )}
                   </button>
@@ -411,14 +411,14 @@ export default function SegmentTimeline({ bundle }) {
             </div>
 
             {/* Start / Midpoint / Destination & Active Position */}
-            <div className="mt-1 flex items-center justify-between gap-2 text-[10px] font-medium text-[#A3B9BE] tabular-nums">
+            <div className="mt-1 flex items-center justify-between gap-2 text-[10px] font-medium text-[#A1A5AC] tabular-nums">
               <span className="flex items-center gap-1 whitespace-nowrap">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#35DFC0]" />
-                <span className="text-[#D6E6EA]">{bundle.corridor.startLabel}</span>
+                <span className="h-1.5 w-1.5 rounded-full bg-[#C2F75B]" />
+                <span className="text-[#E3E4E5]">{bundle.corridor.startLabel}</span>
                 <span>0 km</span>
               </span>
 
-              <span className="hidden sm:inline truncate text-[#D6E6EA]">
+              <span className="hidden sm:inline truncate text-[#E3E4E5]">
                 {selectedSegment
                   ? `Seg ${selectedSegment.segmentNumber} / ${segments.length} · ${selectedSegment.startKm.toFixed(2)}–${selectedSegment.endKm.toFixed(2)} km`
                   : `${midKm} km · ${bundle.corridor.segmentCount} segments`}
@@ -426,24 +426,24 @@ export default function SegmentTimeline({ bundle }) {
 
               <span className="flex items-center gap-1 whitespace-nowrap">
                 <span>{totalKm} km</span>
-                <span className="text-[#D6E6EA]">{bundle.corridor.endLabel}</span>
-                <span className="h-1.5 w-1.5 rounded-full bg-[#3478F6]" />
+                <span className="text-[#E3E4E5]">{bundle.corridor.endLabel}</span>
+                <span className="h-1.5 w-1.5 rounded-full bg-[#38BDF8]" />
               </span>
             </div>
           </div>
         </div>
 
         {/* Right Live Mode / Tile Attribution */}
-        <div className="hidden xl:flex items-center gap-2 border-l border-white/10 pl-3.5 shrink-0">
+        <div className="hidden xl:flex items-center gap-2 border-l border-[#393A3D] pl-3.5 shrink-0">
           <span
             className={`h-2 w-2 rounded-full shrink-0 ${
               mapMode === 'satellite' && imageryStatus?.satelliteLoadState === 'error'
                 ? 'bg-[#FFB547]'
-                : 'bg-[#35DFC0]'
+                : 'bg-[#32D296]'
             }`}
             aria-hidden="true"
           />
-          <span className="text-[11px] font-medium text-[#CFE0E4] whitespace-nowrap tabular-nums">
+          <span className="text-[11px] font-medium text-[#B8BBC0] whitespace-nowrap tabular-nums">
             {sourceLabel}
           </span>
         </div>

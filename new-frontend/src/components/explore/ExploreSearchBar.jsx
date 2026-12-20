@@ -42,16 +42,16 @@ function saveRecentSearches(list) {
 
 function ResultIcon({ item }) {
   const cls = 'h-3.5 w-3.5 shrink-0';
-  if (item.kind === 'corridor') return <Route className={`${cls} text-[#35DFC0]`} />;
-  if (item.kind === 'district') return <Landmark className={`${cls} text-[#7FB8FF]`} />;
-  if (item.kind === 'place') return <MapPin className={`${cls} text-[#5DF2BC]`} />;
+  if (item.kind === 'corridor') return <Route className={`${cls} text-[#C2F75B]`} />;
+  if (item.kind === 'district') return <Landmark className={`${cls} text-[#38BDF8]`} />;
+  if (item.kind === 'place') return <MapPin className={`${cls} text-[#32D296]`} />;
   if (item.kind === 'zone') return <ShieldAlert className={`${cls} text-[#FFB547]`} />;
-  if (item.kind === 'segment') return <SlidersHorizontal className={`${cls} text-[#A8C0C6]`} />;
+  if (item.kind === 'segment') return <SlidersHorizontal className={`${cls} text-[#B8BBC0]`} />;
   if (item.poiType === 'school') return <GraduationCap className={`${cls} text-[#FFB547]`} />;
-  if (item.poiType === 'hospital') return <Cross className={`${cls} text-[#FF4D61]`} />;
-  if (item.poiType === 'junction') return <GitFork className={`${cls} text-[#35DFC0]`} />;
-  if (item.poiType === 'bus_stop') return <Bus className={`${cls} text-[#5294FF]`} />;
-  return <Footprints className={`${cls} text-[#CFE0E4]`} />;
+  if (item.poiType === 'hospital') return <Cross className={`${cls} text-[#FF5267]`} />;
+  if (item.poiType === 'junction') return <GitFork className={`${cls} text-[#38BDF8]`} />;
+  if (item.poiType === 'bus_stop') return <Bus className={`${cls} text-[#60A5FA]`} />;
+  return <Footprints className={`${cls} text-[#E3E4E5]`} />;
 }
 
 export default function ExploreSearchBar({ searchIndex, onSelectResult }) {
@@ -183,13 +183,13 @@ export default function ExploreSearchBar({ searchIndex, onSelectResult }) {
       <div
         className={`flex items-center gap-2 rounded-xl border px-3 py-1.5 transition-all duration-150 ${
           open
-            ? 'border-[#5DF2BC]/65 bg-[#04232E] shadow-[0_0_0_3px_rgba(93,242,188,0.12)]'
-            : 'border-white/14 bg-[#031A22]/90 hover:border-white/25'
+            ? 'border-[#C2F75B] bg-[#27282B] shadow-[0_0_0_3px_rgba(194,247,91,0.12)]'
+            : 'border-[#484A4E] bg-[#27282B] hover:border-[#62656B]'
         }`}
       >
         <Search
           className={`h-3.5 w-3.5 shrink-0 transition-colors ${
-            open ? 'text-[#5DF2BC]' : 'text-[#8FA8AE]'
+            open ? 'text-[#C2F75B]' : 'text-[#A1A5AC]'
           }`}
         />
         <input
@@ -206,14 +206,14 @@ export default function ExploreSearchBar({ searchIndex, onSelectResult }) {
           aria-label="Search highways, corridors, districts, villages, schools, hospitals, junctions, or segments"
           aria-expanded={open}
           aria-autocomplete="list"
-          className="w-full min-w-0 bg-transparent text-xs text-[#F4F8FA] placeholder:text-[#7E9BA2] focus:outline-none"
+          className="w-full min-w-0 bg-transparent text-xs text-[#F5F5F3] placeholder:text-[#797D84] focus:outline-none"
         />
         {query && (
           <button
             type="button"
             onClick={handleClear}
             aria-label="Clear search"
-            className="st-interactive flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[#8FA8AE] hover:bg-white/10 hover:text-white cursor-pointer"
+            className="st-interactive flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[#A1A5AC] hover:bg-[#393A3D] hover:text-[#F5F5F3] cursor-pointer"
           >
             <X className="h-3 w-3" />
           </button>
@@ -229,14 +229,14 @@ export default function ExploreSearchBar({ searchIndex, onSelectResult }) {
             animate={reducedMotion ? { opacity: 1 } : 'animate'}
             exit={reducedMotion ? { opacity: 0 } : 'exit'}
             role="listbox"
-            className="absolute left-0 right-0 top-full z-50 mt-1.5 max-h-[min(68vh,420px)] overflow-y-auto st-scroll rounded-2xl border border-white/16 bg-[#05202A]/98 p-2 shadow-[0_18px_48px_rgba(2,12,18,0.65)] backdrop-blur-md"
+            className="absolute left-0 right-0 top-full z-50 mt-1.5 max-h-[min(68vh,420px)] overflow-y-auto st-scroll rounded-2xl border border-[#484A4E] bg-[#2B2C2F] p-2 shadow-[0_18px_48px_rgba(0,0,0,0.62)]"
           >
             {hasQuery ? (
               groupedResults.length > 0 ? (
                 <div className="space-y-2.5">
                   {groupedResults.map(([category, entries]) => (
                     <div key={category}>
-                      <div className="px-2 pb-1 text-[10px] font-semibold tracking-wider text-[#88A5AC] uppercase">
+                      <div className="px-2 pb-1 text-[10px] font-semibold tracking-wider text-[#A1A5AC] uppercase">
                         {category}
                       </div>
                       <div className="space-y-0.5">
@@ -252,16 +252,16 @@ export default function ExploreSearchBar({ searchIndex, onSelectResult }) {
                               onClick={() => handleCommit(item)}
                               className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors duration-100 cursor-pointer ${
                                 isActive
-                                  ? 'bg-[#0C3542] text-white'
-                                  : 'text-[#DCE9ED] hover:bg-white/[0.06]'
+                                  ? 'bg-[#393A3D] text-[#F5F5F3]'
+                                  : 'text-[#E3E4E5] hover:bg-[#323336]'
                               }`}
                             >
                               <ResultIcon item={item} />
                               <div className="min-w-0 flex-1">
-                                <div className="truncate text-xs font-semibold text-[#F4F8FA]">
+                                <div className="truncate text-xs font-semibold text-[#F5F5F3]">
                                   {item.title}
                                 </div>
-                                <div className="truncate text-[11px] text-[#97B1B8]">
+                                <div className="truncate text-[11px] text-[#A1A5AC]">
                                   {item.subtitle}
                                 </div>
                               </div>
@@ -274,10 +274,10 @@ export default function ExploreSearchBar({ searchIndex, onSelectResult }) {
                 </div>
               ) : (
                 <div className="px-3 py-5 text-center">
-                  <div className="text-xs font-semibold text-[#DCE9ED]">
+                  <div className="text-xs font-semibold text-[#E3E4E5]">
                     No matching geographical records for “{debouncedQuery.trim()}”
                   </div>
-                  <p className="mt-1 text-[11px] leading-relaxed text-[#8BA5AC]">
+                  <p className="mt-1 text-[11px] leading-relaxed text-[#A1A5AC]">
                     Search available corridors (NH-332, SH-58), districts (Viluppuram, Chengalpattu),
                     towns (Koliyanur, Valavanur, Thirukazhukundram), schools, junctions, or segment IDs.
                   </p>
@@ -288,13 +288,13 @@ export default function ExploreSearchBar({ searchIndex, onSelectResult }) {
                 {recentSearches.length > 0 ? (
                   <div>
                     <div className="flex items-center justify-between px-2 pb-1">
-                      <span className="text-[10px] font-semibold tracking-wider text-[#88A5AC] uppercase">
+                      <span className="text-[10px] font-semibold tracking-wider text-[#A1A5AC] uppercase">
                         Recent Searches
                       </span>
                       <button
                         type="button"
                         onClick={handleClearRecent}
-                        className="text-[10px] font-medium text-[#5DF2BC] hover:text-white cursor-pointer"
+                        className="text-[10px] font-medium text-[#C2F75B] hover:text-[#D0FF79] cursor-pointer"
                       >
                         Clear
                       </button>
@@ -311,15 +311,15 @@ export default function ExploreSearchBar({ searchIndex, onSelectResult }) {
                             onMouseEnter={() => setActiveIndex(idx)}
                             onClick={() => handleCommit(item)}
                             className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left transition-colors cursor-pointer ${
-                              isActive ? 'bg-[#0C3542] text-white' : 'text-[#DCE9ED] hover:bg-white/[0.06]'
+                              isActive ? 'bg-[#393A3D] text-[#F5F5F3]' : 'text-[#E3E4E5] hover:bg-[#323336]'
                             }`}
                           >
-                            <Clock className="h-3.5 w-3.5 shrink-0 text-[#7E9BA2]" />
+                            <Clock className="h-3.5 w-3.5 shrink-0 text-[#797D84]" />
                             <div className="min-w-0 flex-1">
-                              <div className="truncate text-xs font-medium text-[#F4F8FA]">
+                              <div className="truncate text-xs font-medium text-[#F5F5F3]">
                                 {item.title}
                               </div>
-                              <div className="truncate text-[10px] text-[#8FA8AE]">
+                              <div className="truncate text-[10px] text-[#A1A5AC]">
                                 {item.subtitle}
                               </div>
                             </div>
@@ -330,7 +330,7 @@ export default function ExploreSearchBar({ searchIndex, onSelectResult }) {
                   </div>
                 ) : (
                   <div className="px-2 py-2">
-                    <div className="mb-1.5 text-[10px] font-semibold tracking-wider text-[#88A5AC] uppercase">
+                    <div className="mb-1.5 text-[10px] font-semibold tracking-wider text-[#A1A5AC] uppercase">
                       Quick Jump Suggestions
                     </div>
                     <div className="flex flex-wrap gap-1.5">
@@ -346,7 +346,7 @@ export default function ExploreSearchBar({ searchIndex, onSelectResult }) {
                               setDebouncedQuery(hint);
                               inputRef.current?.focus();
                             }}
-                            className="rounded-lg border border-white/12 bg-white/[0.04] px-2.5 py-1 text-[11px] font-medium text-[#CFE0E4] hover:border-[#35DFC0]/50 hover:text-[#5DF2BC] cursor-pointer"
+                            className="rounded-lg border border-[#484A4E] bg-[#323336] px-2.5 py-1 text-[11px] font-medium text-[#E3E4E5] hover:border-[#C2F75B] hover:text-[#C2F75B] cursor-pointer"
                           >
                             {hint}
                           </motion.button>

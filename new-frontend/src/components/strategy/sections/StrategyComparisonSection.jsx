@@ -58,19 +58,19 @@ export default function StrategyComparisonSection({ strategyData }) {
   return (
     <div className="space-y-5">
       {/* Header & Methodological Guardrail */}
-      <section className="rounded-2xl border border-white/10 bg-[#05202A]/92 p-5 space-y-3">
+      <section className="rounded-2xl border border-[#393A3D] bg-[#2B2C2F] p-5 space-y-3">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-3xl">
-            <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#5DF2BC]">
+            <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#C2F75B]">
               <Scale className="h-4 w-4" />
               <span>Allocation Strategy Comparison</span>
             </div>
-            <h2 className="mt-1 font-display text-lg font-extrabold text-[#F5FAFA]">
+            <h2 className="mt-1 font-display text-lg font-extrabold text-[#F5F5F3]">
               Comparing Four Resource Allocation Methodologies · {strategyData.corridor.code}
             </h2>
-            <p className="mt-1 text-xs leading-relaxed text-[#B7CCD1]">
+            <p className="mt-1 text-xs leading-relaxed text-[#B8BBC0]">
               Evaluates how different allocation heuristics distribute limited rural highway funds (
-              <strong className="text-[#F5FAFA] tabular-nums">
+              <strong className="text-[#F5F5F3] tabular-nums">
                 {formatINRCompact(budget.budgetINR)}
               </strong>
               ) compared with the multiple-choice knapsack optimisation model.
@@ -80,17 +80,17 @@ export default function StrategyComparisonSection({ strategyData }) {
           <button
             type="button"
             onClick={() => setStrategyTab('budget')}
-            className="st-interactive st-focus-ring rounded-xl border border-white/14 bg-white/[0.04] px-3.5 py-2 text-xs font-semibold text-[#E2EEF0] hover:border-[#5DF2BC]/45 hover:text-[#5DF2BC] cursor-pointer"
+            className="st-interactive st-focus-ring rounded-xl border border-[#484A4E] bg-[#232426] px-3.5 py-2 text-xs font-semibold text-[#E3E4E5] hover:border-[#C2F75B]/50 hover:text-[#C2F75B] cursor-pointer"
           >
             Adjust Budget ({formatINRCompact(budget.budgetINR)})
           </button>
         </div>
 
         {/* Strict Interpretation Guardrail */}
-        <div className="flex items-start gap-2.5 rounded-xl border border-[#FFB547]/30 bg-[#FFB547]/8 px-3.5 py-2.5 text-xs text-[#F5FAFA]">
+        <div className="flex items-start gap-2.5 rounded-xl border border-[#FFB547]/40 bg-[#2E281C] px-3.5 py-2.5 text-xs text-[#F5F5F3]">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#FFB547]" />
-          <div className="text-[#E2EEF0]">
-            <strong className="font-semibold text-[#FFE0A6]">
+          <div className="text-[#E3E4E5]">
+            <strong className="font-semibold text-[#FFE2B3]">
               Interpretation Discipline:
             </strong>{' '}
             Estimated relative benefit is a dimensionless comparative screening index—never
@@ -104,39 +104,39 @@ export default function StrategyComparisonSection({ strategyData }) {
       {/* Conditional Output: Live Backend Comparison Charts vs Honest Preview Mode State */}
       {hasValidComparisons ? (
         <section className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-          <div className="rounded-2xl border border-white/10 bg-[#05202A]/92 p-4 lg:col-span-6">
-            <h3 className="font-display text-sm font-bold text-[#F5FAFA]">
+          <div className="rounded-2xl border border-[#393A3D] bg-[#2B2C2F] p-4 lg:col-span-6">
+            <h3 className="font-display text-sm font-bold text-[#F5F5F3]">
               Estimated Relative Benefit by Strategy
             </h3>
-            <p className="mt-0.5 text-[11px] text-[#8FA8AE]">
+            <p className="mt-0.5 text-[11px] text-[#A1A5AC]">
               Model-computed comparative relative benefit units (dimensionless)
             </p>
             <div className="mt-3 h-[230px] w-full">
               <ResponsiveContainer width="100%" height="100%" debounce={50}>
                 <BarChart data={comparisonRows} margin={{ top: 10, right: 12, left: -10, bottom: 4 }}>
                   <CartesianGrid
-                    stroke="rgba(214,230,234,0.08)"
+                    stroke="#393A3D"
                     strokeDasharray="3 4"
                     vertical={false}
                   />
                   <XAxis
                     dataKey="shortLabel"
-                    tick={{ fill: '#9BB3B9', fontSize: 11 }}
-                    axisLine={{ stroke: 'rgba(255,255,255,0.12)' }}
+                    tick={{ fill: '#A1A5AC', fontSize: 11 }}
+                    axisLine={{ stroke: '#393A3D' }}
                     tickLine={false}
                   />
                   <YAxis
-                    tick={{ fill: '#9BB3B9', fontSize: 11 }}
+                    tick={{ fill: '#A1A5AC', fontSize: 11 }}
                     axisLine={false}
                     tickLine={false}
                   />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: '#031A22',
-                      borderColor: 'rgba(255,255,255,0.14)',
+                      backgroundColor: '#232426',
+                      borderColor: '#484A4E',
                       borderRadius: '12px',
                       fontSize: '12px',
-                      color: '#F5FAFA',
+                      color: '#F5F5F3',
                     }}
                   />
                   <Bar
@@ -155,42 +155,42 @@ export default function StrategyComparisonSection({ strategyData }) {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-white/10 bg-[#05202A]/92 p-4 lg:col-span-6">
-            <h3 className="font-display text-sm font-bold text-[#F5FAFA]">
+          <div className="rounded-2xl border border-[#393A3D] bg-[#2B2C2F] p-4 lg:col-span-6">
+            <h3 className="font-display text-sm font-bold text-[#F5F5F3]">
               Budget Utilisation Comparison (₹ INR)
             </h3>
-            <p className="mt-0.5 text-[11px] text-[#8FA8AE]">
+            <p className="mt-0.5 text-[11px] text-[#A1A5AC]">
               Allocated capital against {formatINR(budget.budgetINR)} ceiling
             </p>
             <div className="mt-3 h-[230px] w-full">
               <ResponsiveContainer width="100%" height="100%" debounce={50}>
                 <BarChart data={comparisonRows} margin={{ top: 10, right: 12, left: 0, bottom: 4 }}>
                   <CartesianGrid
-                    stroke="rgba(214,230,234,0.08)"
+                    stroke="#393A3D"
                     strokeDasharray="3 4"
                     vertical={false}
                   />
                   <XAxis
                     dataKey="shortLabel"
-                    tick={{ fill: '#9BB3B9', fontSize: 11 }}
-                    axisLine={{ stroke: 'rgba(255,255,255,0.12)' }}
+                    tick={{ fill: '#A1A5AC', fontSize: 11 }}
+                    axisLine={{ stroke: '#393A3D' }}
                     tickLine={false}
                   />
                   <YAxis
                     tickFormatter={(v) => formatINRCompact(v)}
                     width={62}
-                    tick={{ fill: '#9BB3B9', fontSize: 10 }}
+                    tick={{ fill: '#A1A5AC', fontSize: 10 }}
                     axisLine={false}
                     tickLine={false}
                   />
                   <Tooltip
                     formatter={(v) => [formatINR(Number(v)), 'Total Cost']}
                     contentStyle={{
-                      backgroundColor: '#031A22',
-                      borderColor: 'rgba(255,255,255,0.14)',
+                      backgroundColor: '#232426',
+                      borderColor: '#484A4E',
                       borderRadius: '12px',
                       fontSize: '12px',
-                      color: '#F5FAFA',
+                      color: '#F5F5F3',
                     }}
                   />
                   <Bar
@@ -210,16 +210,16 @@ export default function StrategyComparisonSection({ strategyData }) {
           </div>
         </section>
       ) : (
-        <section className="rounded-2xl border border-white/12 bg-[#05202A]/92 p-5">
+        <section className="rounded-2xl border border-[#393A3D] bg-[#2B2C2F] p-5">
           <div className="flex flex-col items-start gap-4 sm:flex-row">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/12 bg-[#03161D] text-[#FFB547]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#484A4E] bg-[#232426] text-[#FFB547]">
               <Lock className="h-5 w-5" />
             </div>
             <div className="space-y-1.5">
-              <h3 className="font-display text-sm font-bold text-[#F5FAFA]">
+              <h3 className="font-display text-sm font-bold text-[#F5F5F3]">
                 Automated budget optimisation is currently unavailable
               </h3>
-              <p className="max-w-2xl text-xs leading-relaxed text-[#B7CCD1]">
+              <p className="max-w-2xl text-xs leading-relaxed text-[#B8BBC0]">
                 In demonstration mode, SpeedTwin documents the four allocation methods below without
                 generating synthetic benefit bars, simulated costs, or artificial strategy winners.
                 Comparative metrics and uncertainty ranges populate once the optimisation service is
@@ -231,13 +231,13 @@ export default function StrategyComparisonSection({ strategyData }) {
       )}
 
       {/* Four Allocation Methodologies Side-by-Side Table & Explanation */}
-      <section className="rounded-2xl border border-white/10 bg-[#05202A]/92 p-4">
-        <div className="border-b border-white/8 pb-3">
-          <h3 className="font-display text-sm font-bold text-[#F5FAFA]">
+      <section className="rounded-2xl border border-[#393A3D] bg-[#2B2C2F] p-4">
+        <div className="border-b border-[#393A3D] pb-3">
+          <h3 className="font-display text-sm font-bold text-[#F5F5F3]">
             Strategy Comparison Matrix
           </h3>
-          <p className="text-[11px] text-[#8FA8AE]">
-            Metrics display <span className="text-[#CFE0E4]">Unavailable</span> when automated
+          <p className="text-[11px] text-[#A1A5AC]">
+            Metrics display <span className="text-[#E3E4E5]">Unavailable</span> when automated
             optimisation results are absent (never defaulted to zero)
           </p>
         </div>
@@ -245,7 +245,7 @@ export default function StrategyComparisonSection({ strategyData }) {
         <div className="mt-3 overflow-x-auto st-scroll">
           <table className="w-full min-w-[780px] border-collapse text-left text-xs tabular-nums">
             <thead>
-              <tr className="border-b border-white/8 text-[11px] text-[#8FA8AE]">
+              <tr className="border-b border-[#393A3D] text-[11px] text-[#A1A5AC]">
                 <th className="py-2 pr-3 font-semibold">Allocation Method</th>
                 <th className="px-3 py-2 font-semibold text-right">Total Cost</th>
                 <th className="px-3 py-2 font-semibold text-right">Remaining Funds</th>
@@ -256,9 +256,9 @@ export default function StrategyComparisonSection({ strategyData }) {
                 <th className="pl-3 py-2 font-semibold text-right">Benefit / ₹10L</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/6">
+            <tbody className="divide-y divide-[#393A3D]">
               {comparisonRows.map((row) => (
-                <tr key={row.id} className="hover:bg-white/[0.025]">
+                <tr key={row.id} className="hover:bg-[#323336]">
                   <td className="py-2.5 pr-3">
                     <div className="flex items-center gap-2">
                       <span
@@ -266,24 +266,24 @@ export default function StrategyComparisonSection({ strategyData }) {
                         style={{ backgroundColor: row.color }}
                       />
                       <div>
-                        <div className="font-display font-bold text-[#F5FAFA]">{row.label}</div>
-                        <div className="text-[10px] text-[#8FA8AE]">{row.algorithmTag}</div>
+                        <div className="font-display font-bold text-[#F5F5F3]">{row.label}</div>
+                        <div className="text-[10px] text-[#A1A5AC]">{row.algorithmTag}</div>
                       </div>
                     </div>
                   </td>
-                  <td className="px-3 py-2.5 text-right text-[#E2EEF0]">
+                  <td className="px-3 py-2.5 text-right text-[#E3E4E5]">
                     {formatINR(row.totalCostINR)}
                   </td>
-                  <td className="px-3 py-2.5 text-right text-[#B7CCD1]">
+                  <td className="px-3 py-2.5 text-right text-[#B8BBC0]">
                     {formatINR(row.remainingBudgetINR)}
                   </td>
-                  <td className="px-3 py-2.5 text-right text-[#E2EEF0]">
+                  <td className="px-3 py-2.5 text-right text-[#E3E4E5]">
                     {row.interventionCount ?? 'Unavailable'}
                   </td>
-                  <td className="px-3 py-2.5 text-right text-[#E2EEF0]">
+                  <td className="px-3 py-2.5 text-right text-[#E3E4E5]">
                     {row.coveredSegments ?? 'Unavailable'}
                   </td>
-                  <td className="px-3 py-2.5 text-right font-display font-bold text-[#5DF2BC]">
+                  <td className="px-3 py-2.5 text-right font-display font-bold text-[#C2F75B]">
                     {row.estimatedRelativeBenefit ?? 'Unavailable'}
                   </td>
                   <td className="px-3 py-2.5 text-right text-[#FFB547]">
@@ -291,7 +291,7 @@ export default function StrategyComparisonSection({ strategyData }) {
                       ? `${row.benefitUncertaintyRange[0]}–${row.benefitUncertaintyRange[1]}`
                       : 'Unavailable'}
                   </td>
-                  <td className="pl-3 py-2.5 text-right text-[#9BB3B9]">
+                  <td className="pl-3 py-2.5 text-right text-[#B8BBC0]">
                     {row.benefitPerTenLakh ?? 'Unavailable'}
                   </td>
                 </tr>
@@ -306,7 +306,7 @@ export default function StrategyComparisonSection({ strategyData }) {
         {ALLOCATION_STRATEGIES.map((st) => (
           <div
             key={st.id}
-            className="st-interactive-card rounded-2xl border border-white/10 bg-[#05202A]/90 p-4 space-y-1.5"
+            className="st-interactive-card rounded-2xl border border-[#393A3D] bg-[#2B2C2F] p-4 space-y-1.5"
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
@@ -314,20 +314,20 @@ export default function StrategyComparisonSection({ strategyData }) {
                   className="h-2.5 w-2.5 rounded-full shrink-0"
                   style={{ backgroundColor: st.color }}
                 />
-                <h4 className="font-display text-sm font-bold text-[#F5FAFA]">{st.label}</h4>
+                <h4 className="font-display text-sm font-bold text-[#F5F5F3]">{st.label}</h4>
               </div>
-              <span className="text-[10px] font-medium text-[#8FA8AE]">{st.algorithmTag}</span>
+              <span className="text-[10px] font-medium text-[#A1A5AC]">{st.algorithmTag}</span>
             </div>
-            <p className="text-xs leading-relaxed text-[#CFE0E4]">{st.summary}</p>
-            <p className="text-[11px] leading-relaxed text-[#8FA8AE]">
-              <strong className="text-[#B7CCD1]">Planning trade-off:</strong> {st.tradeoff}
+            <p className="text-xs leading-relaxed text-[#E3E4E5]">{st.summary}</p>
+            <p className="text-[11px] leading-relaxed text-[#A1A5AC]">
+              <strong className="text-[#B8BBC0]">Planning trade-off:</strong> {st.tradeoff}
             </p>
           </div>
         ))}
       </section>
 
-      <div className="flex items-start gap-2.5 rounded-xl border border-white/8 bg-[#03161D]/65 px-4 py-3 text-[11px] text-[#9BB3B9]">
-        <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#5DF2BC]" />
+      <div className="flex items-start gap-2.5 rounded-xl border border-[#393A3D] bg-[#232426] px-4 py-3 text-[11px] text-[#B8BBC0]">
+        <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#C2F75B]" />
         <span>
           A strategy is recommended only when a verified optimisation assessment matches an
           explicitly stated authority objective (such as total relative benefit, maximum segment

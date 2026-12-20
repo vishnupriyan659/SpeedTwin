@@ -415,12 +415,12 @@ function createSkyMaterial() {
       varying vec3 vDir;
       void main() {
         float h = clamp(vDir.y, 0.0, 1.0);
-        vec3 zenith = vec3(0.008, 0.048, 0.068);
-        vec3 horizon = vec3(0.024, 0.115, 0.145);
-        vec3 warmTrace = vec3(0.07, 0.11, 0.12) * exp(-pow((vDir.y - 0.02) / 0.055, 2.0)) * 0.38;
+        vec3 zenith = vec3(0.014, 0.015, 0.017);
+        vec3 horizon = vec3(0.045, 0.048, 0.054);
+        vec3 warmTrace = vec3(0.068, 0.070, 0.072) * exp(-pow((vDir.y - 0.02) / 0.055, 2.0)) * 0.34;
 
         vec3 sky = mix(horizon, zenith, pow(h, 0.44)) + warmTrace;
-        vec3 aerialBg = vec3(0.009, 0.068, 0.094);
+        vec3 aerialBg = vec3(0.018, 0.019, 0.021);
         gl_FragColor = vec4(mix(sky, aerialBg, uAerialMix), 1.0);
       }
     `,
@@ -541,10 +541,10 @@ function createHighwayMaterial(asphaltTextures) {
         float onShoulder = smoothstep(4.22, 4.42, absLat) * (1.0 - smoothstep(5.15, 5.45, absLat));
         float onRoadDeck = 1.0 - smoothstep(5.15, 5.55, absLat);
 
-        // True neutral charcoal asphalt (no green/teal wash!) contrasted with subtle slate-stone shoulders
-        vec3 charcoalAlbedo = asphaltTex * 1.15 + vec3(0.036, 0.041, 0.047);
-        vec3 shoulderAlbedo = asphaltTex * 0.82 + vec3(0.052, 0.059, 0.064);
-        vec3 vergeAlbedo = vec3(0.009, 0.034, 0.044);
+        // True neutral charcoal asphalt contrasted with neutral slate-stone shoulders & dark graphite verge
+        vec3 charcoalAlbedo = asphaltTex * 1.15 + vec3(0.040, 0.042, 0.046);
+        vec3 shoulderAlbedo = asphaltTex * 0.82 + vec3(0.056, 0.059, 0.064);
+        vec3 vergeAlbedo = vec3(0.015, 0.016, 0.018);
 
         vec3 roadAlbedo = mix(vergeAlbedo, charcoalAlbedo, onCarriageway);
         roadAlbedo = mix(roadAlbedo, shoulderAlbedo, onShoulder * 0.85);
@@ -560,19 +560,19 @@ function createHighwayMaterial(asphaltTextures) {
         float catEye = exp(-studZ * studZ * 10.0) * exp(-absLat * absLat * 42.0);
 
         float paintMask = clamp(max(centerLine, edgeLines), 0.0, 1.0);
-        vec3 paintColor = vec3(0.92, 0.95, 0.97);
+        vec3 paintColor = vec3(0.95, 0.95, 0.94);
         vec3 surfaceAlbedo = mix(roadAlbedo, paintColor, paintMask * 0.92);
         float surfaceRough = mix(roughness, 0.28, paintMask);
 
         // Neutral cool moonlight ambient illumination on charcoal asphalt so road dominates from frame 1
         float skyFresnel = pow(1.0 - max(dot(N, V), 0.0), 2.6);
-        vec3 moonAmb = surfaceAlbedo * vec3(0.68, 0.74, 0.80) * (0.72 + 0.55 * (1.0 - surfaceRough) * skyFresnel);
+        vec3 moonAmb = surfaceAlbedo * vec3(0.74, 0.75, 0.77) * (0.72 + 0.55 * (1.0 - surfaceRough) * skyFresnel);
         // Subtle grazing sky sheen across damp asphalt wheel tracks
-        moonAmb += vec3(0.055, 0.075, 0.088) * skyFresnel * (1.0 - surfaceRough) * 0.72 * onCarriageway;
+        moonAmb += vec3(0.068, 0.070, 0.074) * skyFresnel * (1.0 - surfaceRough) * 0.70 * onCarriageway;
         // High-visibility retroreflective lane markings readable well down the curve
-        moonAmb += vec3(0.74, 0.80, 0.83) * paintMask * 0.28;
+        moonAmb += vec3(0.80, 0.81, 0.80) * paintMask * 0.28;
         // Subtle warm-amber centerline road stud glint
-        moonAmb += vec3(1.0, 0.72, 0.28) * catEye * 0.65;
+        moonAmb += vec3(1.0, 0.71, 0.28) * catEye * 0.65;
 
         vec3 lit = moonAmb;
 
@@ -586,20 +586,20 @@ function createHighwayMaterial(asphaltTextures) {
           );
         }
 
-        // Restrained smooth travelling sheen along the uninterrupted asphalt surface
+        // Restrained smooth Electric Lime travelling sheen along the uninterrupted asphalt surface
         float travelDelta = s - uTravelLightS;
         float travelWave = exp(-pow(travelDelta / 24.0, 2.0)) * onCarriageway;
         float glossReflect = 0.35 + 0.65 * (1.0 - surfaceRough);
-        lit += vec3(0.18, 0.42, 0.40) * travelWave * glossReflect * 0.22 * (1.0 - uAerialMix * 0.85);
+        lit += vec3(0.42, 0.56, 0.16) * travelWave * glossReflect * 0.18 * (1.0 - uAerialMix * 0.85);
 
         // Gentle atmospheric distance perspective matching horizon (never obscuring near/mid road)
         float distFromCam = max(0.0, s - uCamS);
         float horizonBlend = 1.0 - exp(-pow(distFromCam * 0.0044, 1.95));
-        vec3 horizonCol = mix(vec3(0.022, 0.105, 0.132), vec3(0.009, 0.068, 0.094), uAerialMix);
+        vec3 horizonCol = mix(vec3(0.042, 0.045, 0.050), vec3(0.018, 0.019, 0.021), uAerialMix);
         vec3 col = mix(lit, horizonCol, clamp(horizonBlend * (1.0 - uAerialMix * 0.72), 0.0, 1.0));
 
-        // Smooth crossfade into dark cartographic corridor bed in aerial perspective
-        vec3 aerialBed = vec3(0.014, 0.088, 0.116) + vec3(0.04, 0.11, 0.12) * edgeLines * 0.25;
+        // Smooth crossfade into dark charcoal cartographic corridor bed in aerial perspective
+        vec3 aerialBed = vec3(0.028, 0.030, 0.033) + vec3(0.075, 0.078, 0.082) * edgeLines * 0.24;
         col = mix(col, aerialBed, uAerialMix);
 
         gl_FragColor = vec4(col, 1.0);
@@ -639,8 +639,8 @@ function createGuardrailMaterial() {
         float ridge = 0.72 + 0.28 * sin(vUv.x * 9.42);
         float postBand = 1.0 - smoothstep(0.0, 0.07, abs(fract(vUv.y / 6.5) - 0.5));
         float lit = 1.0 / (0.45 + dist * 0.024);
-        vec3 metal = vec3(0.24, 0.29, 0.33) * ridge * (0.38 + lit * 0.95);
-        metal += vec3(0.18, 0.24, 0.27) * postBand * lit * 0.5;
+        vec3 metal = vec3(0.28, 0.29, 0.31) * ridge * (0.38 + lit * 0.95);
+        metal += vec3(0.22, 0.23, 0.25) * postBand * lit * 0.5;
         float distFade = 1.0 - smoothstep(90.0, 185.0, dist);
         gl_FragColor = vec4(metal, uOpacity * distFade * 0.88);
       }
@@ -703,26 +703,27 @@ function createConnectedAerialCorridorMaterial() {
 
         float revealed = smoothstep(-28.0, 26.0, uRevealS - s);
 
-        // Exact SpeedTwin dashboard risk classification colors
-        vec3 colMint  = vec3(0.208, 0.898, 0.667); // #35E5AA
-        vec3 colAmber = vec3(1.000, 0.710, 0.278); // #FFB547
-        vec3 colCoral = vec3(1.000, 0.302, 0.380); // #FF4D61
+        // Exact SpeedTwin road safety semantic classification colors + restrained Electric Lime scan reveal
+        vec3 colLime    = vec3(0.761, 0.969, 0.357); // #C2F75B
+        vec3 colMonitor = vec3(0.196, 0.824, 0.588); // #32D296
+        vec3 colAmber   = vec3(1.000, 0.710, 0.278); // #FFB547
+        vec3 colCoral   = vec3(1.000, 0.322, 0.404); // #FF5267
 
         float coral1 = smoothstep(0.18, 0.22, normS) * (1.0 - smoothstep(0.30, 0.34, normS));
         float amber1 = smoothstep(0.38, 0.42, normS) * (1.0 - smoothstep(0.54, 0.58, normS));
         float coral2 = smoothstep(0.60, 0.64, normS) * (1.0 - smoothstep(0.72, 0.76, normS));
         float amber2 = smoothstep(0.76, 0.80, normS) * (1.0 - smoothstep(0.87, 0.91, normS));
 
-        vec3 riskCol = colMint;
+        vec3 riskCol = colMonitor;
         riskCol = mix(riskCol, colAmber, clamp(amber1 + amber2, 0.0, 1.0));
         riskCol = mix(riskCol, colCoral, clamp(coral1 + coral2, 0.0, 1.0));
 
-        vec3 baseCol = mix(colMint, riskCol, uRiskMix);
+        vec3 baseCol = mix(colLime, riskCol, uRiskMix);
 
-        // Single smooth travelling illumination glide along the connected corridor
+        // Single smooth Electric Lime travelling illumination glide along the connected corridor
         float glide = exp(-pow((s - uTravelS) / 34.0, 2.0));
-        vec3 shaded = baseCol * (0.84 + 0.28 * glide) + vec3(0.15, 0.28, 0.25) * glide * core;
-        vec3 casingCol = vec3(0.010, 0.055, 0.074);
+        vec3 shaded = baseCol * (0.84 + 0.26 * glide) + vec3(0.24, 0.34, 0.10) * glide * core;
+        vec3 casingCol = vec3(0.016, 0.017, 0.019);
         vec3 finalCol = mix(shaded, casingCol, casing * 0.55 * (1.0 - core));
 
         // Screen-space center clearance mask during Scene 3 so NO visible road passes behind centered text
@@ -782,7 +783,7 @@ function createFeederRibbonsMaterial() {
 
         float alpha = softStrip * lengthFade * uOpacity * mix(0.44, 0.30, uSoften) * centerMask;
         if (alpha < 0.002) discard;
-        gl_FragColor = vec4(vec3(0.24, 0.54, 0.60), alpha);
+        gl_FragColor = vec4(vec3(0.36, 0.38, 0.41), alpha);
       }
     `,
     transparent: true,
@@ -836,15 +837,15 @@ function createTerrainMaterial() {
         float s = vUv.y;
         float absLat = abs(lat);
 
-        // Deep dark midnight-teal terrain in Scene 1 for crisp figure-ground contrast with charcoal highway
-        vec3 groundDark = vec3(0.007, 0.036, 0.049);
-        vec3 aerialNavy = vec3(0.009, 0.068, 0.094);
-        vec3 base = mix(groundDark, aerialNavy, uAerialMix);
+        // Deep neutral charcoal terrain in Scene 1 for crisp figure-ground contrast with asphalt highway
+        vec3 groundDark = vec3(0.012, 0.013, 0.015);
+        vec3 aerialCharcoal = vec3(0.018, 0.019, 0.021);
+        vec3 base = mix(groundDark, aerialCharcoal, uAerialMix);
 
         // Subtle cartographic relief shading (valleys vs ridges) in aerial view
         float rawElev = topoField(vWorldPos.xz);
         float reliefShade = smoothstep(-2.4, 2.4, rawElev);
-        base += vec3(0.006, 0.026, 0.032) * reliefShade * uAerialMix;
+        base += vec3(0.014, 0.015, 0.017) * reliefShade * uAerialMix;
 
         // Subtle dark embankment transition right beside highway shoulder
         float shoulderShadow = exp(-pow((absLat - 6.6) / 6.5, 2.0)) * (1.0 - uAerialMix);
@@ -865,14 +866,14 @@ function createTerrainMaterial() {
 
           float radialMask = smoothstep(8.0, 20.0, absLat) * (1.0 - smoothstep(170.0, 340.0, absLat));
           float softDim = mix(1.0, 0.58, uSoften);
-          base += vec3(0.11, 0.36, 0.42) * contourMinor * radialMask * uContourAlpha * 0.24 * softDim;
-          base += vec3(0.16, 0.48, 0.54) * contourMajor * radialMask * uContourAlpha * 0.30 * softDim;
+          base += vec3(0.24, 0.25, 0.27) * contourMinor * radialMask * uContourAlpha * 0.22 * softDim;
+          base += vec3(0.34, 0.36, 0.39) * contourMajor * radialMask * uContourAlpha * 0.28 * softDim;
         }
 
         // Smooth atmospheric horizon blend matching sky dome
         float distFromCam = max(0.0, s - uCamS);
         float horizonBlend = 1.0 - exp(-pow(distFromCam * 0.0046, 1.9));
-        vec3 horizonCol = mix(vec3(0.022, 0.105, 0.132), vec3(0.009, 0.068, 0.094), uAerialMix);
+        vec3 horizonCol = mix(vec3(0.042, 0.045, 0.050), vec3(0.018, 0.019, 0.021), uAerialMix);
         vec3 col = mix(base, horizonCol, clamp(horizonBlend * (1.0 - uAerialMix * 0.68), 0.0, 1.0));
 
         gl_FragColor = vec4(col, 1.0);
@@ -890,7 +891,7 @@ function createSoftLightDotTexture() {
   const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
   g.addColorStop(0.0, 'rgba(255, 255, 255, 1.0)');
   g.addColorStop(0.28, 'rgba(255, 245, 228, 0.55)');
-  g.addColorStop(0.65, 'rgba(180, 220, 228, 0.12)');
+  g.addColorStop(0.65, 'rgba(210, 214, 218, 0.12)');
   g.addColorStop(1.0, 'rgba(0, 0, 0, 0.0)');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, size, size);
@@ -944,7 +945,7 @@ export class CinematicIntroEngine {
     this.renderer.domElement.addEventListener('webglcontextlost', this._onWebGLContextLost, false);
 
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color('#02131A');
+    this.scene.background = new THREE.Color('#141517');
 
     // Vehicle eye-level perspective camera
     this.camera = new THREE.PerspectiveCamera(50, width / height, 0.2, 950);
@@ -1026,7 +1027,7 @@ export class CinematicIntroEngine {
     const postGeo = new THREE.BoxGeometry(0.10, 0.96, 0.055);
     postGeo.translate(0, 0.48, 0);
     this.postMat = new THREE.MeshBasicMaterial({
-      color: '#222b33',
+      color: '#2B2C2F',
       transparent: true,
       opacity: 1.0,
     });
@@ -1100,7 +1101,7 @@ export class CinematicIntroEngine {
         this.delineatorPosts.setMatrixAt(idx, _mat4);
         this.delineatorTabs.setMatrixAt(idx, _mat4);
 
-        _color.set(side > 0 ? '#FFB547' : '#EAF7F5');
+        _color.set(side > 0 ? '#FFB547' : '#F5F5F3');
         this.delineatorTabs.setColorAt(idx, _color);
         idx++;
       }
@@ -1140,9 +1141,9 @@ export class CinematicIntroEngine {
         colors[i * 3 + 1] = 0.78;
         colors[i * 3 + 2] = 0.48;
       } else {
-        colors[i * 3] = 0.70;
-        colors[i * 3 + 1] = 0.90;
-        colors[i * 3 + 2] = 0.92;
+        colors[i * 3] = 0.86;
+        colors[i * 3 + 1] = 0.88;
+        colors[i * 3 + 2] = 0.90;
       }
     }
 

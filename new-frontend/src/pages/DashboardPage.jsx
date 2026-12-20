@@ -158,7 +158,7 @@ export default function DashboardPage() {
   return (
     <div
       ref={rootRef}
-      className="st-backdrop-gradient relative flex h-[100dvh] w-full flex-col overflow-hidden text-[#F5FAFA]"
+      className="st-backdrop-gradient relative flex h-[100dvh] w-full flex-col overflow-hidden text-[#E3E4E5]"
     >
       {/* Signature Cinematic Opening Experience (loads live map underneath in parallel) */}
       <OpeningSequence onComplete={handleIntroComplete} />
@@ -236,11 +236,11 @@ export default function DashboardPage() {
             {/* Distraction-Free Fullscreen Floating Header */}
             {isFullscreen && (
               <div className="pointer-events-auto absolute left-3 top-3 z-20 flex flex-col gap-2">
-                <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-white/14 bg-[#041A22]/94 px-3 py-1.5 shadow-2xl backdrop-blur-md">
-                  <span className="font-display text-xs font-extrabold text-[#F5FAFA]">
+                <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#484A4E] bg-[#232426] px-3 py-1.5 shadow-2xl">
+                  <span className="font-display text-xs font-extrabold text-[#F5F5F3]">
                     {mapBundle?.corridor?.code}
                   </span>
-                  <div className="h-3.5 w-px bg-white/14" />
+                  <div className="h-3.5 w-px bg-[#393A3D]" />
                   <div className="flex items-center gap-0.5">
                     {FULLSCREEN_MODES.map((m) => {
                       const Icon = m.icon;
@@ -252,8 +252,8 @@ export default function DashboardPage() {
                           onClick={() => setMapMode(m.id)}
                           className={`st-interactive st-focus-ring inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold cursor-pointer ${
                             active
-                              ? 'bg-[#0C333F] text-[#35E5AA]'
-                              : 'text-[#A3B9BE] hover:text-white'
+                              ? 'bg-[#C2F75B] text-[#151A0E]'
+                              : 'text-[#B8BBC0] hover:bg-[#393A3D] hover:text-[#F5F5F3]'
                           }`}
                         >
                           <Icon className="h-3 w-3" />
@@ -286,15 +286,15 @@ export default function DashboardPage() {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.97 }}
                   transition={reducedMotion ? { duration: 0 } : MOTION_TRANSITION.popover}
-                  className="pointer-events-auto absolute left-3 top-3 z-20 flex items-center gap-2 rounded-xl border border-white/18 bg-[#031B23]/94 px-3 py-1.5 text-xs text-[#F4F8FA] shadow-[0_10px_28px_rgba(2,14,20,0.45)] backdrop-blur-md"
+                  className="pointer-events-auto absolute left-3 top-3 z-20 flex items-center gap-2 rounded-xl border border-[#484A4E] bg-[#232426] px-3 py-1.5 text-xs text-[#E3E4E5] shadow-[0_10px_28px_rgba(0,0,0,0.45)]"
                 >
                   <span
                     className="h-2 w-2 rounded-full shrink-0"
-                    style={{ backgroundColor: activeFilterMeta?.color || '#35DFC0' }}
+                    style={{ backgroundColor: activeFilterMeta?.color || '#32D296' }}
                   />
                   <span className="font-medium">
                     Showing{' '}
-                    <strong className="font-display font-bold text-white">
+                    <strong className="font-display font-bold text-[#F5F5F3]">
                       {activeFilterMeta?.label || decisionFilter.replace('_', ' ')}
                     </strong>
                   </span>
@@ -302,7 +302,7 @@ export default function DashboardPage() {
                     type="button"
                     onClick={() => setDecisionFilter('ALL')}
                     aria-label="Reset category filter"
-                    className="st-interactive ml-0.5 inline-flex items-center gap-1 rounded-md bg-white/8 px-1.5 py-0.5 text-[11px] font-semibold text-[#5DF2BC] hover:bg-white/14 cursor-pointer"
+                    className="st-interactive ml-0.5 inline-flex items-center gap-1 rounded-md bg-[#303925] px-1.5 py-0.5 text-[11px] font-semibold text-[#C2F75B] hover:bg-[#393A3D] cursor-pointer"
                   >
                     <span>Reset</span>
                     <X className="h-3 w-3" />
@@ -315,7 +315,7 @@ export default function DashboardPage() {
             <div className="pointer-events-none absolute left-1/2 top-3 z-30 -translate-x-1/2">
               <StatusBanner visible={Boolean(loadingBundle && mapBundle)} tone="success">
                 <span className="flex items-center gap-2">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#35DFC0] animate-pulse" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#C2F75B] animate-pulse" />
                   <span>Updating corridor geometry...</span>
                 </span>
               </StatusBanner>
@@ -342,7 +342,7 @@ export default function DashboardPage() {
                     ? { duration: 0 }
                     : { duration: 0.46, delay: introComplete ? 0 : 0.14, ease: MOTION_EASE.gentle }
                 }
-                className="hidden md:flex md:w-[316px] lg:w-[340px] shrink-0 border-l border-white/10 bg-[#031B23]/94 p-2.5 will-change-transform"
+                className="hidden md:flex md:w-[316px] lg:w-[340px] shrink-0 border-l border-[#393A3D] bg-[#1C1D1F] p-2.5 will-change-transform"
               >
                 <SegmentSummary
                   bundle={mapBundle}
@@ -376,7 +376,7 @@ export default function DashboardPage() {
                         : 'SpeedTwin Reports and Engineering Documentation workspace'
               }
               className={`absolute inset-0 z-20 flex-1 min-w-0 h-full overflow-hidden will-change-transform ${
-                isLiveDrive ? 'bg-[#F4F6F4]' : 'bg-[#031B23]'
+                isLiveDrive ? 'bg-[#F4F6F4]' : 'bg-[#171819]'
               }`}
             >
               {isLiveDrive ? (
@@ -406,7 +406,7 @@ export default function DashboardPage() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={reducedMotion ? { duration: 0 } : MOTION_TRANSITION.panel}
-              className="absolute inset-0 z-30 flex items-center justify-center bg-[#02141B]/85 p-6 backdrop-blur-sm"
+              className="absolute inset-0 z-30 flex items-center justify-center bg-[#232426]/85 p-6"
             >
               <motion.div
                 initial={reducedMotion ? false : { opacity: 0, y: 10, scale: 0.97 }}
@@ -417,24 +417,24 @@ export default function DashboardPage() {
                     ? { duration: 0 }
                     : { duration: 0.34, ease: MOTION_EASE.gentle }
                 }
-                className="w-full max-w-md rounded-3xl border border-white/14 bg-[#082C35]/96 p-7 text-center shadow-2xl"
+                className="w-full max-w-md rounded-3xl border border-[#484A4E] bg-[#2B2C2F] p-7 text-center shadow-2xl"
               >
-                <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#35DFC0]/14 text-[#35DFC0]">
+                <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#303925] text-[#C2F75B]">
                   <Compass className="h-6 w-6" />
                 </div>
-                <div className="text-[11px] font-semibold tracking-[0.2em] text-[#35DFC0] uppercase">
+                <div className="text-[11px] font-semibold tracking-[0.2em] text-[#C2F75B] uppercase">
                   Upcoming Module
                 </div>
-                <h2 className="mt-1.5 font-display text-2xl font-bold text-[#F4F8FA]">
+                <h2 className="mt-1.5 font-display text-2xl font-bold text-[#F5F5F3]">
                   {upcomingMeta.title}
                 </h2>
-                <p className="mt-2.5 text-sm leading-relaxed text-[#A3B9BE]">
+                <p className="mt-2.5 text-sm leading-relaxed text-[#B8BBC0]">
                   {upcomingMeta.description}
                 </p>
                 <button
                   type="button"
                   onClick={() => setActiveNav('overview')}
-                  className="st-interactive st-focus-ring mt-6 inline-flex items-center gap-2 rounded-xl bg-[#35DFC0] px-5 py-2.5 font-display text-xs font-bold text-[#031C24] hover:bg-[#5ef0d3] cursor-pointer"
+                  className="st-interactive st-focus-ring mt-6 inline-flex items-center gap-2 rounded-xl bg-[#C2F75B] px-5 py-2.5 font-display text-xs font-bold text-[#151A0E] hover:bg-[#D0FF79] active:bg-[#AFE342] cursor-pointer"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
                   <span>Return to Overview Dashboard</span>
@@ -462,7 +462,7 @@ export default function DashboardPage() {
                 ? { duration: 0 }
                 : { duration: 0.46, delay: introComplete ? 0.04 : 0.22, ease: MOTION_EASE.gentle }
             }
-            className="relative z-20 shrink-0 border-t border-white/10 bg-[#031B23]/96 px-3 py-2 md:px-4 md:py-2 pb-[64px] md:pb-2 space-y-2 will-change-transform"
+            className="relative z-20 shrink-0 border-t border-[#393A3D] bg-[#1C1D1F] px-3 py-2 md:px-4 md:py-2 pb-[64px] md:pb-2 space-y-2 will-change-transform"
           >
             <div className="md:hidden">
               <SegmentSummary bundle={mapBundle} segment={selectedSegment} />

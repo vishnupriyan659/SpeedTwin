@@ -1,24 +1,81 @@
 @import "tailwindcss";
+@import "maplibre-gl/dist/maplibre-gl.css";
+
 @source "../index.html";
 @source "../src";
-@import "maplibre-gl/dist/maplibre-gl.css";
 
 @theme {
   --font-display: "Manrope", system-ui, -apple-system, sans-serif;
   --font-sans: "Inter", system-ui, -apple-system, sans-serif;
 
-  --color-st-bg: #031B23;
-  --color-st-bg-deep: #021219;
-  --color-st-surface: #0B3038;
-  --color-st-mint: #5DF2BC;
-  --color-st-cyan: #38D9E6;
-  --color-st-text: #F5FAFA;
-  --color-st-muted: #A3B9BE;
-  --color-st-panel: #F5F4EC;
-  --color-st-panel-dark: #102B36;
-  --color-st-warning: #FFB84D;
-  --color-st-critical: #FF625F;
-  --color-st-unavailable: #899BA2;
+  /* Solid Matte Graphite Surface Hierarchy */
+  --color-st-bg: #171819;
+  --color-st-bg-deep: #141516;
+  --color-st-nav-primary: #1C1D1F;
+  --color-st-nav-secondary: #212224;
+  --color-st-sidebar: #232426;
+  --color-st-surface: #2B2C2F;
+  --color-st-surface-elevated: #323336;
+  --color-st-hover: #393A3D;
+  --color-st-input: #27282B;
+  --color-st-divider: #393A3D;
+  --color-st-border: #484A4E;
+
+  /* Brand Electric Lime Accents */
+  --color-st-lime: #C2F75B;
+  --color-st-lime-hover: #D0FF79;
+  --color-st-lime-pressed: #AFE342;
+  --color-st-lime-soft: #303925;
+  --color-st-lime-ink: #151A0E;
+
+  /* Typography Hierarchy */
+  --color-st-heading: #F5F5F3;
+  --color-st-text: #E3E4E5;
+  --color-st-secondary: #B8BBC0;
+  --color-st-muted: #A1A5AC;
+  --color-st-disabled: #797D84;
+
+  /* Independent Road Safety Semantic Colours */
+  --color-st-monitor: #32D296;
+  --color-st-warning: #FFB547;
+  --color-st-critical: #FF5267;
+  --color-st-unavailable: #98A2B3;
+
+  /* Legacy alias mappings preserved for compatibility */
+  --color-st-mint: #C2F75B;
+  --color-st-cyan: #38BDF8;
+  --color-st-panel: #F5F5F3;
+  --color-st-panel-dark: #232426;
+}
+
+:root {
+  --bg-app: #171819;
+  --bg-nav-primary: #1C1D1F;
+  --bg-nav-secondary: #212224;
+  --bg-sidebar: #232426;
+  --bg-card: #2B2C2F;
+  --bg-card-elevated: #323336;
+  --bg-hover: #393A3D;
+  --bg-input: #27282B;
+  --border-divider: #393A3D;
+  --border-interactive: #484A4E;
+
+  --brand-lime: #C2F75B;
+  --brand-lime-hover: #D0FF79;
+  --brand-lime-pressed: #AFE342;
+  --brand-lime-soft: #303925;
+  --brand-lime-ink: #151A0E;
+
+  --text-heading: #F5F5F3;
+  --text-body: #E3E4E5;
+  --text-secondary: #B8BBC0;
+  --text-supporting: #A1A5AC;
+  --text-disabled: #797D84;
+
+  --safety-monitor: #32D296;
+  --safety-verify: #FFB547;
+  --safety-priority: #FF5267;
+  --safety-unassessed: #98A2B3;
 }
 
 @layer base {
@@ -31,8 +88,8 @@
     margin: 0;
     padding: 0;
     overflow: hidden;
-    background-color: #031B23;
-    color: #F5FAFA;
+    background-color: #171819;
+    color: #E3E4E5;
     font-family: "Inter", system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -51,12 +108,12 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Solid matte graphite backdrop (no teal/navy gradients) */
 .st-backdrop-gradient {
-  background:
-    radial-gradient(ellipse 78% 68% at 48% 52%, #072A34 0%, #031B23 56%, #021219 100%);
+  background-color: #171819;
 }
 
-/* Custom subtle scrollbars for drawers & analytics */
+/* Custom subtle graphite scrollbars for drawers & analytics */
 .st-scroll::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -67,12 +124,12 @@
 }
 
 .st-scroll::-webkit-scrollbar-thumb {
-  background: rgba(163, 185, 190, 0.28);
+  background: #484A4E;
   border-radius: 9999px;
 }
 
 .st-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(163, 185, 190, 0.48);
+  background: #62666D;
 }
 
 .st-scroll-light::-webkit-scrollbar {
@@ -85,19 +142,21 @@
 }
 
 .st-scroll-light::-webkit-scrollbar-thumb {
-  background: rgba(16, 43, 54, 0.18);
+  background: rgba(23, 24, 25, 0.22);
   border-radius: 9999px;
 }
 
-/* MapLibre popup overrides */
+/* MapLibre attribution override in solid graphite */
 .maplibregl-ctrl-attrib {
-  background: rgba(2, 18, 25, 0.72) !important;
-  color: #A3B9BE !important;
+  background: #1C1D1F !important;
+  color: #B8BBC0 !important;
   font-size: 10px !important;
+  border-top: 1px solid #393A3D !important;
+  border-left: 1px solid #393A3D !important;
 }
 
 .maplibregl-ctrl-attrib a {
-  color: #5DF2BC !important;
+  color: #C2F75B !important;
 }
 
 /* Safe area helpers */
@@ -109,50 +168,50 @@
   padding-top: env(safe-area-inset-top);
 }
 
-/* Tactile micro-interactions (compositor-only transform & opacity) */
+/* Tactile micro-interactions (compositor-only transform & opacity, 150-200ms hover / 120-160ms press) */
 .st-interactive {
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.st-interactive:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.st-interactive:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+  transition-duration: 130ms;
+}
+
+/* Restrained elevated card & corridor list-item micro-interaction */
+.st-interactive-card {
   transition:
     transform 190ms cubic-bezier(0.22, 1, 0.36, 1),
     background-color 190ms cubic-bezier(0.22, 1, 0.36, 1),
     border-color 190ms cubic-bezier(0.22, 1, 0.36, 1),
-    color 190ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 210ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 190ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.st-interactive:hover:not(:disabled) {
-  transform: translateY(-1.5px);
-}
-
-.st-interactive:active:not(:disabled) {
-  transform: translateY(0) scale(0.975);
-  transition-duration: 130ms;
-}
-
-/* Restrained elevated card & corridor list-item micro-interaction (2–3px hover lift) */
-.st-interactive-card {
-  transition:
-    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow 190ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .st-interactive-card:hover:not(:disabled) {
-  transform: translateY(-2.5px);
+  transform: translateY(-2px);
 }
 
 .st-interactive-card:active:not(:disabled) {
   transform: translateY(0) scale(0.985);
-  transition-duration: 140ms;
+  transition-duration: 135ms;
 }
 
 .st-focus-ring:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px rgba(93, 242, 188, 0.55), 0 0 0 4px rgba(3, 27, 35, 0.85);
+  box-shadow: 0 0 0 2px #C2F75B, 0 0 0 4px #171819;
 }
 
-/* Restrained skeleton loading shimmer */
+/* Restrained neutral graphite skeleton shimmer */
 @keyframes st-shimmer {
   0% {
     background-position: -200% 0;
@@ -165,9 +224,9 @@
 .st-skeleton {
   background: linear-gradient(
     90deg,
-    rgba(255, 255, 255, 0.04) 25%,
-    rgba(93, 242, 188, 0.1) 50%,
-    rgba(255, 255, 255, 0.04) 75%
+    #2B2C2F 25%,
+    #393A3D 50%,
+    #2B2C2F 75%
   );
   background-size: 200% 100%;
   animation: st-shimmer 1.65s cubic-bezier(0.4, 0, 0.2, 1) infinite;
