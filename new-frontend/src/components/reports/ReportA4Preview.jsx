@@ -1086,9 +1086,9 @@ export default function ReportA4Preview({
   };
 
   return (
-    <div className="flex h-full flex-col min-w-0 bg-[#051B23]">
+    <div className="flex h-full flex-col min-w-0 bg-[#171819]">
       {/* Compact, Refined Single-Row Document Toolbar */}
-      <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-[#041820]/96 px-3 sm:px-4 py-2 shrink-0">
+      <div className="flex items-center justify-between gap-2 border-b border-[#393A3D] bg-[#212224] px-3 sm:px-4 py-2 shrink-0">
         {/* Left: Sidebar / Mobile Config Trigger + Smoothly Updating Title */}
         <div className="flex items-center gap-2 min-w-0">
           {!fullscreenPreview && (
@@ -1100,8 +1100,8 @@ export default function ReportA4Preview({
                 aria-label={sidebarCollapsed ? 'Show configuration panel' : 'Collapse configuration panel'}
                 className={`hidden lg:inline-flex st-interactive st-focus-ring items-center justify-center rounded-lg border p-1.5 cursor-pointer ${
                   sidebarCollapsed
-                    ? 'border-[#35DFC0]/45 bg-[#35DFC0]/14 text-[#5DF2BC]'
-                    : 'border-white/10 bg-white/[0.04] text-[#C8DCE1] hover:bg-white/10 hover:text-white'
+                    ? 'border-[#C2F75B]/50 bg-[#303925] text-[#C2F75B]'
+                    : 'border-[#484A4E] bg-[#2B2C2F] text-[#B8BBC0] hover:bg-[#393A3D] hover:text-[#F5F5F3]'
                 }`}
               >
                 <PanelLeft className="h-4 w-4" />
@@ -1111,9 +1111,9 @@ export default function ReportA4Preview({
                 onClick={onOpenMobileConfig}
                 title="Open report configuration"
                 aria-label="Open report configuration"
-                className="lg:hidden st-interactive st-focus-ring inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-white/[0.06] px-2.5 py-1.5 text-[13px] font-semibold text-[#E8F4F6] hover:bg-white/10 cursor-pointer"
+                className="lg:hidden st-interactive st-focus-ring inline-flex items-center gap-1.5 rounded-lg border border-[#484A4E] bg-[#2B2C2F] px-2.5 py-1.5 text-[13px] font-semibold text-[#F5F5F3] hover:bg-[#393A3D] cursor-pointer"
               >
-                <SlidersHorizontal className="h-3.5 w-3.5 text-[#5DF2BC]" />
+                <SlidersHorizontal className="h-3.5 w-3.5 text-[#C2F75B]" />
                 <span>Configure</span>
               </button>
             </>
@@ -1127,7 +1127,7 @@ export default function ReportA4Preview({
                 animate={{ opacity: 1, y: 0 }}
                 exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -3 }}
                 transition={{ duration: reducedMotion ? 0 : 0.18 }}
-                className="truncate text-[13px] font-semibold text-[#DCECEF] max-w-[260px]"
+                className="truncate text-[13px] font-semibold text-[#E3E4E5] max-w-[260px]"
                 title={reportTitle}
               >
                 {reportTitle}
@@ -1138,23 +1138,23 @@ export default function ReportA4Preview({
 
         {/* Centre: Page Navigation & Zoom Controls */}
         <div className="flex items-center gap-1.5 sm:gap-2">
-          <div className="flex items-center gap-0.5 rounded-lg border border-white/10 bg-white/[0.03] p-0.5">
+          <div className="flex items-center gap-0.5 rounded-lg border border-[#393A3D] bg-[#2B2C2F] p-0.5">
             <button
               type="button"
               onClick={() => scrollToPage(currentPage - 1)}
               disabled={currentPage <= 1}
               title="Previous page"
               aria-label="Previous page"
-              className="st-interactive rounded-md p-1 text-[#D8EAEE] hover:bg-white/10 disabled:opacity-30 cursor-pointer"
+              className="st-interactive rounded-md p-1 text-[#E3E4E5] hover:bg-[#393A3D] disabled:opacity-30 cursor-pointer"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
             <span
-              className="px-2 font-mono text-[13px] font-semibold text-[#F0F7F9] select-none"
+              className="px-2 font-mono text-[13px] font-semibold text-[#F5F5F3] select-none"
               title={`Page ${currentPage} of ${totalPages}`}
             >
               {currentPage}
-              <span className="text-[#7FA2AB]"> / {totalPages}</span>
+              <span className="text-[#A1A5AC]"> / {totalPages}</span>
             </span>
             <button
               type="button"
@@ -1162,24 +1162,24 @@ export default function ReportA4Preview({
               disabled={currentPage >= totalPages}
               title="Next page"
               aria-label="Next page"
-              className="st-interactive rounded-md p-1 text-[#D8EAEE] hover:bg-white/10 disabled:opacity-30 cursor-pointer"
+              className="st-interactive rounded-md p-1 text-[#E3E4E5] hover:bg-[#393A3D] disabled:opacity-30 cursor-pointer"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
           </div>
 
-          <div className="hidden sm:flex items-center gap-0.5 rounded-lg border border-white/10 bg-white/[0.03] p-0.5">
+          <div className="hidden sm:flex items-center gap-0.5 rounded-lg border border-[#393A3D] bg-[#2B2C2F] p-0.5">
             <button
               type="button"
               onClick={() => onZoomChange(Math.max(50, Math.round(effectiveScale * 100) - 10))}
               title="Zoom out"
               aria-label="Zoom out"
-              className="st-interactive rounded-md p-1 text-[#C8DCE1] hover:bg-white/10 hover:text-white cursor-pointer"
+              className="st-interactive rounded-md p-1 text-[#B8BBC0] hover:bg-[#393A3D] hover:text-[#F5F5F3] cursor-pointer"
             >
               <ZoomOut className="h-4 w-4" />
             </button>
             <span
-              className="min-w-[46px] text-center font-mono text-[13px] font-semibold text-[#E8F4F6] select-none"
+              className="min-w-[46px] text-center font-mono text-[13px] font-semibold text-[#F5F5F3] select-none"
               title="Preview zoom level"
             >
               {Math.round(effectiveScale * 100)}%
@@ -1189,11 +1189,11 @@ export default function ReportA4Preview({
               onClick={() => onZoomChange(Math.min(140, Math.round(effectiveScale * 100) + 10))}
               title="Zoom in"
               aria-label="Zoom in"
-              className="st-interactive rounded-md p-1 text-[#C8DCE1] hover:bg-white/10 hover:text-white cursor-pointer"
+              className="st-interactive rounded-md p-1 text-[#B8BBC0] hover:bg-[#393A3D] hover:text-[#F5F5F3] cursor-pointer"
             >
               <ZoomIn className="h-4 w-4" />
             </button>
-            <div className="mx-0.5 h-4 w-px bg-white/10" />
+            <div className="mx-0.5 h-4 w-px bg-[#393A3D]" />
             <button
               type="button"
               onClick={onToggleFitWidth}
@@ -1201,8 +1201,8 @@ export default function ReportA4Preview({
               aria-label="Fit document to width"
               className={`st-interactive rounded-md px-2 py-1 text-xs font-semibold cursor-pointer inline-flex items-center gap-1 ${
                 fitWidth
-                  ? 'bg-[#35DFC0]/16 text-[#5DF2BC]'
-                  : 'text-[#A8C2C8] hover:bg-white/10 hover:text-white'
+                  ? 'bg-[#303925] text-[#C2F75B]'
+                  : 'text-[#B8BBC0] hover:bg-[#393A3D] hover:text-[#F5F5F3]'
               }`}
             >
               <Scan className="h-3.5 w-3.5" />
@@ -1218,7 +1218,7 @@ export default function ReportA4Preview({
             onClick={onToggleFullscreen}
             title={fullscreenPreview ? 'Exit fullscreen preview' : 'Fullscreen document preview'}
             aria-label={fullscreenPreview ? 'Exit fullscreen preview' : 'Fullscreen document preview'}
-            className="hidden sm:inline-flex st-interactive st-focus-ring rounded-lg border border-white/10 bg-white/[0.04] p-1.5 text-[#C8DCE1] hover:bg-white/10 hover:text-white cursor-pointer"
+            className="hidden sm:inline-flex st-interactive st-focus-ring rounded-lg border border-[#484A4E] bg-[#2B2C2F] p-1.5 text-[#B8BBC0] hover:bg-[#393A3D] hover:text-[#F5F5F3] cursor-pointer"
           >
             {fullscreenPreview ? (
               <Minimize2 className="h-4 w-4" />
@@ -1234,8 +1234,8 @@ export default function ReportA4Preview({
             aria-label="Toggle Report Inspector drawer"
             className={`st-interactive st-focus-ring inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[13px] font-semibold cursor-pointer ${
               inspectorOpen
-                ? 'border-[#35DFC0]/50 bg-[#35DFC0]/15 text-[#5DF2BC]'
-                : 'border-white/10 bg-white/[0.04] text-[#D8EAEE] hover:bg-white/10 hover:text-white'
+                ? 'border-[#C2F75B]/50 bg-[#303925] text-[#C2F75B]'
+                : 'border-[#484A4E] bg-[#2B2C2F] text-[#E3E4E5] hover:bg-[#393A3D] hover:text-[#F5F5F3]'
             }`}
           >
             <Info className="h-4 w-4" />
@@ -1249,7 +1249,7 @@ export default function ReportA4Preview({
             title={
               isSpecialised ? 'Additional survey data required' : 'Generate and download A4 PDF'
             }
-            className={`st-interactive st-focus-ring items-center gap-1.5 rounded-lg bg-[#35DFC0] px-3 py-1.5 font-display text-[13px] font-extrabold text-[#031C24] hover:bg-[#5EF0D3] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer ${
+            className={`st-interactive st-focus-ring items-center gap-1.5 rounded-lg bg-[#C2F75B] px-3 py-1.5 font-display text-[13px] font-extrabold text-[#151A0E] hover:bg-[#D0FF79] active:bg-[#AFE342] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer ${
               sidebarCollapsed || fullscreenPreview ? 'inline-flex' : 'inline-flex lg:hidden'
             }`}
           >

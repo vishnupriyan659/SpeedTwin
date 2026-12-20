@@ -59,8 +59,8 @@ export default function SignAuditSection({ analytics }) {
                 : s.verificationStatus === 'DISMISSED'
                   ? 'REJECTED'
                   : 'PENDING',
-            boundingBox: null,
-            provenance: 'CONNECTED_BACKEND',
+        boundingBox: null,
+          provenance: 'CONNECTED_BACKEND',
           };
         });
         setInventoryByCorridor((prev) => ({ ...prev, [corridor.id]: mapped }));
@@ -171,7 +171,7 @@ export default function SignAuditSection({ analytics }) {
               manualCondition: obs.condition || 'GOOD',
               conflictAlert: null,
               reviewStatus: 'PENDING',
-              provenance: 'CONNECTED_BACKEND',
+          provenance: 'CONNECTED_BACKEND',
             },
             ...list,
           ]);
@@ -221,10 +221,10 @@ export default function SignAuditSection({ analytics }) {
   return (
     <div className="space-y-5">
       {/* Header & Honest AI Capability Disclosure */}
-      <section className="rounded-2xl border border-white/10 bg-[#05202A]/92 p-5 space-y-4">
+      <section className="rounded-2xl border border-[#393A3D] bg-[#2B2C2F] p-5 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-3xl">
-            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#5DF2BC]">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#C2F75B]">
               <Camera className="h-4 w-4" />
               <span>SignAudit AI · Road Maintenance Signage Audit</span>
               <DataProvenanceBadge
@@ -232,10 +232,10 @@ export default function SignAuditSection({ analytics }) {
                 compact
               />
             </div>
-            <h2 className="mt-1 font-display text-lg font-extrabold text-[#F5FAFA]">
+            <h2 className="mt-1 font-display text-lg font-extrabold text-[#F5F5F3]">
               Geotagged Signage Inventory &amp; Gap Audit · {corridor.code}
             </h2>
-            <p className="mt-1 text-xs leading-relaxed text-[#B7CCD1]">
+            <p className="mt-1 text-xs leading-relaxed text-[#B8BBC0]">
               Supports road-image upload for backend COCO-SSD + Tesseract OCR digit extraction,
               expected-versus-observed signage gap auditing, speed-limit conflict detection, and
               human field confirmation workflows.
@@ -243,13 +243,13 @@ export default function SignAuditSection({ analytics }) {
           </div>
 
           <div className="grid grid-cols-2 gap-2.5 text-right tabular-nums">
-            <div className="rounded-xl border border-white/10 bg-[#03161D]/85 px-3.5 py-2.5">
-              <div className="text-[10px] text-[#8FA8AE]">Manual Inspection</div>
-              <div className="font-display text-lg font-extrabold text-[#F5FAFA]">
+            <div className="rounded-xl border border-[#393A3D] bg-[#232426] px-3.5 py-2.5">
+              <div className="text-[10px] text-[#A1A5AC]">Manual Inspection</div>
+              <div className="font-display text-lg font-extrabold text-[#F5F5F3]">
                 {inspectedCount} / {inventory.length}
               </div>
             </div>
-            <div className="rounded-xl border border-[#FFB547]/25 bg-[#03161D]/85 px-3.5 py-2.5">
+            <div className="rounded-xl border border-[#FFB547]/35 bg-[#232426] px-3.5 py-2.5">
               <div className="text-[10px] text-[#FFB547]">Speed-Limit Conflicts</div>
               <div className="font-display text-lg font-extrabold text-[#FFD085]">
                 {conflictCount}
@@ -259,7 +259,7 @@ export default function SignAuditSection({ analytics }) {
         </div>
 
         {/* Honest Capability Limitation Banner */}
-        <div className="flex items-start gap-2.5 rounded-xl border border-[#FFB547]/35 bg-[#FFB547]/[0.08] px-3.5 py-2.5 text-xs text-[#FFE2B3]">
+        <div className="flex items-start gap-2.5 rounded-xl border border-[#FFB547]/35 bg-[#2E281C] px-3.5 py-2.5 text-xs text-[#FFE2B3]">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#FFB547]" />
           <div>
             <strong className="font-semibold">Honest SignAudit AI Capability Disclosure:</strong>{' '}
@@ -274,22 +274,22 @@ export default function SignAuditSection({ analytics }) {
 
       {/* Road Image Upload & Inference Panel */}
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="rounded-2xl border border-white/10 bg-[#05202A]/90 p-5 lg:col-span-5 space-y-3">
+        <div className="rounded-2xl border border-[#393A3D] bg-[#2B2C2F] p-5 lg:col-span-5 space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="font-display text-sm font-bold text-[#F5FAFA]">
+            <h3 className="font-display text-sm font-bold text-[#F5F5F3]">
               Upload Road Image for OCR &amp; Detection
             </h3>
-            <span className="text-[10.5px] text-[#8FA8AE]">Images only · No MP4 video</span>
+            <span className="text-[10.5px] text-[#A1A5AC]">Images only · No MP4 video</span>
           </div>
 
-          <label className="st-interactive flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-[#5DF2BC]/35 bg-[#03161D]/80 px-4 py-6 text-center hover:border-[#5DF2BC]/70 cursor-pointer">
-            <Upload className="h-6 w-6 text-[#5DF2BC]" />
-            <div className="text-xs font-semibold text-[#F5FAFA]">
+          <label className="st-interactive flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-[#C2F75B]/45 bg-[#232426] px-4 py-6 text-center hover:border-[#C2F75B] hover:bg-[#323336] cursor-pointer">
+            <Upload className="h-6 w-6 text-[#C2F75B]" />
+            <div className="text-xs font-semibold text-[#F5F5F3]">
               Select Road Sign Photograph (JPEG, PNG, WebP)
             </div>
-            <div className="text-[11px] text-[#8FA8AE]">
+            <div className="text-[11px] text-[#A1A5AC]">
               Max 8 MB · Sends multipart image to{' '}
-              <span className="font-mono text-[#CFE0E4]">POST /api/v10/signaudit/infer-image</span>{' '}
+              <span className="font-mono text-[#E3E4E5]">POST /api/v10/signaudit/infer-image</span>{' '}
               when backend is connected
             </div>
             <input
@@ -301,59 +301,59 @@ export default function SignAuditSection({ analytics }) {
           </label>
 
           {uploadError && (
-            <div className="rounded-xl border border-[#FF4D61]/40 bg-[#FF4D61]/10 px-3 py-2 text-xs text-[#FFB3BC]">
+            <div className="rounded-xl border border-[#FF5267]/45 bg-[#2F1D21] px-3 py-2 text-xs text-[#FFA3AE]">
               {uploadError}
             </div>
           )}
 
           {inferring && (
-            <div className="rounded-xl border border-[#38BDF8]/30 bg-[#38BDF8]/10 px-3 py-2 text-xs text-[#BAE6FD]">
+            <div className="rounded-xl border border-[#38BDF8]/40 bg-[#1E2A32] px-3 py-2 text-xs text-[#BAE6FD]">
               Running backend COCO-SSD + Tesseract OCR inference...
             </div>
           )}
 
           {inferenceResult && (
-            <div className="rounded-xl border border-white/10 bg-[#03161D]/85 p-3.5 space-y-2 text-xs">
+            <div className="rounded-xl border border-[#393A3D] bg-[#232426] p-3.5 space-y-2 text-xs">
               <div className="flex items-center justify-between">
-                <span className="font-semibold text-[#F5FAFA]">Inference Output</span>
+                <span className="font-semibold text-[#F5F5F3]">Inference Output</span>
                 <DataProvenanceBadge state={inferenceResult.provenance} compact />
               </div>
               <div className="grid grid-cols-2 gap-2 text-[11px] tabular-nums">
-                <div className="rounded-lg border border-white/8 bg-[#021218] p-2">
-                  <div className="text-[#8FA8AE]">OCR Extracted Digits</div>
-                  <div className="font-display font-bold text-[#F5FAFA]">
+                <div className="rounded-lg border border-[#393A3D] bg-[#1C1D1F] p-2">
+                  <div className="text-[#A1A5AC]">OCR Extracted Digits</div>
+                  <div className="font-display font-bold text-[#F5F5F3]">
                     {inferenceResult.ocrDigits ?? 'Unavailable'}
                   </div>
                 </div>
-                <div className="rounded-lg border border-white/8 bg-[#021218] p-2">
-                  <div className="text-[#8FA8AE]">AI Confidence</div>
-                  <div className="font-display font-bold text-[#9BB3B9]">
+                <div className="rounded-lg border border-[#393A3D] bg-[#1C1D1F] p-2">
+                  <div className="text-[#A1A5AC]">AI Confidence</div>
+                  <div className="font-display font-bold text-[#B8BBC0]">
                     {inferenceResult.aiConfidence !== null
                       ? `${Math.round(inferenceResult.aiConfidence * 100)}%`
                       : 'Unavailable'}
                   </div>
                 </div>
               </div>
-              <p className="text-[11px] leading-relaxed text-[#9BB3B9]">{inferenceResult.note}</p>
+              <p className="text-[11px] leading-relaxed text-[#B8BBC0]">{inferenceResult.note}</p>
             </div>
           )}
         </div>
 
         {/* Image Preview & Bounding Box Overlay */}
-        <div className="rounded-2xl border border-white/10 bg-[#05202A]/90 p-5 lg:col-span-7 flex flex-col justify-between">
-          <div className="flex items-center justify-between gap-2 pb-3 border-b border-white/8">
-            <h3 className="font-display text-sm font-bold text-[#F5FAFA]">
+        <div className="rounded-2xl border border-[#393A3D] bg-[#2B2C2F] p-5 lg:col-span-7 flex flex-col justify-between">
+          <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#393A3D]">
+            <h3 className="font-display text-sm font-bold text-[#F5F5F3]">
               Detection &amp; Bounding Box Preview
             </h3>
             {uploadedFileName && (
-              <span className="truncate max-w-[240px] font-mono text-[11px] text-[#9BB3B9]">
+              <span className="truncate max-w-[240px] font-mono text-[11px] text-[#B8BBC0]">
                 {uploadedFileName}
               </span>
             )}
           </div>
 
           {uploadedPreviewUrl ? (
-            <div className="relative mt-3 flex max-h-[280px] items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-[#021015]">
+            <div className="relative mt-3 flex max-h-[280px] items-center justify-center overflow-hidden rounded-xl border border-[#393A3D] bg-[#171819]">
               <img
                 src={uploadedPreviewUrl}
                 alt="Uploaded road sign frame"
@@ -367,19 +367,19 @@ export default function SignAuditSection({ analytics }) {
                     width: `${inferenceResult.boundingBox.w * 100}%`,
                     height: `${inferenceResult.boundingBox.h * 100}%`,
                   }}
-                  className="pointer-events-none absolute border-2 border-[#5DF2BC] bg-[#5DF2BC]/15"
+                  className="pointer-events-none absolute border-2 border-[#C2F75B] bg-[#C2F75B]/15"
                 >
-                  <span className="absolute -top-5 left-0 rounded bg-[#5DF2BC] px-1.5 py-0.5 text-[10px] font-bold text-[#031B23]">
+                  <span className="absolute -top-5 left-0 rounded bg-[#C2F75B] px-1.5 py-0.5 text-[10px] font-bold text-[#151A0E]">
                     {inferenceResult.detectedLabel}
                   </span>
                 </div>
               )}
             </div>
           ) : (
-            <div className="mt-3 flex h-[220px] flex-col items-center justify-center gap-2 rounded-xl border border-white/8 bg-[#03161D]/60 text-center text-xs text-[#8FA8AE]">
-              <ImageIcon className="h-7 w-7 text-[#5A7882]" />
+            <div className="mt-3 flex h-[220px] flex-col items-center justify-center gap-2 rounded-xl border border-[#393A3D] bg-[#232426] text-center text-xs text-[#A1A5AC]">
+              <ImageIcon className="h-7 w-7 text-[#797D84]" />
               <span>Upload a road sign image to preview frames and backend bounding boxes.</span>
-              <span className="text-[11px] text-[#6B868E]">
+              <span className="text-[11px] text-[#797D84]">
                 No stock detections or fake confidence scores are displayed.
               </span>
             </div>
@@ -388,19 +388,19 @@ export default function SignAuditSection({ analytics }) {
       </section>
 
       {/* Geotagged Inventory & Expected-vs-Observed Gap Audit Table */}
-      <section className="rounded-2xl border border-white/10 bg-[#05202A]/90 p-5 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/8 pb-3">
+      <section className="rounded-2xl border border-[#393A3D] bg-[#2B2C2F] p-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#393A3D] pb-3">
           <div>
-            <h3 className="font-display text-sm font-bold text-[#F5FAFA]">
+            <h3 className="font-display text-sm font-bold text-[#F5F5F3]">
               Expected vs Observed Signage Gap Audit · {corridor.code}
             </h3>
-            <p className="text-[11px] text-[#8FA8AE]">
+            <p className="text-[11px] text-[#A1A5AC]">
               Review expected IRC:67 signs against field observations, assign manual physical
               conditions, and trigger maintenance workflows.
             </p>
           </div>
           {actionNotice && (
-            <span className="rounded-lg border border-[#5DF2BC]/30 bg-[#5DF2BC]/10 px-2.5 py-1 text-[11px] text-[#A7F8DC]">
+            <span className="rounded-lg border border-[#32D296]/40 bg-[#1C2D27] px-2.5 py-1 text-[11px] text-[#8AF0C5]">
               {actionNotice}
             </span>
           )}
@@ -409,7 +409,7 @@ export default function SignAuditSection({ analytics }) {
         <div className="overflow-x-auto st-scroll">
           <table className="w-full min-w-[860px] border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-white/10 text-[11px] text-[#8FA8AE]">
+              <tr className="border-b border-[#393A3D] text-[11px] text-[#A1A5AC]">
                 <th className="py-2 pr-3 font-semibold">Seg / GPS</th>
                 <th className="px-3 py-2 font-semibold">Expected Sign (IRC:67)</th>
                 <th className="px-3 py-2 font-semibold">Observed / OCR</th>
@@ -418,19 +418,19 @@ export default function SignAuditSection({ analytics }) {
                 <th className="pl-3 py-2 font-semibold text-right">Human Review Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/8">
+            <tbody className="divide-y divide-[#393A3D]">
               {inventory.map((row) => (
-                <tr key={row.id} className="align-top hover:bg-white/[0.02]">
+                <tr key={row.id} className="align-top hover:bg-[#323336]">
                   <td className="py-3 pr-3 tabular-nums">
-                    <div className="font-display font-bold text-[#F5FAFA]">
+                    <div className="font-display font-bold text-[#F5F5F3]">
                       Seg {row.segmentNumber}
                     </div>
-                    <div className="text-[10px] text-[#8FA8AE]">
+                    <div className="text-[10px] text-[#A1A5AC]">
                       {row.coord[1].toFixed(4)}, {row.coord[0].toFixed(4)}
                     </div>
                   </td>
                   <td className="px-3 py-3">
-                    <div className="font-medium text-[#E2EEF0]">{row.expectedSignType}</div>
+                    <div className="font-medium text-[#E3E4E5]">{row.expectedSignType}</div>
                     {row.conflictAlert && (
                       <div className="mt-1 flex items-start gap-1 text-[10.5px] text-[#FFD085]">
                         <ShieldAlert className="mt-0.5 h-3 w-3 shrink-0 text-[#FFB547]" />
@@ -438,9 +438,9 @@ export default function SignAuditSection({ analytics }) {
                       </div>
                     )}
                   </td>
-                  <td className="px-3 py-3 text-[#B7CCD1]">
+                  <td className="px-3 py-3 text-[#B8BBC0]">
                     <div>{row.observedSignType || 'Not observed'}</div>
-                    <div className="mt-0.5 text-[10px] text-[#8FA8AE]">
+                    <div className="mt-0.5 text-[10px] text-[#A1A5AC]">
                       OCR: {row.ocrExtractedDigits ?? 'Unavailable'} · AI Conf:{' '}
                       {row.aiConfidence !== null ? `${Math.round(row.aiConfidence * 100)}%` : 'Unavailable'}
                     </div>
@@ -450,7 +450,7 @@ export default function SignAuditSection({ analytics }) {
                       aria-label={`Manual sign condition for segment ${row.segmentNumber}`}
                       value={row.manualCondition}
                       onChange={(e) => handleManualConditionChange(row.id, e.target.value)}
-                      className="st-focus-ring rounded-lg border border-white/14 bg-[#03141B] px-2 py-1 text-[11px] text-[#F5FAFA] cursor-pointer"
+                      className="st-focus-ring rounded-lg border border-[#484A4E] bg-[#27282B] px-2 py-1 text-[11px] text-[#F5F5F3] cursor-pointer"
                     >
                       {MANUAL_CONDITION_OPTIONS.map((opt) => (
                         <option key={opt.id} value={opt.id}>
@@ -463,12 +463,12 @@ export default function SignAuditSection({ analytics }) {
                     <span
                       className={`inline-block rounded-md border px-2 py-0.5 text-[10px] font-bold uppercase ${
                         row.reviewStatus === 'CONFIRMED'
-                          ? 'border-[#5DF2BC]/40 bg-[#5DF2BC]/12 text-[#5DF2BC]'
+                          ? 'border-[#32D296]/45 bg-[#1C2D27] text-[#32D296]'
                           : row.reviewStatus === 'MAINTENANCE_REQUESTED'
-                            ? 'border-[#FFB547]/40 bg-[#FFB547]/12 text-[#FFD085]'
+                            ? 'border-[#FFB547]/45 bg-[#2E281C] text-[#FFD085]'
                             : row.reviewStatus === 'REJECTED'
-                              ? 'border-[#FF4D61]/40 bg-[#FF4D61]/12 text-[#FF8C97]'
-                              : 'border-white/15 bg-white/[0.04] text-[#B7CCD1]'
+                              ? 'border-[#FF5267]/45 bg-[#2F1D21] text-[#FFA3AE]'
+                              : 'border-[#484A4E] bg-[#232426] text-[#B8BBC0]'
                       }`}
                     >
                       {row.reviewStatus.replace(/_/g, ' ')}
@@ -479,7 +479,7 @@ export default function SignAuditSection({ analytics }) {
                       <button
                         type="button"
                         onClick={() => handleHumanReviewAction(row.id, 'CONFIRMED')}
-                        className="st-interactive rounded-lg border border-[#5DF2BC]/35 bg-[#5DF2BC]/10 px-2 py-1 text-[10.5px] font-semibold text-[#5DF2BC] hover:bg-[#5DF2BC]/20 cursor-pointer inline-flex items-center gap-1"
+                        className="st-interactive rounded-lg border border-[#32D296]/45 bg-[#1C2D27] px-2 py-1 text-[10.5px] font-semibold text-[#32D296] hover:bg-[#223931] cursor-pointer inline-flex items-center gap-1"
                       >
                         <CheckCircle2 className="h-3 w-3" />
                         <span>Confirm</span>
@@ -487,7 +487,7 @@ export default function SignAuditSection({ analytics }) {
                       <button
                         type="button"
                         onClick={() => handleHumanReviewAction(row.id, 'REJECTED')}
-                        className="st-interactive rounded-lg border border-[#FF4D61]/35 bg-[#FF4D61]/10 px-2 py-1 text-[10.5px] font-semibold text-[#FF8C97] hover:bg-[#FF4D61]/20 cursor-pointer inline-flex items-center gap-1"
+                        className="st-interactive rounded-lg border border-[#FF5267]/45 bg-[#2F1D21] px-2 py-1 text-[10.5px] font-semibold text-[#FFA3AE] hover:bg-[#3B2328] cursor-pointer inline-flex items-center gap-1"
                       >
                         <XCircle className="h-3 w-3" />
                         <span>Reject</span>
@@ -495,7 +495,7 @@ export default function SignAuditSection({ analytics }) {
                       <button
                         type="button"
                         onClick={() => handleHumanReviewAction(row.id, 'MAINTENANCE_REQUESTED')}
-                        className="st-interactive rounded-lg border border-[#FFB547]/35 bg-[#FFB547]/10 px-2 py-1 text-[10.5px] font-semibold text-[#FFD085] hover:bg-[#FFB547]/20 cursor-pointer inline-flex items-center gap-1"
+                        className="st-interactive rounded-lg border border-[#FFB547]/45 bg-[#2E281C] px-2 py-1 text-[10.5px] font-semibold text-[#FFD085] hover:bg-[#3A3222] cursor-pointer inline-flex items-center gap-1"
                       >
                         <Wrench className="h-3 w-3" />
                         <span>Request Maint.</span>
@@ -508,8 +508,8 @@ export default function SignAuditSection({ analytics }) {
           </table>
         </div>
 
-        <div className="flex items-start gap-2 rounded-xl border border-white/8 bg-[#03161D]/60 px-3 py-2 text-[11px] text-[#9BB3B9]">
-          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#5DF2BC]" />
+        <div className="flex items-start gap-2 rounded-xl border border-[#393A3D] bg-[#232426] px-3 py-2 text-[11px] text-[#B8BBC0]">
+          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#C2F75B]" />
           <span>
             Every SignAudit AI detection requires human confirmation before entering official road
             maintenance work orders or updating verified posted speed limits.

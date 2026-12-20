@@ -130,11 +130,11 @@ function applyLightBasemapPolish(map, satelliteActive) {
 function PoiVectorIcon({ type }) {
   const cls = 'h-3 w-3 shrink-0';
   if (type === 'school') return <GraduationCap className={`${cls} text-[#FFB547]`} />;
-  if (type === 'hospital') return <Cross className={`${cls} text-[#FF4D61]`} />;
-  if (type === 'junction') return <GitFork className={`${cls} text-[#35DFC0]`} />;
-  if (type === 'bus_stop') return <Bus className={`${cls} text-[#5294FF]`} />;
+  if (type === 'hospital') return <Cross className={`${cls} text-[#FF5267]`} />;
+  if (type === 'junction') return <GitFork className={`${cls} text-[#38BDF8]`} />;
+  if (type === 'bus_stop') return <Bus className={`${cls} text-[#60A5FA]`} />;
   if (type === 'sharp_curve') return <CornerUpRight className={`${cls} text-[#FFB547]`} />;
-  return <Footprints className={`${cls} text-[#CFE0E4]`} />;
+  return <Footprints className={`${cls} text-[#E3E4E5]`} />;
 }
 
 function isPoiLayerEnabled(poiType, layers) {
@@ -261,8 +261,8 @@ export default function ExploreMap({
             highwayClass: c.highwayClass,
             isFilteredIn,
             isSelected,
-            accentColor: c.highwayClass === 'NH' ? '#35E5AA' : '#4BA8FF',
-            hoverAccentColor: getHighlightedRiskColor(c.highwayClass === 'NH' ? '#35E5AA' : '#4BA8FF'),
+            accentColor: c.highwayClass === 'NH' ? '#32D296' : '#38BDF8',
+            hoverAccentColor: getHighlightedRiskColor(c.highwayClass === 'NH' ? '#32D296' : '#38BDF8'),
           },
           geometry: c.corridorLine.geometry,
         };
@@ -358,7 +358,7 @@ export default function ExploreMap({
             corridorId: c.id,
             label: c.startLabel,
             kind: 'start',
-            color: '#35DFC0',
+            color: '#32D296',
           },
           geometry: { type: 'Point', coordinates: c.startCoord },
         },
@@ -435,7 +435,7 @@ export default function ExploreMap({
           {
             id: `ep-start-${c.id}`,
             kind: 'endpoint',
-            accent: '#35DFC0',
+            accent: '#32D296',
             text: `Start · ${c.startLabel}`,
             priority: 94,
             x: startPt.x,
@@ -1227,20 +1227,20 @@ export default function ExploreMap({
 
   if (mapError) {
     return (
-      <div className="flex h-full w-full items-center justify-center bg-[#031C24] p-6">
-        <div className="max-w-md rounded-2xl border border-[#FF4D61]/30 bg-[#082C35] p-6 text-center">
-          <AlertTriangle className="mx-auto mb-2 h-6 w-6 text-[#FF4D61]" />
-          <div className="font-display text-sm font-bold text-[#F4F8FA]">
+      <div className="flex h-full w-full items-center justify-center bg-[#171819] p-6">
+        <div className="max-w-md rounded-2xl border border-[#FF5267]/35 bg-[#2B2C2F] p-6 text-center">
+          <AlertTriangle className="mx-auto mb-2 h-6 w-6 text-[#FF5267]" />
+          <div className="font-display text-sm font-bold text-[#F5F5F3]">
             WebGL Map Engine Unavailable
           </div>
-          <p className="mt-1.5 text-xs text-[#A3B9BE]">{mapError}</p>
+          <p className="mt-1.5 text-xs text-[#B8BBC0]">{mapError}</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div ref={wrapperRef} className="relative h-full w-full overflow-hidden bg-[#031C24]">
+    <div ref={wrapperRef} className="relative h-full w-full overflow-hidden bg-[#171819]">
       {/* Persistent MapLibre GL JS Canvas */}
       <div ref={mapContainerRef} className="h-full w-full" />
 
@@ -1267,39 +1267,39 @@ export default function ExploreMap({
                     e.stopPropagation();
                     onSelectCorridor(c.id);
                   }}
-                  className={`st-interactive st-focus-ring rounded-xl border px-2.5 py-1.5 text-left backdrop-blur-md cursor-pointer transition-all duration-150 ${
+                  className={`st-interactive st-focus-ring rounded-xl border px-2.5 py-1.5 text-left cursor-pointer transition-all duration-150 ${
                     isSel || isHov
-                      ? 'border-[#5DF2BC] bg-[#04232D]/96 shadow-[0_10px_28px_rgba(3,20,28,0.52)] scale-[1.03]'
-                      : 'border-white/22 bg-[#041E27]/92 shadow-lg hover:border-[#35DFC0]/80'
+                      ? 'border-[#C2F75B] bg-[#2B2C2F] shadow-[0_10px_28px_rgba(0,0,0,0.52)] scale-[1.03]'
+                      : 'border-[#484A4E] bg-[#232426] shadow-lg hover:border-[#C2F75B]'
                   }`}
                 >
                   <div className="flex items-center gap-2 whitespace-nowrap">
                     <span
                       className="h-2 w-2 rounded-full shrink-0"
                       style={{
-                        backgroundColor: c.highwayClass === 'NH' ? '#35E5AA' : '#4BA8FF',
+                        backgroundColor: c.highwayClass === 'NH' ? '#32D296' : '#38BDF8',
                       }}
                     />
-                    <span className="font-display text-xs font-extrabold text-[#F4F8FA]">
+                    <span className="font-display text-xs font-extrabold text-[#F5F5F3]">
                       {c.code}
                     </span>
-                    <span className="text-[11px] font-medium text-[#C5D8DD] tabular-nums">
+                    <span className="text-[11px] font-medium text-[#B8BBC0] tabular-nums">
                       {c.lengthKm} km
                     </span>
                     {c.metrics.priorityCount > 0 && (
-                      <span className="text-[10px] font-semibold text-[#FF8A98] tabular-nums">
+                      <span className="text-[10px] font-semibold text-[#FF5267] tabular-nums">
                         · {c.metrics.priorityCount} priority
                       </span>
                     )}
                   </div>
                   {item.detailed && (
-                    <div className="mt-0.5 text-[10px] text-[#9EB5BC] whitespace-nowrap">
+                    <div className="mt-0.5 text-[10px] text-[#A1A5AC] whitespace-nowrap">
                       {c.startLabel} → {c.endLabel} · {c.district}
                     </div>
                   )}
                 </button>
-                <div className="h-3 w-px bg-[#041E27]/75" />
-                <div className="h-2 w-2 -mt-1 rounded-full border-2 border-white bg-[#35E5AA] shadow" />
+                <div className="h-3 w-px bg-[#232426]" />
+                <div className="h-2 w-2 -mt-1 rounded-full border-2 border-[#F5F5F3] bg-[#32D296] shadow" />
               </div>
             );
           }
@@ -1311,14 +1311,14 @@ export default function ExploreMap({
                 style={{ left: `${item.x}px`, top: `${item.y}px` }}
                 className="absolute -translate-x-1/2 -translate-y-full flex flex-col items-center"
               >
-                <div className="flex items-center gap-1.5 rounded-md border border-white/20 bg-[#031C24]/92 px-2 py-0.5 text-[11px] font-semibold text-[#F4F8FA] shadow-md whitespace-nowrap">
+                <div className="flex items-center gap-1.5 rounded-md border border-[#484A4E] bg-[#232426] px-2 py-0.5 text-[11px] font-semibold text-[#F5F5F3] shadow-md whitespace-nowrap">
                   <span
                     className="h-1.5 w-1.5 rounded-full shrink-0"
                     style={{ backgroundColor: item.accent }}
                   />
                   <span>{item.text}</span>
                 </div>
-                <div className="h-3 w-px bg-[#031C24]/65" />
+                <div className="h-3 w-px bg-[#232426]" />
               </div>
             );
           }
@@ -1333,13 +1333,13 @@ export default function ExploreMap({
                 <div
                   className={`rounded-md border px-1.5 py-0.5 text-[10px] font-semibold tabular-nums whitespace-nowrap shadow ${
                     item.exceedance
-                      ? 'border-[#FF4D61]/60 bg-[#2A1016]/94 text-[#FFB3BC]'
-                      : 'border-white/20 bg-[#041E27]/92 text-[#D6E6EA]'
+                      ? 'border-[#FF5267]/60 bg-[#232426] text-[#FF8A98]'
+                      : 'border-[#484A4E] bg-[#232426] text-[#E3E4E5]'
                   }`}
                 >
                   {item.text}
                 </div>
-                <div className="h-2 w-px bg-[#041E27]/60" />
+                <div className="h-2 w-px bg-[#232426]" />
               </div>
             );
           }
@@ -1358,12 +1358,12 @@ export default function ExploreMap({
                   e.stopPropagation();
                   if (item.corridorId) onSelectCorridor(item.corridorId);
                 }}
-                className="st-interactive flex items-center gap-1 rounded-md border border-white/22 bg-[#031C24]/94 px-1.5 py-0.5 text-[11px] font-medium text-[#F4F8FA] shadow-md hover:border-[#35DFC0] cursor-pointer whitespace-nowrap"
+                className="st-interactive flex items-center gap-1 rounded-md border border-[#484A4E] bg-[#232426] px-1.5 py-0.5 text-[11px] font-medium text-[#F5F5F3] shadow-md hover:border-[#C2F75B] cursor-pointer whitespace-nowrap"
               >
                 <PoiVectorIcon type={item.poiType} />
                 {item.showText && <span>{item.text}</span>}
               </button>
-              <div className="h-2.5 w-px bg-[#031C24]/55" />
+              <div className="h-2.5 w-px bg-[#232426]" />
             </div>
           );
         })}
@@ -1381,15 +1381,15 @@ export default function ExploreMap({
                 initial={reducedMotion ? { opacity: 1 } : 'initial'}
                 animate={reducedMotion ? { opacity: 1 } : 'animate'}
                 exit={reducedMotion ? { opacity: 0 } : 'exit'}
-                className="max-w-[260px] rounded-xl border border-[#5DF2BC]/70 bg-[#031C24]/96 px-3 py-2 text-[#F4F8FA] shadow-2xl backdrop-blur-md"
+                className="max-w-[260px] rounded-xl border border-[#C2F75B]/70 bg-[#232426] px-3 py-2 text-[#F5F5F3] shadow-2xl"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <div className="font-display text-xs font-bold text-white truncate">
+                    <div className="font-display text-xs font-bold text-[#F5F5F3] truncate">
                       {focusOverlay.feature.title}
                     </div>
                     {focusOverlay.feature.subtitle && (
-                      <div className="mt-0.5 text-[10px] text-[#A8C0C6] truncate">
+                      <div className="mt-0.5 text-[10px] text-[#B8BBC0] truncate">
                         {focusOverlay.feature.subtitle}
                       </div>
                     )}
@@ -1398,16 +1398,16 @@ export default function ExploreMap({
                     type="button"
                     onClick={onClearFocus}
                     aria-label="Clear focused location"
-                    className="rounded p-0.5 text-[#8FA8AE] hover:bg-white/10 hover:text-white cursor-pointer"
+                    className="rounded p-0.5 text-[#A1A5AC] hover:bg-[#393A3D] hover:text-[#F5F5F3] cursor-pointer"
                   >
                     <X className="h-3 w-3" />
                   </button>
                 </div>
               </motion.div>
-              <div className="h-3.5 w-px bg-[#5DF2BC]" />
+              <div className="h-3.5 w-px bg-[#C2F75B]" />
               <div className="relative flex h-4 w-4 -mt-1.5 items-center justify-center">
-                <span className="h-3.5 w-3.5 rounded-full bg-[#5DF2BC]/30 ring-2 ring-[#5DF2BC]" />
-                <span className="absolute h-1.5 w-1.5 rounded-full bg-white" />
+                <span className="h-3.5 w-3.5 rounded-full bg-[#C2F75B]/30 ring-2 ring-[#C2F75B]" />
+                <span className="absolute h-1.5 w-1.5 rounded-full bg-[#F5F5F3]" />
               </div>
             </div>
           )}
@@ -1422,7 +1422,7 @@ export default function ExploreMap({
         className="pointer-events-auto absolute right-3 top-3 z-20 flex flex-col items-end gap-2"
       >
         {/* Street Map / Satellite Switcher */}
-        <div className="flex items-center gap-0.5 rounded-xl border border-white/16 bg-[#031B23]/94 p-1 shadow-[0_10px_28px_rgba(2,14,20,0.48)] backdrop-blur-md">
+        <div className="flex items-center gap-0.5 rounded-xl border border-[#484A4E] bg-[#232426] p-1 shadow-[0_10px_28px_rgba(0,0,0,0.45)]">
           {[
             { id: 'street', label: 'Street', icon: MapIcon },
             { id: 'satellite', label: 'Satellite', icon: Satellite },
@@ -1436,8 +1436,8 @@ export default function ExploreMap({
                 onClick={() => setMapMode(m.id)}
                 className={`st-interactive st-focus-ring inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold cursor-pointer whitespace-nowrap ${
                   active
-                    ? 'bg-[#0C3643] text-[#5DF2BC] ring-1 ring-[#5DF2BC]/35'
-                    : 'text-[#B2C6CC] hover:text-white'
+                ? 'bg-[#303925] text-[#C2F75B] ring-1 ring-[#C2F75B]/45'
+                    : 'text-[#B8BBC0] hover:bg-[#393A3D] hover:text-[#F5F5F3]'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />
@@ -1451,14 +1451,14 @@ export default function ExploreMap({
         <div
           role="toolbar"
           aria-label="Explore geographical map controls"
-          className="flex flex-col items-center gap-0.5 rounded-2xl border border-white/16 bg-[#031B23]/92 p-1 shadow-[0_12px_30px_rgba(2,14,20,0.5)] backdrop-blur-md"
+          className="flex flex-col items-center gap-0.5 rounded-2xl border border-[#484A4E] bg-[#232426] p-1 shadow-[0_12px_30px_rgba(0,0,0,0.48)]"
         >
           <button
             type="button"
             onClick={() => mapRef.current?.zoomIn({ duration: reducedMotion ? 0 : 260 })}
             title="Zoom in"
             aria-label="Zoom in"
-            className="st-interactive st-focus-ring flex h-8 w-8 items-center justify-center rounded-lg text-[#DCE9ED] hover:bg-[#0E3F4B] hover:text-[#5DF2BC] cursor-pointer"
+            className="st-interactive st-focus-ring flex h-8 w-8 items-center justify-center rounded-lg text-[#F5F5F3] hover:bg-[#393A3D] hover:text-[#C2F75B] cursor-pointer"
           >
             <Plus className="h-3.5 w-3.5" />
           </button>
@@ -1467,12 +1467,12 @@ export default function ExploreMap({
             onClick={() => mapRef.current?.zoomOut({ duration: reducedMotion ? 0 : 260 })}
             title="Zoom out"
             aria-label="Zoom out"
-            className="st-interactive st-focus-ring flex h-8 w-8 items-center justify-center rounded-lg text-[#DCE9ED] hover:bg-[#0E3F4B] hover:text-[#5DF2BC] cursor-pointer"
+            className="st-interactive st-focus-ring flex h-8 w-8 items-center justify-center rounded-lg text-[#F5F5F3] hover:bg-[#393A3D] hover:text-[#C2F75B] cursor-pointer"
           >
             <Minus className="h-3.5 w-3.5" />
           </button>
 
-          <div className="my-0.5 h-px w-5 bg-white/12" />
+          <div className="my-0.5 h-px w-5 bg-[#393A3D]" />
 
           <button
             type="button"
@@ -1481,8 +1481,8 @@ export default function ExploreMap({
             }
             title={`Reset orientation to North (${mapBearing}°)`}
             aria-label="Reset North"
-            className={`st-interactive st-focus-ring flex h-8 w-8 items-center justify-center rounded-lg hover:bg-[#0E3F4B] hover:text-[#5DF2BC] cursor-pointer ${
-              Math.abs(mapBearing) > 1 ? 'text-[#5DF2BC]' : 'text-[#DCE9ED]'
+            className={`st-interactive st-focus-ring flex h-8 w-8 items-center justify-center rounded-lg hover:bg-[#393A3D] hover:text-[#C2F75B] cursor-pointer ${
+              Math.abs(mapBearing) > 1 ? 'text-[#C2F75B]' : 'text-[#F5F5F3]'
             }`}
           >
             <Compass
@@ -1506,7 +1506,7 @@ export default function ExploreMap({
             }}
             title="Fit available assessed corridors"
             aria-label="Fit available corridors"
-            className="st-interactive st-focus-ring flex h-8 w-8 items-center justify-center rounded-lg text-[#DCE9ED] hover:bg-[#0E3F4B] hover:text-[#5DF2BC] cursor-pointer"
+            className="st-interactive st-focus-ring flex h-8 w-8 items-center justify-center rounded-lg text-[#F5F5F3] hover:bg-[#393A3D] hover:text-[#C2F75B] cursor-pointer"
           >
             <Scan className="h-3.5 w-3.5" />
           </button>
@@ -1527,12 +1527,12 @@ export default function ExploreMap({
             }}
             title="Tamil Nadu state view"
             aria-label="Tamil Nadu state view"
-            className="st-interactive st-focus-ring flex h-8 w-8 items-center justify-center rounded-lg text-[#DCE9ED] hover:bg-[#0E3F4B] hover:text-[#5DF2BC] cursor-pointer"
+            className="st-interactive st-focus-ring flex h-8 w-8 items-center justify-center rounded-lg text-[#F5F5F3] hover:bg-[#393A3D] hover:text-[#C2F75B] cursor-pointer"
           >
             <Globe2 className="h-3.5 w-3.5" />
           </button>
 
-          <div className="my-0.5 h-px w-5 bg-white/12" />
+          <div className="my-0.5 h-px w-5 bg-[#393A3D]" />
 
           <button
             type="button"
@@ -1542,8 +1542,8 @@ export default function ExploreMap({
             aria-expanded={layersOpen}
             className={`st-interactive st-focus-ring flex h-8 w-8 items-center justify-center rounded-lg cursor-pointer ${
               layersOpen
-                ? 'bg-[#35DFC0]/20 text-[#5DF2BC] ring-1 ring-[#5DF2BC]/35'
-                : 'text-[#DCE9ED] hover:bg-[#0E3F4B] hover:text-[#5DF2BC]'
+                ? 'bg-[#303925] text-[#C2F75B] ring-1 ring-[#C2F75B]/45'
+                : 'text-[#F5F5F3] hover:bg-[#393A3D] hover:text-[#C2F75B]'
             }`}
           >
             <Layers className="h-3.5 w-3.5" />
@@ -1556,13 +1556,13 @@ export default function ExploreMap({
 
       {/* Satellite Error / Notice Banner */}
       {mapMode === 'satellite' && satState.error && (
-        <div className="pointer-events-auto absolute left-1/2 top-3 z-20 -translate-x-1/2 flex max-w-[min(460px,calc(100%-32px))] items-center gap-2 rounded-xl border border-[#FFB547]/50 bg-[#1F170B]/96 px-3 py-1.5 text-xs text-[#FFD89A] shadow-xl">
+        <div className="pointer-events-auto absolute left-1/2 top-3 z-20 -translate-x-1/2 flex max-w-[min(460px,calc(100%-32px))] items-center gap-2 rounded-xl border border-[#FFB547]/55 bg-[#232426] px-3 py-1.5 text-xs text-[#F5F5F3] shadow-xl">
           <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[#FFB547]" />
           <span className="truncate">{satState.error}</span>
           <button
             type="button"
             onClick={() => setSatState((p) => ({ ...p, retrySeq: p.retrySeq + 1 }))}
-            className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#FFB547] px-2 py-0.5 text-[11px] font-bold text-[#1F170B] cursor-pointer"
+            className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#FFB547] px-2 py-0.5 text-[11px] font-bold text-[#171819] cursor-pointer"
           >
             <RefreshCw className="h-3 w-3" />
             <span>Retry</span>
@@ -1571,17 +1571,17 @@ export default function ExploreMap({
       )}
 
       {/* Compact Bottom-Left Map Legend & Scale Tier Indicator */}
-      <div className="pointer-events-auto absolute bottom-3 left-3 z-10 hidden sm:flex items-center gap-3 rounded-xl border border-white/14 bg-[#031B23]/92 px-3 py-1.5 text-[11px] text-[#DCE9ED] shadow-lg backdrop-blur-md">
-        <span className="font-medium text-[#5DF2BC] tabular-nums whitespace-nowrap">
+      <div className="pointer-events-auto absolute bottom-3 left-3 z-10 hidden sm:flex items-center gap-3 rounded-xl border border-[#484A4E] bg-[#171819] px-3 py-1.5 text-[11px] text-[#E3E4E5] shadow-lg">
+        <span className="font-medium text-[#C2F75B] tabular-nums whitespace-nowrap">
           {zoomTierLabel} · Z{mapZoom.toFixed(1)}
         </span>
-        <span className="h-3 w-px bg-white/14" aria-hidden="true" />
+        <span className="h-3 w-px bg-[#393A3D]" aria-hidden="true" />
         <div className="flex items-center gap-2.5">
           {[
-            { label: 'Priority', color: '#FF4D61' },
+            { label: 'Priority', color: '#FF5267' },
             { label: 'Verify first', color: '#FFB547' },
-            { label: 'Monitor', color: '#35E5AA' },
-            { label: 'Unassessed', color: '#A3AAB8' },
+            { label: 'Monitor', color: '#32D296' },
+            { label: 'Unassessed', color: '#98A2B3' },
           ].map((item) => (
             <span key={item.label} className="flex items-center gap-1 whitespace-nowrap">
               <span
@@ -1594,11 +1594,11 @@ export default function ExploreMap({
         </div>
         {mapMode === 'satellite' && (
           <>
-            <span className="h-3 w-px bg-white/14" aria-hidden="true" />
-            <span className="inline-flex items-center gap-1 text-[10px] text-[#9EB5BC] whitespace-nowrap">
+            <span className="h-3 w-px bg-[#393A3D]" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1 text-[10px] text-[#A1A5AC] whitespace-nowrap">
               {satState.status === 'loading' ? (
                 <>
-                  <Loader2 className="h-3 w-3 animate-spin text-[#35DFC0]" />
+                  <Loader2 className="h-3 w-3 animate-spin text-[#C2F75B]" />
                   <span>Loading satellite...</span>
                 </>
               ) : (

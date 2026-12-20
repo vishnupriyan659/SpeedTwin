@@ -27,19 +27,19 @@ export function createIntroAsphaltTextures(maxAnisotropy = 4) {
   albedoCanvas.height = size;
   const aCtx = albedoCanvas.getContext('2d');
 
-  // Clearly readable neutral weathered charcoal asphalt base (contrasts cleanly against dark-teal terrain)
-  aCtx.fillStyle = '#32383e';
+  // Clearly readable neutral weathered charcoal asphalt base (contrasts cleanly against deep graphite terrain)
+  aCtx.fillStyle = '#323438';
   aCtx.fillRect(0, 0, size, size);
 
   // Authentic longitudinal wheel-track wear & carriageway crown shading
   const laneGrad = aCtx.createLinearGradient(0, 0, size, 0);
-  laneGrad.addColorStop(0.0, 'rgba(30, 35, 40, 0.45)');
-  laneGrad.addColorStop(0.2, 'rgba(64, 70, 77, 0.34)');
-  laneGrad.addColorStop(0.32, 'rgba(32, 37, 43, 0.46)');
-  laneGrad.addColorStop(0.5, 'rgba(68, 74, 82, 0.32)');
-  laneGrad.addColorStop(0.68, 'rgba(32, 37, 43, 0.46)');
-  laneGrad.addColorStop(0.8, 'rgba(64, 70, 77, 0.34)');
-  laneGrad.addColorStop(1.0, 'rgba(30, 35, 40, 0.45)');
+  laneGrad.addColorStop(0.0, 'rgba(32, 33, 36, 0.45)');
+  laneGrad.addColorStop(0.2, 'rgba(66, 68, 72, 0.34)');
+  laneGrad.addColorStop(0.32, 'rgba(34, 35, 38, 0.46)');
+  laneGrad.addColorStop(0.5, 'rgba(70, 72, 76, 0.32)');
+  laneGrad.addColorStop(0.68, 'rgba(34, 35, 38, 0.46)');
+  laneGrad.addColorStop(0.8, 'rgba(66, 68, 72, 0.34)');
+  laneGrad.addColorStop(1.0, 'rgba(32, 33, 36, 0.45)');
   aCtx.fillStyle = laneGrad;
   aCtx.fillRect(0, 0, size, size);
 
@@ -48,7 +48,7 @@ export function createIntroAsphaltTextures(maxAnisotropy = 4) {
     const sx = rand() * size;
     const sw = 2 + rand() * 8;
     const bright = rand() > 0.5;
-    aCtx.fillStyle = bright ? 'rgba(92, 99, 108, 0.08)' : 'rgba(18, 22, 26, 0.12)';
+    aCtx.fillStyle = bright ? 'rgba(96, 98, 102, 0.08)' : 'rgba(20, 21, 23, 0.12)';
     aCtx.fillRect(sx, 0, sw, size);
   }
 

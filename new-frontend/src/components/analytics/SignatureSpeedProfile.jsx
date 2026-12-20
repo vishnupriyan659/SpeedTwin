@@ -27,13 +27,13 @@ function SpeedProfileTooltip({ active, payload }) {
   const legalDiff = seg.legalLimitDifferentialKmh;
 
   return (
-    <div className="w-[264px] rounded-xl border border-white/15 bg-[#031A22]/96 p-3 text-xs text-[#F5FAFA] shadow-2xl backdrop-blur-md">
-      <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-2">
+    <div className="w-[264px] rounded-xl border border-[#484A4E] bg-[#232426] p-3 text-xs text-[#F5F5F3] shadow-2xl">
+      <div className="flex items-center justify-between gap-2 border-b border-[#393A3D] pb-2">
         <div>
           <div className="font-display text-sm font-extrabold tabular-nums">
             Segment {seg.segmentNumber}
           </div>
-          <div className="text-[11px] text-[#9BB3B9] tabular-nums">
+          <div className="text-[11px] text-[#B8BBC0] tabular-nums">
             {seg.startKm.toFixed(2)}–{seg.endKm.toFixed(2)} km · {seg.roadContext}
           </div>
         </div>
@@ -47,7 +47,7 @@ function SpeedProfileTooltip({ active, payload }) {
 
       <div className="mt-2 space-y-1.5 tabular-nums">
         <div className="flex items-center justify-between">
-          <span className="flex items-center gap-1.5 text-[#B7CCD1]">
+          <span className="flex items-center gap-1.5 text-[#B8BBC0]">
             <span className="h-2 w-2 rounded-full bg-[#38BDF8]" />
             Operating speed (85th)
           </span>
@@ -57,11 +57,11 @@ function SpeedProfileTooltip({ active, payload }) {
         </div>
 
         <div className="flex items-center justify-between">
-          <span className="flex items-center gap-1.5 text-[#B7CCD1]">
-            <span className="h-2 w-2 rounded-full bg-[#35E5AA]" />
+          <span className="flex items-center gap-1.5 text-[#B8BBC0]">
+            <span className="h-2 w-2 rounded-full bg-[#32D296]" />
             Preliminary benchmark
           </span>
-          <span className="font-display font-bold text-[#35E5AA]">
+          <span className="font-display font-bold text-[#32D296]">
             {seg.preliminaryBenchmarkKmh !== null
               ? `${seg.preliminaryBenchmarkKmh} km/h`
               : 'Unavailable'}
@@ -69,26 +69,26 @@ function SpeedProfileTooltip({ active, payload }) {
         </div>
 
         <div className="flex items-center justify-between">
-          <span className="flex items-center gap-1.5 text-[#B7CCD1]">
-            <span className="h-[2px] w-2.5 bg-[#D6E6EA]" />
+          <span className="flex items-center gap-1.5 text-[#B8BBC0]">
+            <span className="h-[2px] w-2.5 bg-[#E3E4E5]" />
             Verified posted limit
           </span>
-          <span className="font-display font-bold text-[#E2EEF0]">
+          <span className="font-display font-bold text-[#E3E4E5]">
             {seg.recordedPostedLimitKmh !== null
               ? `${seg.recordedPostedLimitKmh} km/h`
               : 'Unknown'}
           </span>
         </div>
 
-        <div className="flex items-center justify-between border-t border-white/8 pt-1.5">
-          <span className="text-[#9BB3B9]">Benchmark differential</span>
+        <div className="flex items-center justify-between border-t border-[#393A3D] pt-1.5">
+          <span className="text-[#B8BBC0]">Benchmark differential</span>
           <span
             className={`font-display font-bold ${
               diff === null
-                ? 'text-[#8FA8AE]'
+                ? 'text-[#A1A5AC]'
                 : diff > 0
-                  ? 'text-[#FF6B7A]'
-                  : 'text-[#35E5AA]'
+                  ? 'text-[#FF5267]'
+                  : 'text-[#32D296]'
             }`}
           >
             {diff === null ? 'Unavailable' : `${diff > 0 ? '+' : ''}${diff} km/h`}
@@ -97,10 +97,10 @@ function SpeedProfileTooltip({ active, payload }) {
 
         {legalDiff !== null && (
           <div className="flex items-center justify-between text-[11px]">
-            <span className="text-[#9BB3B9]">vs Confirmed posted limit</span>
+            <span className="text-[#B8BBC0]">vs Confirmed posted limit</span>
             <span
               className={`font-display font-semibold ${
-                legalDiff > 0 ? 'text-[#FFB547]' : 'text-[#35E5AA]'
+                legalDiff > 0 ? 'text-[#FFB547]' : 'text-[#32D296]'
               }`}
             >
               {legalDiff > 0 ? `+${legalDiff}` : legalDiff} km/h
@@ -109,18 +109,18 @@ function SpeedProfileTooltip({ active, payload }) {
         )}
 
         <div className="flex items-center justify-between text-[11px]">
-          <span className="text-[#9BB3B9]">Evidence completeness</span>
-          <span className="font-semibold text-[#F5FAFA]">{seg.evidenceCompletenessPct}%</span>
+          <span className="text-[#B8BBC0]">Evidence completeness</span>
+          <span className="font-semibold text-[#F5F5F3]">{seg.evidenceCompletenessPct}%</span>
         </div>
       </div>
 
       {seg.nearbyLandmarks?.length > 0 && (
-        <div className="mt-2 border-t border-white/8 pt-1.5 text-[10.5px] text-[#9BB3B9]">
+        <div className="mt-2 border-t border-[#393A3D] pt-1.5 text-[10.5px] text-[#B8BBC0]">
           Nearby: {seg.nearbyLandmarks.map((l) => l.label).slice(0, 2).join(', ')}
         </div>
       )}
 
-      <div className="mt-1.5 text-[10px] text-[#7D989F]">
+      <div className="mt-1.5 text-[10px] text-[#A1A5AC]">
         Click point to lock selection and focus map
       </div>
     </div>
@@ -246,13 +246,13 @@ export default function SignatureSpeedProfile({
       tabIndex={0}
       onKeyDown={handleKeyDown}
       aria-label="Interactive corridor speed profile chart. Use Left and Right arrow keys to step across segments and Escape to clear selection."
-      className="st-focus-ring flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#05202A]/90"
+      className="st-focus-ring flex flex-col overflow-hidden rounded-2xl border border-[#393A3D] bg-[#2B2C2F]"
     >
       {/* Header & Series Visibility Controls */}
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/10 px-4 py-3">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#393A3D] px-4 py-3">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <h3 className="font-display text-sm font-bold text-[#F5FAFA]">{title}</h3>
+            <h3 className="font-display text-sm font-bold text-[#F5F5F3]">{title}</h3>
             <AnimatePresence>
               {selectedSegment && (
                 <motion.button
@@ -263,7 +263,7 @@ export default function SignatureSpeedProfile({
                   exit={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.92 }}
                   transition={reducedMotion ? { duration: 0 } : { duration: 0.22, ease: MOTION_EASE.out }}
                   onClick={clearAnalyticsSelection}
-                  className="st-interactive inline-flex items-center gap-1 rounded-md border border-[#5DF2BC]/35 bg-[#5DF2BC]/12 px-2 py-0.5 text-[10.5px] font-semibold text-[#5DF2BC] hover:bg-[#5DF2BC]/20 cursor-pointer"
+                  className="st-interactive inline-flex items-center gap-1 rounded-md border border-[#C2F75B]/45 bg-[#303925] px-2 py-0.5 text-[10.5px] font-semibold text-[#C2F75B] hover:bg-[#38442B] cursor-pointer"
                   title="Click or press Escape to unlock segment"
                 >
                   <Lock className="h-2.5 w-2.5" />
@@ -273,7 +273,7 @@ export default function SignatureSpeedProfile({
               )}
             </AnimatePresence>
           </div>
-          <p className="mt-0.5 text-[11px] text-[#8FA8AE]">
+          <p className="mt-0.5 text-[11px] text-[#A1A5AC]">
             Actual chainage scale (km) · Gaps denote unrecorded or missing speed inputs (never
             interpolated)
           </p>
@@ -292,14 +292,14 @@ export default function SignatureSpeedProfile({
             {
               key: 'bench',
               label: 'Benchmark',
-              color: '#35E5AA',
+              color: '#32D296',
               active: showBenchmark,
               toggle: () => setShowBenchmark((v) => !v),
             },
             {
               key: 'posted',
               label: 'Posted limit',
-              color: '#D6E6EA',
+              color: '#E3E4E5',
               dashed: true,
               active: showPosted,
               toggle: () => setShowPosted((v) => !v),
@@ -307,7 +307,7 @@ export default function SignatureSpeedProfile({
             {
               key: 'exc',
               label: 'Exceedance band',
-              color: '#FF4D61',
+              color: '#FF5267',
               active: showExceedance,
               toggle: () => setShowExceedance((v) => !v),
             },
@@ -319,8 +319,8 @@ export default function SignatureSpeedProfile({
               aria-pressed={s.active}
               className={`st-interactive st-focus-ring inline-flex items-center gap-1.5 rounded-lg border px-2 py-1 text-[11px] font-medium cursor-pointer ${
                 s.active
-                  ? 'border-white/14 bg-[#072B36] text-[#E6F2F4]'
-                  : 'border-white/6 bg-transparent text-[#78939A] opacity-60'
+                  ? 'border-[#484A4E] bg-[#323336] text-[#F5F5F3]'
+                  : 'border-[#393A3D] bg-transparent text-[#78939A] opacity-60'
               }`}
             >
               <span
@@ -344,7 +344,7 @@ export default function SignatureSpeedProfile({
       {/* Main Chart Body */}
       <div className={`w-full px-2 pt-3 pb-1 ${compact ? 'h-[285px]' : 'h-[330px] sm:h-[360px]'}`}>
         {visibleData.length === 0 ? (
-          <div className="flex h-full items-center justify-center text-xs text-[#8FA8AE]">
+          <div className="flex h-full items-center justify-center text-xs text-[#A1A5AC]">
             No corridor segments match the active filter or chainage window.
           </div>
         ) : (
@@ -358,7 +358,7 @@ export default function SignatureSpeedProfile({
               onClick={handleChartClick}
             >
               <CartesianGrid
-                stroke="rgba(214, 230, 234, 0.09)"
+                stroke="#393A3D"
                 strokeDasharray="3 4"
                 vertical={false}
               />
@@ -368,17 +368,17 @@ export default function SignatureSpeedProfile({
                 domain={[zoomStartKm, zoomEndKm]}
                 allowDataOverflow
                 tickFormatter={(v) => `${Number(v).toFixed(1)} km`}
-                stroke="#7D989F"
-                tick={{ fill: '#9BB3B9', fontSize: 11 }}
+                stroke="#797D84"
+                tick={{ fill: '#A1A5AC', fontSize: 11 }}
                 tickLine={false}
-                axisLine={{ stroke: 'rgba(255,255,255,0.12)' }}
+                axisLine={{ stroke: '#393A3D' }}
               />
               <YAxis
                 domain={[20, 100]}
                 tickFormatter={(v) => `${v}`}
                 width={38}
-                stroke="#7D989F"
-                tick={{ fill: '#9BB3B9', fontSize: 11 }}
+                stroke="#797D84"
+                tick={{ fill: '#A1A5AC', fontSize: 11 }}
                 tickLine={false}
                 axisLine={false}
                 label={{
@@ -386,19 +386,19 @@ export default function SignatureSpeedProfile({
                   angle: -90,
                   position: 'insideLeft',
                   offset: 10,
-                  style: { fill: '#7D989F', fontSize: 10 },
+                  style: { fill: '#A1A5AC', fontSize: 10 },
                 }}
               />
               <Tooltip
                 content={<SpeedProfileTooltip />}
-                cursor={{ stroke: 'rgba(93, 242, 188, 0.45)', strokeWidth: 1, strokeDasharray: '3 3' }}
+                cursor={{ stroke: 'rgba(194, 247, 91, 0.5)', strokeWidth: 1, strokeDasharray: '3 3' }}
               />
 
               {/* Highlighted Reference Line for Locked or Hovered Segment */}
               {selectedSegment && (
                 <ReferenceLine
                   x={selectedSegment.midKm}
-                  stroke="#5DF2BC"
+                  stroke="#C2F75B"
                   strokeWidth={1.6}
                   strokeDasharray="3 2"
                 />
@@ -406,7 +406,7 @@ export default function SignatureSpeedProfile({
               {hoveredSegment && hoveredSegment.id !== selectedSegmentId && (
                 <ReferenceLine
                   x={hoveredSegment.midKm}
-                  stroke="rgba(255, 255, 255, 0.35)"
+                  stroke="rgba(245, 245, 243, 0.35)"
                   strokeWidth={1}
                 />
               )}
@@ -416,7 +416,7 @@ export default function SignatureSpeedProfile({
                 <Area
                   type="monotone"
                   dataKey="exceedanceBand"
-                  fill="rgba(255, 77, 97, 0.18)"
+                  fill="rgba(255, 82, 103, 0.18)"
                   stroke="none"
                   connectNulls={false}
                   isAnimationActive={!reducedMotion}
@@ -432,11 +432,11 @@ export default function SignatureSpeedProfile({
                   type="stepAfter"
                   dataKey="recordedPostedLimitKmh"
                   name="Verified Posted Limit"
-                  stroke="#D6E6EA"
+                  stroke="#E3E4E5"
                   strokeWidth={1.6}
                   strokeDasharray="5 4"
-                  dot={{ r: 2, fill: '#D6E6EA', strokeWidth: 0 }}
-                  activeDot={{ r: 4, fill: '#F5FAFA', stroke: '#031B23', strokeWidth: 1.5 }}
+                  dot={{ r: 2, fill: '#E3E4E5', strokeWidth: 0 }}
+                  activeDot={{ r: 4, fill: '#F5F5F3', stroke: '#171819', strokeWidth: 1.5 }}
                   connectNulls={false}
                   isAnimationActive={!reducedMotion}
                   animationBegin={80}
@@ -451,10 +451,10 @@ export default function SignatureSpeedProfile({
                   type="monotone"
                   dataKey="preliminaryBenchmarkKmh"
                   name="Preliminary Benchmark"
-                  stroke="#35E5AA"
+                  stroke="#32D296"
                   strokeWidth={2.1}
                   dot={false}
-                  activeDot={{ r: 4.5, fill: '#35E5AA', stroke: '#031B23', strokeWidth: 1.5 }}
+                  activeDot={{ r: 4.5, fill: '#32D296', stroke: '#171819', strokeWidth: 1.5 }}
                   connectNulls={false}
                   isAnimationActive={!reducedMotion}
                   animationBegin={40}
@@ -472,7 +472,7 @@ export default function SignatureSpeedProfile({
                   stroke="#38BDF8"
                   strokeWidth={2.4}
                   dot={false}
-                  activeDot={{ r: 5, fill: '#38BDF8', stroke: '#031B23', strokeWidth: 1.5 }}
+                  activeDot={{ r: 5, fill: '#38BDF8', stroke: '#171819', strokeWidth: 1.5 }}
                   connectNulls={false}
                   isAnimationActive={!reducedMotion}
                   animationDuration={880}
@@ -485,13 +485,13 @@ export default function SignatureSpeedProfile({
       </div>
 
       {/* Chainage Window Zoom Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/8 bg-[#031820]/70 px-4 py-2 text-[11px] text-[#9BB3B9]">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#393A3D] bg-[#232426] px-4 py-2 text-[11px] text-[#B8BBC0]">
         <div className="flex flex-wrap items-center gap-3 tabular-nums">
-          <span className="font-medium text-[#CFE0E4]">
+          <span className="font-medium text-[#E3E4E5]">
             Chainage window: {zoomStartKm.toFixed(1)}–{zoomEndKm.toFixed(1)} km
           </span>
           <label className="flex items-center gap-1.5">
-            <span className="text-[10px] text-[#8FA8AE]">Start</span>
+            <span className="text-[10px] text-[#A1A5AC]">Start</span>
             <input
               type="range"
               min={0}
@@ -503,11 +503,11 @@ export default function SignatureSpeedProfile({
                 setZoomStartKm(Math.min(v, zoomEndKm - 0.8));
               }}
               aria-label="Zoom start chainage in km"
-              className="w-20 sm:w-28 accent-[#5DF2BC]"
+              className="w-20 sm:w-28 accent-[#C2F75B]"
             />
           </label>
           <label className="flex items-center gap-1.5">
-            <span className="text-[10px] text-[#8FA8AE]">End</span>
+            <span className="text-[10px] text-[#A1A5AC]">End</span>
             <input
               type="range"
               min={0.8}
@@ -519,20 +519,20 @@ export default function SignatureSpeedProfile({
                 setZoomEndKm(Math.max(v, zoomStartKm + 0.8));
               }}
               aria-label="Zoom end chainage in km"
-              className="w-20 sm:w-28 accent-[#5DF2BC]"
+              className="w-20 sm:w-28 accent-[#C2F75B]"
             />
           </label>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="hidden md:inline text-[10px] text-[#7D989F]">
+          <span className="hidden md:inline text-[10px] text-[#A1A5AC]">
             Arrow keys step segments · Esc unlocks
           </span>
           {isZoomed && (
             <button
               type="button"
               onClick={resetZoom}
-              className="st-interactive st-focus-ring inline-flex items-center gap-1 rounded-md border border-[#5DF2BC]/35 bg-[#5DF2BC]/12 px-2 py-0.5 text-[10.5px] font-semibold text-[#5DF2BC] hover:bg-[#5DF2BC]/20 cursor-pointer"
+              className="st-interactive st-focus-ring inline-flex items-center gap-1 rounded-md border border-[#C2F75B]/45 bg-[#303925] px-2 py-0.5 text-[10.5px] font-semibold text-[#C2F75B] hover:bg-[#38442B] cursor-pointer"
             >
               <RotateCcw className="h-3 w-3" />
               <span>Reset Zoom</span>

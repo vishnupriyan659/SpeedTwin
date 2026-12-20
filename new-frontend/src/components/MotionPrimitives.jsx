@@ -151,11 +151,11 @@ export function AnimatedNumber({
  */
 export function AnimatedProgressBar({
   percent = 0,
-  color = '#35DFC0',
+  color = '#C2F75B',
   heightClass = 'h-1.5',
   delay = 0,
   duration = MOTION_DURATION.chartBar,
-  trackClass = 'bg-white/8',
+  trackClass = 'bg-[#393A3D]',
 }) {
   const reduced = useReducedMotionPref();
   const clamped = Math.max(0, Math.min(100, Number(percent) || 0));
@@ -237,7 +237,7 @@ export function InspectorSkeleton() {
   return (
     <aside
       aria-label="Loading corridor information"
-      className="hidden md:flex h-full w-full flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-[#07252E]/90 p-4 text-[#F4F8FA] shadow-xl"
+      className="hidden md:flex h-full w-full flex-col justify-between overflow-hidden rounded-2xl border border-[#393A3D] bg-[#232426] p-4 text-[#F5F5F3] shadow-xl"
     >
       <div className="space-y-4">
         <div className="space-y-2">
@@ -246,7 +246,7 @@ export function InspectorSkeleton() {
           <div className="h-3 w-36 rounded-md st-skeleton" />
         </div>
 
-        <div className="h-px w-full bg-white/8" />
+        <div className="h-px w-full bg-[#393A3D]" />
 
         <div className="grid grid-cols-2 gap-2.5">
           {[0, 1, 2, 3].map((i) => (
@@ -254,7 +254,7 @@ export function InspectorSkeleton() {
           ))}
         </div>
 
-        <div className="h-px w-full bg-white/8" />
+        <div className="h-px w-full bg-[#393A3D]" />
 
         <div className="space-y-2.5">
           <div className="h-2.5 w-36 rounded-full st-skeleton" />
@@ -264,7 +264,7 @@ export function InspectorSkeleton() {
         </div>
       </div>
 
-      <div className="space-y-2 border-t border-white/8 pt-3.5">
+      <div className="space-y-2 border-t border-[#393A3D] pt-3.5">
         <div className="flex justify-between">
           <div className="h-2.5 w-32 rounded-full st-skeleton" />
           <div className="h-2.5 w-10 rounded-full st-skeleton" />
@@ -282,10 +282,10 @@ export function StatusBanner({ visible, tone = 'error', className = '', children
   const reduced = useReducedMotionPref();
   const toneClasses =
     tone === 'success'
-      ? 'border-[#35DFC0]/40 bg-[#05292E]/95 text-[#D8FFF1]'
+      ? 'border-[#32D296]/45 bg-[#232426] text-[#5FE3B0]'
       : tone === 'warning'
-        ? 'border-[#FFB547]/45 bg-[#1F170B]/96 text-[#FFD89A]'
-        : 'border-[#FF4D61]/45 bg-[#2A1116]/96 text-[#FFD4D3]';
+        ? 'border-[#FFB547]/45 bg-[#232426] text-[#FFD085]'
+        : 'border-[#FF5267]/45 bg-[#232426] text-[#FF8A98]';
 
   return (
     <AnimatePresence>
@@ -295,7 +295,7 @@ export function StatusBanner({ visible, tone = 'error', className = '', children
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={reduced ? { opacity: 0 } : { opacity: 0, y: -7, scale: 0.985 }}
           transition={reduced ? { duration: 0 } : MOTION_TRANSITION.popover}
-          className={`rounded-xl border px-3.5 py-2 text-xs shadow-2xl backdrop-blur-md ${toneClasses} ${className}`}
+          className={`rounded-xl border px-3.5 py-2 text-xs shadow-2xl ${toneClasses} ${className}`}
         >
           {children}
         </motion.div>

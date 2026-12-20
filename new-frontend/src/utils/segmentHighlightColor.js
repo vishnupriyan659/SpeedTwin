@@ -6,11 +6,14 @@
  */
 
 const PRESET_HIGHLIGHT_MAP = {
+  '#32D296': '#56E5B0',
   '#35E5AA': '#5DF5C3',
   '#35DFC0': '#5DF5D6',
   '#FFB547': '#FFC970',
+  '#FF5267': '#FF7586',
   '#FF4D61': '#FF6E7E',
   '#FF4757': '#FF6B78',
+  '#98A2B3': '#B5BDCB',
   '#A3AAB8': '#BCC4D0',
   '#8EA4AE': '#AEC2CC',
   '#4BA8FF': '#72BDFF',
@@ -19,7 +22,7 @@ const PRESET_HIGHLIGHT_MAP = {
 };
 
 export function getHighlightedRiskColor(hex) {
-  if (!hex || typeof hex !== 'string') return '#5DF5C3';
+  if (!hex || typeof hex !== 'string') return '#56E5B0';
   const upper = hex.trim().toUpperCase();
   if (PRESET_HIGHLIGHT_MAP[upper]) return PRESET_HIGHLIGHT_MAP[upper];
 

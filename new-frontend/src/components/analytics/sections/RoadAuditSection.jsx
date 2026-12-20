@@ -52,11 +52,11 @@ const HYPOTHETICAL_TREATMENTS = [
 ];
 
 const STATUS_BADGE = {
-  DRAFT: 'border-[#38BDF8]/35 bg-[#38BDF8]/12 text-[#7DD3FC]',
-  PENDING_INSPECTION: 'border-[#FFB547]/35 bg-[#FFB547]/12 text-[#FFD085]',
-  IN_REVIEW: 'border-[#A78BFA]/35 bg-[#A78BFA]/12 text-[#DDD6FE]',
-  APPROVED: 'border-[#5DF2BC]/35 bg-[#5DF2BC]/12 text-[#5DF2BC]',
-  REJECTED: 'border-[#FF4D61]/35 bg-[#FF4D61]/12 text-[#FF8C97]',
+  DRAFT: 'border-[#38BDF8]/40 bg-[#1E2A32] text-[#7DD3FC]',
+  PENDING_INSPECTION: 'border-[#FFB547]/40 bg-[#2E281C] text-[#FFD085]',
+  IN_REVIEW: 'border-[#C2F75B]/45 bg-[#303925] text-[#C2F75B]',
+  APPROVED: 'border-[#32D296]/45 bg-[#1C2D27] text-[#32D296]',
+  REJECTED: 'border-[#FF5267]/45 bg-[#2F1D21] text-[#FFA3AE]',
 };
 
 export default function RoadAuditSection({ analytics, filteredSegments }) {
@@ -100,7 +100,7 @@ export default function RoadAuditSection({ analytics, filteredSegments }) {
         return {
           id: String(a._id),
           corridorId: String(a.corridorId),
-          corridorCode: corridor.code,
+      corridorCode: corridor.code,
           segmentId: String(a.segmentId),
           segmentNumber: segMatch?.segmentNumber || null,
           title: `${a.segmentCode} · ${String(a.alignmentRole || 'Road Design Assessment').replace(/_/g, ' ')}`,
@@ -115,7 +115,7 @@ export default function RoadAuditSection({ analytics, filteredSegments }) {
           widthShoulderEvidence: (a.missingInfrastructureData || []).join(', ') || 'Field confirmation required',
           evidenceGaps: a.missingInfrastructureData || [],
           recommendedImprovements: (a.candidateEngineeringTreatments || []).map((t) => t.name || t.treatmentId),
-          provenance: 'CONNECTED_BACKEND',
+        provenance: 'CONNECTED_BACKEND',
         };
       });
       setAssessmentsByCorridor((prev) => ({ ...prev, [corridor.id]: mapped }));
@@ -193,7 +193,7 @@ export default function RoadAuditSection({ analytics, filteredSegments }) {
         activeSegment ||
         analytics.segments[0];
       if (!targetSeg || !isValidMongoObjectId(targetSeg.id)) {
-        setFormSubmitting(false);
+      setFormSubmitting(false);
         setStatusMessage({ type: 'error', text: 'Select a valid MongoDB road segment to generate a RoadAudit assessment.' });
         return;
       }
@@ -209,8 +209,8 @@ export default function RoadAuditSection({ analytics, filteredSegments }) {
       const a = res.data?.assessment || {};
       const created = {
         id: String(a._id || `live-ra-${Date.now()}`),
-        corridorId: corridor.id,
-        corridorCode: corridor.code,
+      corridorId: corridor.id,
+      corridorCode: corridor.code,
         segmentId: targetSeg.id,
         segmentNumber: targetSeg.segmentNumber,
         title: formTitle.trim() || `${a.segmentCode || targetSeg.segmentCode} Design Assessment`,
@@ -229,7 +229,7 @@ export default function RoadAuditSection({ analytics, filteredSegments }) {
       };
       updateCorridorAssessments((list) => [created, ...list.filter((x) => x.id !== created.id)]);
       setStatusMessage({
-        type: 'ok',
+      type: 'ok',
         text: `Persisted RoadDesignAssessment (${created.id}) with live Open-Meteo SRTM elevation proxy (${res.data?.elevation?.available ? `${res.data.elevation.estimatedGradePct}%` : 'unavailable'}).`,
       });
     } else {
@@ -358,10 +358,10 @@ export default function RoadAuditSection({ analytics, filteredSegments }) {
   return (
     <div className="space-y-5">
       {/* Header Banner */}
-      <section className="rounded-2xl border border-white/10 bg-[#05202A]/92 p-5">
+      <section className="rounded-2xl border border-[#393A3D] bg-[#2B2C2F] p-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-3xl">
-            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#5DF2BC]">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#C2F75B]">
               <Compass className="h-4 w-4" />
               <span>RoadAudit · Civil Engineering Infrastructure Assessment</span>
               <DataProvenanceBadge
@@ -369,10 +369,10 @@ export default function RoadAuditSection({ analytics, filteredSegments }) {
                 compact
               />
             </div>
-            <h2 className="mt-1 font-display text-lg font-extrabold text-[#F5FAFA]">
+            <h2 className="mt-1 font-display text-lg font-extrabold text-[#F5F5F3]">
               Road Geometry, Alignment &amp; Terrain Audit · {corridor.code}
             </h2>
-            <p className="mt-1 text-xs leading-relaxed text-[#B7CCD1]">
+            <p className="mt-1 text-xs leading-relaxed text-[#B8BBC0]">
               Evaluates corridor curvature, junction spacing, cross-section width/shoulder evidence,
               and DEM-derived terrain proxies to structure field engineering inspections and
               role-gated design reviews.
@@ -380,7 +380,7 @@ export default function RoadAuditSection({ analytics, filteredSegments }) {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <label className="st-interactive st-focus-ring inline-flex items-center gap-1.5 rounded-xl border border-white/14 bg-[#03161D] px-3 py-2 text-xs font-semibold text-[#D6E6EA] hover:border-[#5DF2BC]/45 hover:text-[#5DF2BC] cursor-pointer">
+            <label className="st-interactive st-focus-ring inline-flex items-center gap-1.5 rounded-xl border border-[#484A4E] bg-[#232426] px-3 py-2 text-xs font-semibold text-[#E3E4E5] hover:border-[#C2F75B]/55 hover:text-[#C2F75B] cursor-pointer">
               <Upload className="h-3.5 w-3.5" />
               <span>Upload Survey Evidence</span>
               <input
@@ -393,7 +393,7 @@ export default function RoadAuditSection({ analytics, filteredSegments }) {
             <button
               type="button"
               onClick={() => setShowCreateForm((v) => !v)}
-              className="st-interactive st-focus-ring inline-flex items-center gap-1.5 rounded-xl bg-[#35DFC0] px-3.5 py-2 font-display text-xs font-bold text-[#031B23] hover:bg-[#5DF2BC] cursor-pointer"
+              className="st-interactive st-focus-ring inline-flex items-center gap-1.5 rounded-xl bg-[#C2F75B] px-3.5 py-2 font-display text-xs font-bold text-[#151A0E] hover:bg-[#D0FF79] active:bg-[#AFE342] cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>Create Road Design Assessment</span>
@@ -402,7 +402,7 @@ export default function RoadAuditSection({ analytics, filteredSegments }) {
         </div>
 
         {/* Terrain Proxy Explicit Disclosure */}
-        <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-[#FFB547]/30 bg-[#FFB547]/[0.07] px-3.5 py-2.5 text-xs text-[#F5DFC0]">
+        <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-[#FFB547]/35 bg-[#2E281C] px-3.5 py-2.5 text-xs text-[#F5DFC0]">
           <Mountain className="mt-0.5 h-4 w-4 shrink-0 text-[#FFB547]" />
           <div>
             <strong className="font-semibold text-[#FFE2B3]">
@@ -418,10 +418,10 @@ export default function RoadAuditSection({ analytics, filteredSegments }) {
           <div
             className={`mt-3 rounded-xl border px-3.5 py-2 text-xs ${
               statusMessage.type === 'error'
-                ? 'border-[#FF4D61]/40 bg-[#FF4D61]/10 text-[#FFB3BC]'
+                ? 'border-[#FF5267]/45 bg-[#2F1D21] text-[#FFA3AE]'
                 : statusMessage.type === 'ok'
-                  ? 'border-[#5DF2BC]/40 bg-[#5DF2BC]/10 text-[#A7F8DC]'
-                  : 'border-[#38BDF8]/35 bg-[#38BDF8]/10 text-[#BAE6FD]'
+                  ? 'border-[#32D296]/45 bg-[#1C2D27] text-[#8AF0C5]'
+                  : 'border-[#38BDF8]/40 bg-[#1E2A32] text-[#BAE6FD]'
             }`}
           >
             {statusMessage.text}
@@ -432,8 +432,8 @@ export default function RoadAuditSection({ analytics, filteredSegments }) {
           <div
             className={`mt-3 rounded-xl border px-3.5 py-2 text-xs ${
               uploadNote.type === 'error'
-                ? 'border-[#FF4D61]/40 bg-[#FF4D61]/10 text-[#FFB3BC]'
-                : 'border-[#5DF2BC]/35 bg-[#5DF2BC]/10 text-[#A7F8DC]'
+                ? 'border-[#FF5267]/45 bg-[#2F1D21] text-[#FFA3AE]'
+                : 'border-[#32D296]/40 bg-[#1C2D27] text-[#8AF0C5]'
             }`}
           >
             {uploadNote.text}
@@ -445,19 +445,19 @@ export default function RoadAuditSection({ analytics, filteredSegments }) {
       {showCreateForm && (
         <form
           onSubmit={handleCreateAssessment}
-          className="rounded-2xl border border-[#5DF2BC]/35 bg-[#05202A]/95 p-5 space-y-3"
+          className="rounded-2xl border border-[#C2F75B]/40 bg-[#2B2C2F] p-5 space-y-3"
         >
           <div className="flex items-center justify-between">
-            <h3 className="font-display text-sm font-bold text-[#F5FAFA]">
+            <h3 className="font-display text-sm font-bold text-[#F5F5F3]">
               New Road Design Assessment · {corridor.code}
             </h3>
-            <span className="text-[11px] text-[#8FA8AE]">
+            <span className="text-[11px] text-[#A1A5AC]">
               {backendLive ? 'POST /api/v9/roadaudit/assessments/:segmentId' : 'Local UI preview draft'}
             </span>
           </div>
           <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
             <div className="md:col-span-2">
-              <label className="block text-[11px] font-medium text-[#A3B9BE] mb-1">
+              <label className="block text-[11px] font-medium text-[#B8BBC0] mb-1">
                 Assessment Title
               </label>
               <input
@@ -466,11 +466,11 @@ export default function RoadAuditSection({ analytics, filteredSegments }) {
                 value={formTitle}
                 onChange={(e) => setFormTitle(e.target.value)}
                 placeholder="e.g., Curve narrowing & culvert shoulder review at Km 6.4"
-                className="st-focus-ring w-full rounded-xl border border-white/14 bg-[#03141B] px-3 py-2 text-xs text-white placeholder-[#7D989F]"
+                className="st-focus-ring w-full rounded-xl border border-[#484A4E] bg-[#27282B] px-3 py-2 text-xs text-[#F5F5F3] placeholder-[#797D84]"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-medium text-[#A3B9BE] mb-1">
+              <label className="block text-[11px] font-medium text-[#B8BBC0] mb-1">
                 Segment Number
               </label>
               <input
@@ -479,11 +479,11 @@ export default function RoadAuditSection({ analytics, filteredSegments }) {
                 max={analytics.segments.length}
                 value={formSegmentNum}
                 onChange={(e) => setFormSegmentNum(e.target.value)}
-                className="st-focus-ring w-full rounded-xl border border-white/14 bg-[#03141B] px-3 py-2 text-xs text-white tabular-nums"
+                className="st-focus-ring w-full rounded-xl border border-[#484A4E] bg-[#27282B] px-3 py-2 text-xs text-[#F5F5F3] tabular-nums"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-medium text-[#A3B9BE] mb-1">
+              <label className="block text-[11px] font-medium text-[#B8BBC0] mb-1">
                 Alignment &amp; Junction Observation
               </label>
               <input
@@ -491,11 +491,11 @@ export default function RoadAuditSection({ analytics, filteredSegments }) {
                 value={formAlignment}
                 onChange={(e) => setFormAlignment(e.target.value)}
                 placeholder="e.g., Blind T-junction after reverse curve"
-                className="st-focus-ring w-full rounded-xl border border-white/14 bg-[#03141B] px-3 py-2 text-xs text-white placeholder-[#7D989F]"
+                className="st-focus-ring w-full rounded-xl border border-[#484A4E] bg-[#27282B] px-3 py-2 text-xs text-[#F5F5F3] placeholder-[#797D84]"
               />
             </div>
             <div className="md:col-span-2">
-              <label className="block text-[11px] font-medium text-[#A3B9BE] mb-1">
+              <label className="block text-[11px] font-medium text-[#B8BBC0] mb-1">
                 Carriageway Width / Shoulder Evidence
               </label>
               <input
@@ -503,7 +503,7 @@ export default function RoadAuditSection({ analytics, filteredSegments }) {
                 value={formWidthNote}
                 onChange={(e) => setFormWidthNote(e.target.value)}
                 placeholder="e.g., Unpaved 1.1m verge, field tape verification needed"
-                className="st-focus-ring w-full rounded-xl border border-white/14 bg-[#03141B] px-3 py-2 text-xs text-white placeholder-[#7D989F]"
+                className="st-focus-ring w-full rounded-xl border border-[#484A4E] bg-[#27282B] px-3 py-2 text-xs text-[#F5F5F3] placeholder-[#797D84]"
               />
             </div>
           </div>
@@ -511,14 +511,14 @@ export default function RoadAuditSection({ analytics, filteredSegments }) {
             <button
               type="button"
               onClick={() => setShowCreateForm(false)}
-              className="rounded-xl border border-white/12 px-3 py-1.5 text-xs font-semibold text-[#A3B9BE] hover:text-white cursor-pointer"
+              className="rounded-xl border border-[#484A4E] bg-[#232426] px-3 py-1.5 text-xs font-semibold text-[#B8BBC0] hover:text-[#F5F5F3] cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={formSubmitting}
-              className="rounded-xl bg-[#35DFC0] px-4 py-1.5 font-display text-xs font-bold text-[#031B23] hover:bg-[#5DF2BC] disabled:opacity-50 cursor-pointer"
+              className="rounded-xl bg-[#C2F75B] px-4 py-1.5 font-display text-xs font-bold text-[#151A0E] hover:bg-[#D0FF79] active:bg-[#AFE342] disabled:opacity-50 cursor-pointer"
             >
               {formSubmitting ? 'Saving...' : 'Save Assessment'}
             </button>
@@ -529,13 +529,13 @@ export default function RoadAuditSection({ analytics, filteredSegments }) {
       {/* Selected Segment Geometry & Terrain Proxy Diagnostics */}
       {activeSegment && (
         <section className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-          <div className="rounded-2xl border border-white/10 bg-[#05202A]/90 p-4 lg:col-span-7 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/8 pb-2.5">
+          <div className="rounded-2xl border border-[#393A3D] bg-[#2B2C2F] p-4 lg:col-span-7 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#393A3D] pb-2.5">
               <div>
-                <h3 className="font-display text-sm font-bold text-[#F5FAFA]">
+                <h3 className="font-display text-sm font-bold text-[#F5F5F3]">
                   Segment {activeSegment.segmentNumber} Geometry &amp; Cross-Section Evidence
                 </h3>
-                <p className="text-[11px] text-[#8FA8AE]">
+                <p className="text-[11px] text-[#A1A5AC]">
                   {activeSegment.roadContext} · {activeSegment.startKm.toFixed(2)}–
                   {activeSegment.endKm.toFixed(2)} km
                 </p>
@@ -544,7 +544,7 @@ export default function RoadAuditSection({ analytics, filteredSegments }) {
                 aria-label="Select segment for geometry audit"
                 value={activeSegment.id}
                 onChange={(e) => setAnalyticsSelectedSegment(e.target.value, { focusMap: true })}
-                className="st-focus-ring rounded-lg border border-white/12 bg-[#03141B] px-2.5 py-1 text-[11px] text-[#E2EEF0] cursor-pointer"
+                className="st-focus-ring rounded-lg border border-[#484A4E] bg-[#27282B] px-2.5 py-1 text-[11px] text-[#E3E4E5] cursor-pointer"
               >
                 {analytics.segments.slice(0, 40).map((s) => (
                   <option key={s.id} value={s.id}>
@@ -555,50 +555,50 @@ export default function RoadAuditSection({ analytics, filteredSegments }) {
             </div>
 
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 tabular-nums">
-              <div className="rounded-xl border border-white/8 bg-[#03161D]/80 p-3">
-                <div className="text-[10px] text-[#8FA8AE]">OSM Curvature</div>
-                <div className="mt-1 font-display text-base font-extrabold text-[#F5FAFA]">
+              <div className="rounded-xl border border-[#393A3D] bg-[#232426] p-3">
+                <div className="text-[10px] text-[#A1A5AC]">OSM Curvature</div>
+                <div className="mt-1 font-display text-base font-extrabold text-[#F5F5F3]">
                   {activeSegment.curvatureDeg ?? 0}°
                 </div>
-                <div className="text-[10px] text-[#7D989F]">Horizontal deflection</div>
+                <div className="text-[10px] text-[#797D84]">Horizontal deflection</div>
               </div>
-              <div className="rounded-xl border border-[#FFB547]/25 bg-[#03161D]/80 p-3">
+              <div className="rounded-xl border border-[#FFB547]/35 bg-[#232426] p-3">
                 <div className="text-[10px] text-[#FFB547]">Terrain Proxy Gradient</div>
                 <div className="mt-1 font-display text-base font-extrabold text-[#FFE2B3]">
                   {terrainProxyGradientPct != null && terrainProxyGradientPct !== ''
                     ? `~${terrainProxyGradientPct}%`
                     : 'Pending DEM'}
                 </div>
-                <div className="text-[10px] text-[#D6B98C]">DEM Proxy (Unverified)</div>
+                <div className="text-[10px] text-[#E3C794]">DEM Proxy (Unverified)</div>
               </div>
-              <div className="rounded-xl border border-white/8 bg-[#03161D]/80 p-3">
-                <div className="text-[10px] text-[#8FA8AE]">Width / Shoulder</div>
-                <div className="mt-1 font-display text-sm font-bold text-[#9BB3B9]">Unmeasured</div>
-                <div className="text-[10px] text-[#7D989F]">Tape survey required</div>
+              <div className="rounded-xl border border-[#393A3D] bg-[#232426] p-3">
+                <div className="text-[10px] text-[#A1A5AC]">Width / Shoulder</div>
+                <div className="mt-1 font-display text-sm font-bold text-[#B8BBC0]">Unmeasured</div>
+                <div className="text-[10px] text-[#797D84]">Tape survey required</div>
               </div>
-              <div className="rounded-xl border border-white/8 bg-[#03161D]/80 p-3">
-                <div className="text-[10px] text-[#8FA8AE]">Evidence Completeness</div>
-                <div className="mt-1 font-display text-base font-extrabold text-[#5DF2BC]">
+              <div className="rounded-xl border border-[#393A3D] bg-[#232426] p-3">
+                <div className="text-[10px] text-[#A1A5AC]">Evidence Completeness</div>
+                <div className="mt-1 font-display text-base font-extrabold text-[#C2F75B]">
                   {activeSegment.evidenceCompletenessPct}%
                 </div>
-                <div className="text-[10px] text-[#7D989F]">Screening coverage</div>
+                <div className="text-[10px] text-[#797D84]">Screening coverage</div>
               </div>
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 text-xs">
-              <div className="rounded-xl border border-white/8 bg-[#03161D]/70 p-3">
+              <div className="rounded-xl border border-[#393A3D] bg-[#232426] p-3">
                 <div className="font-semibold text-[#FFB547] mb-1">Evidence Gaps</div>
-                <ul className="space-y-1 text-[11px] text-[#B7CCD1] list-disc pl-4">
+                <ul className="space-y-1 text-[11px] text-[#B8BBC0] list-disc pl-4">
                   <li>Measured carriageway &amp; shoulder width absent in OSM tags</li>
                   <li>Stopping sight distance not physically verified on curve approach</li>
                   <li>Superelevation and roadside clear-zone clearance unrecorded</li>
                 </ul>
               </div>
-              <div className="rounded-xl border border-white/8 bg-[#03161D]/70 p-3">
-                <div className="font-semibold text-[#5DF2BC] mb-1">
+              <div className="rounded-xl border border-[#393A3D] bg-[#232426] p-3">
+                <div className="font-semibold text-[#C2F75B] mb-1">
                   Recommended Engineering Checks
                 </div>
-                <ul className="space-y-1 text-[11px] text-[#B7CCD1] list-disc pl-4">
+                <ul className="space-y-1 text-[11px] text-[#B8BBC0] list-disc pl-4">
                   <li>Confirm effective width near culverts and rural junctions</li>
                   <li>Check IRC:67 curve chevron &amp; speed transition placement</li>
                   <li>Log field survey evidence before approving treatment works</li>
@@ -608,16 +608,16 @@ export default function RoadAuditSection({ analytics, filteredSegments }) {
           </div>
 
           {/* Hypothetical Before/After Scenario Comparison */}
-          <div className="rounded-2xl border border-white/10 bg-[#05202A]/90 p-4 lg:col-span-5 flex flex-col justify-between space-y-3">
+          <div className="rounded-2xl border border-[#393A3D] bg-[#2B2C2F] p-4 lg:col-span-5 flex flex-col justify-between space-y-3">
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5">
                   <Layers className="h-4 w-4 text-[#38BDF8]" />
-                  <h3 className="font-display text-sm font-bold text-[#F5FAFA]">
+                  <h3 className="font-display text-sm font-bold text-[#F5F5F3]">
                     Hypothetical Before / After Comparison
                   </h3>
                 </div>
-                <span className="rounded-md border border-[#FFB547]/35 bg-[#FFB547]/12 px-2 py-0.5 text-[10px] font-semibold text-[#FFD085]">
+                <span className="rounded-md border border-[#FFB547]/40 bg-[#2E281C] px-2 py-0.5 text-[10px] font-semibold text-[#FFD085]">
                   Indicative Model Only
                 </span>
               </div>
@@ -626,7 +626,7 @@ export default function RoadAuditSection({ analytics, filteredSegments }) {
                 aria-label="Choose hypothetical engineering scenario"
                 value={selectedTreatmentId}
                 onChange={(e) => setSelectedTreatmentId(e.target.value)}
-                className="st-focus-ring w-full rounded-xl border border-white/14 bg-[#03141B] px-3 py-2 text-xs text-[#F5FAFA] cursor-pointer"
+                className="st-focus-ring w-full rounded-xl border border-[#484A4E] bg-[#27282B] px-3 py-2 text-xs text-[#F5F5F3] cursor-pointer"
               >
                 {HYPOTHETICAL_TREATMENTS.map((t) => (
                   <option key={t.id} value={t.id}>
@@ -636,31 +636,31 @@ export default function RoadAuditSection({ analytics, filteredSegments }) {
               </select>
 
               <div className="grid grid-cols-2 gap-2.5 tabular-nums">
-                <div className="rounded-xl border border-white/8 bg-[#03161D]/80 p-3">
-                  <div className="text-[10px] text-[#8FA8AE]">Current Modelled Speed</div>
+                <div className="rounded-xl border border-[#393A3D] bg-[#232426] p-3">
+                  <div className="text-[10px] text-[#A1A5AC]">Current Modelled Speed</div>
                   <div className="mt-1 font-display text-lg font-extrabold text-[#38BDF8]">
                     {baselineOpSpeed !== null ? `${baselineOpSpeed} km/h` : 'Unavailable'}
                   </div>
-                  <div className="text-[10px] text-[#7D989F]">Baseline screening</div>
+                  <div className="text-[10px] text-[#797D84]">Baseline screening</div>
                 </div>
-                <div className="rounded-xl border border-[#5DF2BC]/25 bg-[#03161D]/80 p-3">
-                  <div className="text-[10px] text-[#5DF2BC]">Hypothetical After Speed</div>
-                  <div className="mt-1 font-display text-lg font-extrabold text-[#5DF2BC]">
+                <div className="rounded-xl border border-[#32D296]/35 bg-[#232426] p-3">
+                  <div className="text-[10px] text-[#32D296]">Hypothetical After Speed</div>
+                  <div className="mt-1 font-display text-lg font-extrabold text-[#32D296]">
                     {indicativeAfterSpeed !== null ? `~${indicativeAfterSpeed} km/h` : 'Unavailable'}
                   </div>
-                  <div className="text-[10px] text-[#9BB3B9]">
+                  <div className="text-[10px] text-[#A1A5AC]">
                     Indicative ({selectedTreatment.indicativeOperatingSpeedDeltaKmh} km/h)
                   </div>
                 </div>
               </div>
 
-              <p className="text-[11px] leading-relaxed text-[#B7CCD1]">
-                <strong className="text-[#E2EEF0]">Engineering note:</strong>{' '}
+              <p className="text-[11px] leading-relaxed text-[#B8BBC0]">
+                <strong className="text-[#E3E4E5]">Engineering note:</strong>{' '}
                 {selectedTreatment.indicativeSightMarginNote} ({selectedTreatment.estimatedScope}).
               </p>
             </div>
 
-            <div className="flex items-start gap-2 rounded-xl border border-[#FFB547]/30 bg-[#FFB547]/[0.08] px-3 py-2 text-[11px] text-[#FFE2B3]">
+            <div className="flex items-start gap-2 rounded-xl border border-[#FFB547]/35 bg-[#2E281C] px-3 py-2 text-[11px] text-[#FFE2B3]">
               <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#FFB547]" />
               <span>
                 Modelled scenarios are indicative engineering estimates and do not establish actual
@@ -672,13 +672,13 @@ export default function RoadAuditSection({ analytics, filteredSegments }) {
       )}
 
       {/* Existing Assessments Register with Role-Gated Approve / Reject */}
-      <section className="rounded-2xl border border-white/10 bg-[#05202A]/90 p-4 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/8 pb-3">
+      <section className="rounded-2xl border border-[#393A3D] bg-[#2B2C2F] p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#393A3D] pb-3">
           <div>
-            <h3 className="font-display text-sm font-bold text-[#F5FAFA]">
+            <h3 className="font-display text-sm font-bold text-[#F5F5F3]">
               Road Design Assessments Register · {corridor.code}
             </h3>
-            <p className="text-[11px] text-[#8FA8AE]">
+            <p className="text-[11px] text-[#A1A5AC]">
               Shows actual assessment IDs, review statuses, evidence gaps, and role-gated approval
               controls (enforced server-side).
             </p>
@@ -687,7 +687,7 @@ export default function RoadAuditSection({ analytics, filteredSegments }) {
             <button
               type="button"
               onClick={() => setAuthModalOpen(true)}
-              className="st-interactive st-focus-ring inline-flex items-center gap-1.5 rounded-lg border border-white/14 bg-[#03161D] px-2.5 py-1.5 text-[11px] font-semibold text-[#CFE0E4] hover:border-[#5DF2BC]/45 hover:text-[#5DF2BC] cursor-pointer"
+              className="st-interactive st-focus-ring inline-flex items-center gap-1.5 rounded-lg border border-[#484A4E] bg-[#232426] px-2.5 py-1.5 text-[11px] font-semibold text-[#E3E4E5] hover:border-[#C2F75B]/55 hover:text-[#C2F75B] cursor-pointer"
             >
               <Lock className="h-3 w-3 text-[#FFB547]" />
               <span>Sign in as Engineer / Reviewer to Approve</span>
@@ -699,12 +699,12 @@ export default function RoadAuditSection({ analytics, filteredSegments }) {
           {assessments.map((item) => (
             <div
               key={item.id}
-              className="rounded-xl border border-white/10 bg-[#03161D]/78 p-4 space-y-2.5"
+              className="rounded-xl border border-[#393A3D] bg-[#232426] p-4 space-y-2.5"
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-[10.5px] text-[#8FA8AE]">{item.id}</span>
+                    <span className="font-mono text-[10.5px] text-[#A1A5AC]">{item.id}</span>
                     <span
                       className={`rounded-md border px-2 py-0.5 text-[10px] font-bold uppercase ${
                         STATUS_BADGE[item.status] || STATUS_BADGE.DRAFT
@@ -714,8 +714,8 @@ export default function RoadAuditSection({ analytics, filteredSegments }) {
                     </span>
                     <DataProvenanceBadge state={item.provenance || 'UI_PREVIEW_DEMO'} compact />
                   </div>
-                  <h4 className="font-display text-sm font-bold text-[#F5FAFA]">{item.title}</h4>
-                  <p className="text-[11px] text-[#B7CCD1]">
+                  <h4 className="font-display text-sm font-bold text-[#F5F5F3]">{item.title}</h4>
+                  <p className="text-[11px] text-[#B8BBC0]">
                     Seg {item.segmentNumber} · {item.alignmentSummary} · DEM Terrain Proxy:{' '}
                     <span className="text-[#FFE2B3] font-semibold">
                       {item.estimatedTerrainGradientPct}% (estimated)
@@ -728,7 +728,7 @@ export default function RoadAuditSection({ analytics, filteredSegments }) {
                   <button
                     type="button"
                     onClick={() => handleRequestInspection(item.id)}
-                    className="st-interactive st-focus-ring inline-flex items-center gap-1 rounded-lg border border-white/14 bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-semibold text-[#D6E6EA] hover:border-[#38BDF8]/45 hover:text-[#7DD3FC] cursor-pointer"
+                    className="st-interactive st-focus-ring inline-flex items-center gap-1 rounded-lg border border-[#484A4E] bg-[#2B2C2F] px-2.5 py-1.5 text-[11px] font-semibold text-[#E3E4E5] hover:border-[#38BDF8]/50 hover:text-[#7DD3FC] cursor-pointer"
                   >
                     <ClipboardCheck className="h-3.5 w-3.5" />
                     <span>Request Field Inspection</span>
@@ -745,8 +745,8 @@ export default function RoadAuditSection({ analytics, filteredSegments }) {
                     onClick={() => handleReviewDecision(item.id, 'APPROVED')}
                     className={`st-focus-ring inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold ${
                       canReview
-                        ? 'border-[#5DF2BC]/45 bg-[#5DF2BC]/14 text-[#5DF2BC] hover:bg-[#5DF2BC]/22 cursor-pointer'
-                        : 'border-white/10 bg-white/[0.02] text-[#6B868E] cursor-not-allowed'
+                        ? 'border-[#32D296]/45 bg-[#1C2D27] text-[#32D296] hover:bg-[#223931] cursor-pointer'
+                        : 'border-[#393A3D] bg-[#1C1D1F] text-[#797D84] cursor-not-allowed'
                     }`}
                   >
                     {canReview ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Lock className="h-3 w-3" />}
@@ -764,8 +764,8 @@ export default function RoadAuditSection({ analytics, filteredSegments }) {
                     onClick={() => handleReviewDecision(item.id, 'REJECTED')}
                     className={`st-focus-ring inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold ${
                       canReview
-                        ? 'border-[#FF4D61]/45 bg-[#FF4D61]/14 text-[#FF8C97] hover:bg-[#FF4D61]/22 cursor-pointer'
-                        : 'border-white/10 bg-white/[0.02] text-[#6B868E] cursor-not-allowed'
+                        ? 'border-[#FF5267]/45 bg-[#2F1D21] text-[#FFA3AE] hover:bg-[#3B2328] cursor-pointer'
+                        : 'border-[#393A3D] bg-[#1C1D1F] text-[#797D84] cursor-not-allowed'
                     }`}
                   >
                     {canReview ? <XCircle className="h-3.5 w-3.5" /> : <Lock className="h-3 w-3" />}
@@ -774,14 +774,14 @@ export default function RoadAuditSection({ analytics, filteredSegments }) {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 gap-2 border-t border-white/8 pt-2.5 md:grid-cols-2 text-[11px]">
+              <div className="grid grid-cols-1 gap-2 border-t border-[#393A3D] pt-2.5 md:grid-cols-2 text-[11px]">
                 <div>
                   <span className="font-semibold text-[#FFB547]">Width / Narrowing Evidence: </span>
-                  <span className="text-[#B7CCD1]">{item.widthShoulderEvidence}</span>
+                  <span className="text-[#B8BBC0]">{item.widthShoulderEvidence}</span>
                 </div>
                 <div>
-                  <span className="font-semibold text-[#5DF2BC]">Recommended Improvements: </span>
-                  <span className="text-[#B7CCD1]">
+                  <span className="font-semibold text-[#C2F75B]">Recommended Improvements: </span>
+                  <span className="text-[#B8BBC0]">
                     {(item.recommendedImprovements || []).join(' · ')}
                   </span>
                 </div>
@@ -790,8 +790,8 @@ export default function RoadAuditSection({ analytics, filteredSegments }) {
           ))}
         </div>
 
-        <div className="flex items-start gap-2 rounded-xl border border-white/8 bg-[#03161D]/60 px-3 py-2 text-[11px] text-[#9BB3B9]">
-          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#5DF2BC]" />
+        <div className="flex items-start gap-2 rounded-xl border border-[#393A3D] bg-[#232426] px-3 py-2 text-[11px] text-[#B8BBC0]">
+          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#C2F75B]" />
           <span>
             Role-gated Approve and Reject actions are protected both visually in the UI and
             authoritatively on the SpeedTwin V10 backend via Bearer JWT role checks.

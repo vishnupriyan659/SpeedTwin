@@ -103,15 +103,15 @@ export default function EvidenceVerificationSection({ reportContext }) {
     <div className="h-full overflow-y-auto px-4 py-5 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-6xl space-y-6">
         {/* Header + Primary Field Checklist CTA */}
-        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between border-b border-white/10 pb-4">
+        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between border-b border-[#393A3D] pb-4">
           <div>
-            <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#5DF2BC]">
+            <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#C2F75B]">
               Evidence Completeness &amp; Field Verification
             </div>
-            <h2 className="mt-1 font-display text-2xl font-bold text-white">
+            <h2 className="mt-1 font-display text-2xl font-bold text-[#F5F5F3]">
               Verification Readiness — {corridor.code}
             </h2>
-            <p className="mt-1 text-xs text-[#9AB8C0]">
+            <p className="mt-1 text-xs text-[#B8BBC0]">
               Review available screening attributes, unverified posted speed limits, and missing
               field surveys before relying on corridor outputs for engineering design or enforcement.
             </p>
@@ -120,7 +120,7 @@ export default function EvidenceVerificationSection({ reportContext }) {
           <button
             type="button"
             onClick={handleGenerateChecklist}
-            className="st-interactive st-focus-ring inline-flex items-center justify-center gap-2 rounded-xl bg-[#35DFC0] px-4 py-2.5 font-display text-xs font-extrabold text-[#031C24] hover:bg-[#5EF0D3] shrink-0 cursor-pointer"
+            className="st-interactive st-focus-ring inline-flex items-center justify-center gap-2 rounded-xl bg-[#C2F75B] px-4 py-2.5 font-display text-xs font-extrabold text-[#151A0E] hover:bg-[#D0FF79] active:bg-[#AFE342] shrink-0 cursor-pointer"
           >
             <ClipboardCheck className="h-4 w-4" />
             <span>Generate Field Checklist</span>
@@ -133,30 +133,30 @@ export default function EvidenceVerificationSection({ reportContext }) {
             initial={reducedMotion ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={reducedMotion ? { duration: 0 } : { duration: 0.34, delay: 0, ease: MOTION_EASE.gentle }}
-            className="rounded-2xl border border-white/10 bg-[#06222C]/90 p-3.5"
+            className="rounded-2xl border border-[#393A3D] bg-[#2B2C2F] p-3.5"
           >
-            <div className="text-[10px] font-bold uppercase tracking-wider text-[#5DF2BC]">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-[#C2F75B]">
               Preliminary Screening
             </div>
-            <div className="mt-1 font-mono text-xl font-bold text-white tabular-nums">
+            <div className="mt-1 font-mono text-xl font-bold text-[#F5F5F3] tabular-nums">
               <AnimatedNumber value={metrics.total} duration={560} animateOnMount />
             </div>
-            <div className="text-[10.5px] text-[#8EB0B8]">Corridor segments screened</div>
+            <div className="text-[10.5px] text-[#A1A5AC]">Corridor segments screened</div>
           </motion.div>
 
           <motion.div
             initial={reducedMotion ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={reducedMotion ? { duration: 0 } : { duration: 0.34, delay: 0.04, ease: MOTION_EASE.gentle }}
-            className="rounded-2xl border border-amber-400/25 bg-amber-500/10 p-3.5"
+            className="rounded-2xl border border-[#FFB547]/40 bg-[#2E281C] p-3.5"
           >
-            <div className="text-[10px] font-bold uppercase tracking-wider text-amber-300">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-[#FFB547]">
               Field Verification Req.
             </div>
-            <div className="mt-1 font-mono text-xl font-bold text-amber-100 tabular-nums">
+            <div className="mt-1 font-mono text-xl font-bold text-[#FFE2B3] tabular-nums">
               <AnimatedNumber value={metrics.fieldVerifyCount} duration={560} animateOnMount />
             </div>
-            <div className="text-[10.5px] text-amber-200/80">
+            <div className="text-[10.5px] text-[#FFD085]">
               {metrics.unverifiedPostedCount} missing posted limits
             </div>
           </motion.div>
@@ -165,43 +165,43 @@ export default function EvidenceVerificationSection({ reportContext }) {
             initial={reducedMotion ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={reducedMotion ? { duration: 0 } : { duration: 0.34, delay: 0.08, ease: MOTION_EASE.gentle }}
-            className="rounded-2xl border border-emerald-400/20 bg-emerald-500/8 p-3.5"
+            className="rounded-2xl border border-[#32D296]/40 bg-[#1C2D27] p-3.5"
           >
-            <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-[#32D296]">
               Recorded Posted Limit
             </div>
-            <div className="mt-1 font-mono text-xl font-bold text-white tabular-nums">
+            <div className="mt-1 font-mono text-xl font-bold text-[#F5F5F3] tabular-nums">
               <AnimatedNumber value={metrics.verifiedPostedCount} duration={560} animateOnMount />
             </div>
-            <div className="text-[10.5px] text-[#8EB0B8]">Preview screening attribute</div>
+            <div className="text-[10.5px] text-[#B8BBC0]">Preview screening attribute</div>
           </motion.div>
 
           <motion.div
             initial={reducedMotion ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={reducedMotion ? { duration: 0 } : { duration: 0.34, delay: 0.12, ease: MOTION_EASE.gentle }}
-            className="rounded-2xl border border-slate-400/20 bg-white/[0.04] p-3.5"
+            className="rounded-2xl border border-[#484A4E] bg-[#2B2C2F] p-3.5"
           >
-            <div className="text-[10px] font-bold uppercase tracking-wider text-slate-300">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-[#98A2B3]">
               Unassessed / Sparse
             </div>
-            <div className="mt-1 font-mono text-xl font-bold text-white tabular-nums">
+            <div className="mt-1 font-mono text-xl font-bold text-[#F5F5F3] tabular-nums">
               <AnimatedNumber value={metrics.unassessedCount} duration={560} animateOnMount />
             </div>
-            <div className="text-[10.5px] text-[#8EB0B8]">Insufficient attributes</div>
+            <div className="text-[10.5px] text-[#A1A5AC]">Insufficient attributes</div>
           </motion.div>
 
           <motion.div
             initial={reducedMotion ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={reducedMotion ? { duration: 0 } : { duration: 0.34, delay: 0.16, ease: MOTION_EASE.gentle }}
-            className="rounded-2xl border border-white/10 bg-[#041820] p-3.5 col-span-2 lg:col-span-1"
+            className="rounded-2xl border border-[#393A3D] bg-[#232426] p-3.5 col-span-2 lg:col-span-1"
           >
-            <div className="text-[10px] font-bold uppercase tracking-wider text-[#9AB8C0]">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-[#A1A5AC]">
               Field Audit Surveys
             </div>
-            <div className="mt-1 text-sm font-bold text-amber-200">Unavailable</div>
-            <div className="text-[10.5px] text-[#7FA2AB]">Signage, markings &amp; crash logs</div>
+            <div className="mt-1 text-sm font-bold text-[#FFE2B3]">Unavailable</div>
+            <div className="text-[10.5px] text-[#A1A5AC]">Signage, markings &amp; crash logs</div>
           </motion.div>
         </div>
 
@@ -232,26 +232,26 @@ export default function EvidenceVerificationSection({ reportContext }) {
           ].map((card) => (
             <div
               key={card.title}
-              className="st-interactive-card rounded-2xl border border-white/10 bg-[#06222C]/85 p-4 space-y-1.5"
+              className="st-interactive-card rounded-2xl border border-[#393A3D] bg-[#2B2C2F] p-4 space-y-1.5"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold text-white">{card.title}</span>
+                <span className="text-xs font-bold text-[#F5F5F3]">{card.title}</span>
                 {card.tone === 'available' ? (
-                  <CheckCircle2 className="h-4 w-4 text-[#35DFC0] shrink-0" />
+                  <CheckCircle2 className="h-4 w-4 text-[#32D296] shrink-0" />
                 ) : card.tone === 'unavailable' ? (
-                  <FileWarning className="h-4 w-4 text-amber-400 shrink-0" />
+                  <FileWarning className="h-4 w-4 text-[#FFB547] shrink-0" />
                 ) : (
-                  <ShieldAlert className="h-4 w-4 text-slate-400 shrink-0" />
+                  <ShieldAlert className="h-4 w-4 text-[#98A2B3] shrink-0" />
                 )}
               </div>
               <div
                 className={`text-[11px] font-semibold ${
-                  card.tone === 'available' ? 'text-[#5DF2BC]' : 'text-amber-200'
+                  card.tone === 'available' ? 'text-[#32D296]' : 'text-[#FFE2B3]'
                 }`}
               >
                 {card.status}
               </div>
-              <p className="text-[11px] leading-relaxed text-[#9AB8C0]">{card.detail}</p>
+              <p className="text-[11px] leading-relaxed text-[#B8BBC0]">{card.detail}</p>
             </div>
           ))}
         </div>
@@ -266,8 +266,8 @@ export default function EvidenceVerificationSection({ reportContext }) {
                 onClick={() => setFilterMode(opt.id)}
                 className={`st-interactive rounded-xl border px-3 py-1.5 text-[11px] font-semibold cursor-pointer ${
                   filterMode === opt.id
-                    ? 'border-[#35DFC0]/45 bg-[#0C3542] text-[#5DF2BC]'
-                    : 'border-white/10 bg-white/[0.03] text-[#9AB8C0] hover:text-white'
+                    ? 'border-[#C2F75B]/50 bg-[#303925] text-[#C2F75B]'
+                    : 'border-[#393A3D] bg-[#232426] text-[#B8BBC0] hover:border-[#484A4E] hover:text-[#F5F5F3]'
                 }`}
               >
                 {opt.label}
@@ -276,23 +276,23 @@ export default function EvidenceVerificationSection({ reportContext }) {
           </div>
 
           <div className="relative w-full sm:w-64">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#6D8F98]" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#797D84]" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search segment # or context..."
-              className="w-full rounded-xl border border-white/12 bg-[#072631] pl-8 pr-3 py-1.5 text-xs text-white placeholder-[#6D8F98] focus:border-[#35DFC0] focus:outline-none"
+              className="w-full rounded-xl border border-[#484A4E] bg-[#27282B] pl-8 pr-3 py-1.5 text-xs text-[#F5F5F3] placeholder-[#797D84] focus:border-[#C2F75B] focus:outline-none"
             />
           </div>
         </div>
 
         {/* Segment Evidence Register Table */}
-        <div className="rounded-2xl border border-white/10 bg-[#06222C]/90 overflow-hidden">
+        <div className="rounded-2xl border border-[#393A3D] bg-[#2B2C2F] overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-white/10 bg-[#041820] text-[10.5px] uppercase tracking-wider text-[#8EB0B8]">
+                <tr className="border-b border-[#393A3D] bg-[#232426] text-[10.5px] uppercase tracking-wider text-[#A1A5AC]">
                   <th className="px-4 py-2.5">Segment</th>
                   <th className="px-4 py-2.5">Chainage</th>
                   <th className="px-4 py-2.5">Context</th>
@@ -302,28 +302,28 @@ export default function EvidenceVerificationSection({ reportContext }) {
                   <th className="px-4 py-2.5 text-right">Map Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/8">
+              <tbody className="divide-y divide-[#393A3D]">
                 {filteredSegments.map((seg) => {
                   const needsVerify =
                     seg.decision === 'VERIFY_FIRST' ||
                     seg.recordedPostedLimitKmh === null ||
                     seg.evidenceCompletenessPct < 65;
                   return (
-                    <tr key={seg.id} className="hover:bg-white/[0.03]">
-                      <td className="px-4 py-2.5 font-mono font-bold text-[#5DF2BC]">
+                    <tr key={seg.id} className="hover:bg-[#323336]">
+                      <td className="px-4 py-2.5 font-mono font-bold text-[#C2F75B]">
                         #{seg.segmentNumber}
                       </td>
-                      <td className="px-4 py-2.5 font-mono text-[#C8DCE1]">
+                      <td className="px-4 py-2.5 font-mono text-[#B8BBC0]">
                         {seg.startKm.toFixed(2)}–{seg.endKm.toFixed(2)} km
                       </td>
-                      <td className="px-4 py-2.5 text-[#E5F2F5]">{seg.roadContext}</td>
+                      <td className="px-4 py-2.5 text-[#E3E4E5]">{seg.roadContext}</td>
                       <td className="px-4 py-2.5">
                         {seg.recordedPostedLimitKmh !== null ? (
-                          <span className="font-mono font-semibold text-[#5DF2BC]">
+                          <span className="font-mono font-semibold text-[#32D296]">
                             {seg.recordedPostedLimitKmh} km/h
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 rounded border border-amber-400/30 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-amber-200">
+                          <span className="inline-flex items-center gap-1 rounded border border-[#FFB547]/40 bg-[#2E281C] px-1.5 py-0.5 text-[10px] font-semibold text-[#FFE2B3]">
                             <AlertTriangle className="h-3 w-3" />
                             Unverified
                           </span>
@@ -331,21 +331,21 @@ export default function EvidenceVerificationSection({ reportContext }) {
                       </td>
                       <td className="px-4 py-2.5">
                         <div className="flex items-center gap-2">
-                          <div className="h-1.5 w-16 rounded-full bg-white/10 overflow-hidden">
+                          <div className="h-1.5 w-16 rounded-full bg-[#393A3D] overflow-hidden">
                             <div
                               className="h-full rounded-full"
                               style={{
                                 width: `${seg.evidenceCompletenessPct}%`,
                                 backgroundColor:
                                   seg.evidenceCompletenessPct >= 75
-                                    ? '#35DFC0'
+                                    ? '#32D296'
                                     : seg.evidenceCompletenessPct >= 55
-                                      ? '#F59E0B'
-                                      : '#E11D48',
+                                      ? '#FFB547'
+                                      : '#FF5267',
                               }}
                             />
                           </div>
-                          <span className="font-mono text-[11px] text-[#D8EAEE]">
+                          <span className="font-mono text-[11px] text-[#E3E4E5]">
                             {seg.evidenceCompletenessPct}%
                           </span>
                         </div>
@@ -353,13 +353,13 @@ export default function EvidenceVerificationSection({ reportContext }) {
                       <td className="px-4 py-2.5">
                         <span
                           className={`inline-flex items-center gap-1.5 text-[11px] font-semibold ${
-                            needsVerify ? 'text-amber-200' : 'text-[#A3D9CD]'
+                            needsVerify ? 'text-[#FFE2B3]' : 'text-[#32D296]'
                           }`}
                         >
                           <span
                             className="h-2 w-2 rounded-full"
                             style={{
-                              backgroundColor: DECISION_META[seg.decision]?.color || '#64748B',
+                              backgroundColor: DECISION_META[seg.decision]?.color || '#98A2B3',
                             }}
                           />
                           {seg.verificationStatus ||
@@ -370,7 +370,7 @@ export default function EvidenceVerificationSection({ reportContext }) {
                         <button
                           type="button"
                           onClick={() => openCorridorInOverview(corridor.id, seg.id)}
-                          className="st-interactive st-focus-ring inline-flex items-center gap-1 rounded-lg border border-white/14 bg-white/5 px-2.5 py-1 text-[11px] font-semibold text-[#D8EAEE] hover:border-[#35DFC0]/40 hover:text-[#5DF2BC] cursor-pointer"
+                          className="st-interactive st-focus-ring inline-flex items-center gap-1 rounded-lg border border-[#484A4E] bg-[#232426] px-2.5 py-1 text-[11px] font-semibold text-[#E3E4E5] hover:border-[#C2F75B]/50 hover:text-[#C2F75B] cursor-pointer"
                         >
                           <MapPin className="h-3 w-3" />
                           <span>Locate in Overview</span>
@@ -382,7 +382,7 @@ export default function EvidenceVerificationSection({ reportContext }) {
                 })}
                 {filteredSegments.length === 0 && (
                   <tr>
-                    <td colSpan={7} className="px-4 py-8 text-center text-[#8EB0B8]">
+                    <td colSpan={7} className="px-4 py-8 text-center text-[#A1A5AC]">
                       No corridor segments match this evidence filter.
                     </td>
                   </tr>

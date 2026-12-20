@@ -190,7 +190,7 @@ export default function StrategyCorridorMap({
         !highlightedCategoryId || segDrafts.some((d) => d.categoryId === highlightedCategoryId);
       const dimmedBySelection = hasSelection && seg.id !== selectedSegmentId;
       const dimmedByCat = Boolean(highlightedCategoryId && !matchesHighlightCat);
-      const baseRiskColor = DECISION_META[seg.decision]?.color || '#A3AAB8';
+      const baseRiskColor = DECISION_META[seg.decision]?.color || '#98A2B3';
       return {
         type: 'Feature',
         id: featureId,
@@ -479,12 +479,12 @@ export default function StrategyCorridorMap({
               'school',
               '#FFB547',
               'hospital',
-              '#FF4D61',
+              '#FF5267',
               'junction',
-              '#35E5AA',
+              '#32D296',
               '#38BDF8',
             ],
-            'circle-stroke-color': '#031B23',
+            'circle-stroke-color': '#171819',
             'circle-stroke-width': 1.4,
           },
         });
@@ -520,7 +520,7 @@ export default function StrategyCorridorMap({
           paint: {
             'circle-radius': 5.5,
             'circle-color': ['get', 'color'],
-            'circle-stroke-color': '#031B23',
+            'circle-stroke-color': '#171819',
             'circle-stroke-width': 2,
           },
         });
@@ -870,17 +870,17 @@ export default function StrategyCorridorMap({
       : null;
 
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#05202A]/92">
+    <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-[#393A3D] bg-[#2B2C2F]">
       {/* Map Header Bar: Existing vs Proposed Toggle + Street/Satellite Toggle */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-3.5 py-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#393A3D] px-3.5 py-2.5">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <h3 className="font-display text-sm font-bold text-[#F5FAFA] truncate">{title}</h3>
-            <span className="text-[11px] text-[#8FA8AE] tabular-nums whitespace-nowrap">
+            <h3 className="font-display text-sm font-bold text-[#F5F5F3] truncate">{title}</h3>
+            <span className="text-[11px] text-[#A1A5AC] tabular-nums whitespace-nowrap">
               {strategyData?.corridor?.code} · {corridorDrafts.length} drafted
             </span>
           </div>
-          <p className="text-[10.5px] text-[#8FA8AE]">
+          <p className="text-[10.5px] text-[#A1A5AC]">
             Solid line: existing risk classification · Dashed overlay: proposed intervention draft
           </p>
         </div>
@@ -890,7 +890,7 @@ export default function StrategyCorridorMap({
           <div
             role="group"
             aria-label="Toggle existing conditions or proposed interventions"
-            className="flex items-center gap-0.5 rounded-lg border border-white/10 bg-[#03161D] p-0.5"
+            className="flex items-center gap-0.5 rounded-lg border border-[#393A3D] bg-[#232426] p-0.5"
           >
             {[
               { id: 'existing', label: 'Existing', icon: Eye },
@@ -904,7 +904,7 @@ export default function StrategyCorridorMap({
                   type="button"
                   onClick={() => setStrategyMapLayerView(v.id)}
                   className={`st-interactive st-focus-ring inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold cursor-pointer ${
-                    active ? 'bg-[#0E3946] text-[#5DF2BC]' : 'text-[#9BB3B9] hover:text-white'
+                    active ? 'bg-[#303925] text-[#C2F75B]' : 'text-[#B8BBC0] hover:text-[#F5F5F3]'
                   }`}
                 >
                   <Icon className="h-3 w-3" />
@@ -915,7 +915,7 @@ export default function StrategyCorridorMap({
           </div>
 
           {/* Street / Satellite Switcher */}
-          <div className="flex items-center gap-0.5 rounded-lg border border-white/10 bg-[#03161D] p-0.5">
+          <div className="flex items-center gap-0.5 rounded-lg border border-[#393A3D] bg-[#232426] p-0.5">
             {[
               { id: 'street', label: 'Street', icon: MapIcon },
               { id: 'satellite', label: 'Satellite', icon: Satellite },
@@ -928,7 +928,7 @@ export default function StrategyCorridorMap({
                   type="button"
                   onClick={() => setStrategyMapMode(m.id)}
                   className={`st-interactive st-focus-ring inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold cursor-pointer ${
-                    active ? 'bg-[#0E3946] text-[#5DF2BC]' : 'text-[#9BB3B9] hover:text-white'
+                    active ? 'bg-[#303925] text-[#C2F75B]' : 'text-[#B8BBC0] hover:text-[#F5F5F3]'
                   }`}
                 >
                   <Icon className="h-3 w-3" />
@@ -945,14 +945,14 @@ export default function StrategyCorridorMap({
         <div ref={containerRef} className="h-full w-full" />
 
         {!mapReady && (
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-[#041B23]/20 text-xs font-medium text-[#031B23]">
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-[#171819]/15 text-xs font-medium text-[#171819]">
             Initialising Strategy geospatial workspace…
           </div>
         )}
 
         {/* Floating Geographical Tooltip / Selection Card */}
         {activeSegment && (
-          <div className="pointer-events-none absolute left-3 top-3 z-10 max-w-[290px] rounded-xl border border-white/16 bg-[#031B23]/95 px-3 py-2.5 text-xs text-[#F5FAFA] shadow-xl backdrop-blur-md">
+          <div className="pointer-events-none absolute left-3 top-3 z-10 max-w-[290px] rounded-xl border border-[#484A4E] bg-[#171819] px-3 py-2.5 text-xs text-[#F5F5F3] shadow-xl">
             <div className="flex items-center justify-between gap-2">
               <span className="font-display font-bold tabular-nums">
                 Segment {activeSegment.segmentNumber}
@@ -964,18 +964,18 @@ export default function StrategyCorridorMap({
                 {DECISION_META[activeSegment.decision]?.label}
               </span>
             </div>
-            <div className="mt-0.5 truncate text-[11px] text-[#B7CCD1]">
+            <div className="mt-0.5 truncate text-[11px] text-[#B8BBC0]">
               {activeSegment.roadContext} · {activeSegment.startKm.toFixed(2)}–
               {activeSegment.endKm.toFixed(2)} km
             </div>
 
             {previewConcept && showProposals && (
-              <div className="mt-2 flex items-center gap-2 rounded-lg border border-dashed border-[#38BDF8]/60 bg-[#38BDF8]/10 px-2 py-1.5 text-[11px] text-[#E6F4FA]">
+              <div className="mt-2 flex items-center gap-2 rounded-lg border border-dashed border-[#38BDF8]/60 bg-[#1E2A32] px-2 py-1.5 text-[11px] text-[#E3E4E5]">
                 <span style={{ color: previewConcept.categoryColor }}>
                   <CategoryIcon categoryId={previewConcept.categoryId} className="h-3.5 w-3.5" />
                 </span>
                 <div className="min-w-0">
-                  <div className="text-[9.5px] uppercase tracking-wider text-[#9BD8F8]">
+                  <div className="text-[9.5px] uppercase tracking-wider text-[#38BDF8]">
                     Previewing concept
                   </div>
                   <div className="truncate font-semibold">{previewConcept.title}</div>
@@ -984,8 +984,8 @@ export default function StrategyCorridorMap({
             )}
 
             {activeSegDrafts.length > 0 && showProposals && (
-              <div className="mt-2 space-y-1 border-t border-white/10 pt-1.5">
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-[#8FA8AE]">
+              <div className="mt-2 space-y-1 border-t border-[#393A3D] pt-1.5">
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-[#A1A5AC]">
                   Proposed Drafts ({activeSegDrafts.length})
                 </div>
                 {activeSegDrafts.slice(0, 3).map((d) => {
@@ -999,9 +999,9 @@ export default function StrategyCorridorMap({
                         <span style={{ color: cat?.color }}>
                           <CategoryIcon categoryId={d.categoryId} className="h-3 w-3 shrink-0" />
                         </span>
-                        <span className="truncate text-[#E2EEF0]">{d.title}</span>
+                        <span className="truncate text-[#E3E4E5]">{d.title}</span>
                       </span>
-                      <span className="shrink-0 text-[10px] text-[#9BB3B9] tabular-nums">
+                      <span className="shrink-0 text-[10px] text-[#B8BBC0] tabular-nums">
                         {formatINRCompact(d.indicativeCostINR, 'Unpriced')}
                       </span>
                     </div>
@@ -1018,7 +1018,7 @@ export default function StrategyCorridorMap({
             type="button"
             onClick={() => mapRef.current?.zoomIn({ duration: reducedMotion ? 0 : 220 })}
             aria-label="Zoom in map"
-            className="st-interactive st-focus-ring flex h-8 w-8 items-center justify-center rounded-lg border border-white/16 bg-[#031B23]/92 text-[#E3EFF2] shadow-md hover:text-[#5DF2BC] cursor-pointer"
+            className="st-interactive st-focus-ring flex h-8 w-8 items-center justify-center rounded-lg border border-[#484A4E] bg-[#232426] text-[#E3E4E5] shadow-md hover:border-[#C2F75B]/50 hover:text-[#C2F75B] cursor-pointer"
           >
             <Plus className="h-3.5 w-3.5" />
           </button>
@@ -1026,7 +1026,7 @@ export default function StrategyCorridorMap({
             type="button"
             onClick={() => mapRef.current?.zoomOut({ duration: reducedMotion ? 0 : 220 })}
             aria-label="Zoom out map"
-            className="st-interactive st-focus-ring flex h-8 w-8 items-center justify-center rounded-lg border border-white/16 bg-[#031B23]/92 text-[#E3EFF2] shadow-md hover:text-[#5DF2BC] cursor-pointer"
+            className="st-interactive st-focus-ring flex h-8 w-8 items-center justify-center rounded-lg border border-[#484A4E] bg-[#232426] text-[#E3E4E5] shadow-md hover:border-[#C2F75B]/50 hover:text-[#C2F75B] cursor-pointer"
           >
             <Minus className="h-3.5 w-3.5" />
           </button>
@@ -1035,7 +1035,7 @@ export default function StrategyCorridorMap({
             onClick={() => fitCorridorBounds(true)}
             aria-label="Fit entire corridor"
             title="Fit full corridor"
-            className="st-interactive st-focus-ring flex h-8 w-8 items-center justify-center rounded-lg border border-white/16 bg-[#031B23]/92 text-[#E3EFF2] shadow-md hover:text-[#5DF2BC] cursor-pointer"
+            className="st-interactive st-focus-ring flex h-8 w-8 items-center justify-center rounded-lg border border-[#484A4E] bg-[#232426] text-[#E3E4E5] shadow-md hover:border-[#C2F75B]/50 hover:text-[#C2F75B] cursor-pointer"
           >
             <Scan className="h-3.5 w-3.5" />
           </button>
@@ -1046,7 +1046,7 @@ export default function StrategyCorridorMap({
             }
             aria-label="Reset map north"
             title="Reset north"
-            className="st-interactive st-focus-ring flex h-8 w-8 items-center justify-center rounded-lg border border-white/16 bg-[#031B23]/92 text-[#E3EFF2] shadow-md hover:text-[#5DF2BC] cursor-pointer"
+            className="st-interactive st-focus-ring flex h-8 w-8 items-center justify-center rounded-lg border border-[#484A4E] bg-[#232426] text-[#E3E4E5] shadow-md hover:border-[#C2F75B]/50 hover:text-[#C2F75B] cursor-pointer"
           >
             <Compass className="h-3.5 w-3.5" />
           </button>
@@ -1054,13 +1054,13 @@ export default function StrategyCorridorMap({
 
         {/* Discreet Satellite Retry Notification (when imagery fails; Street Map retained) */}
         {mapMode === 'satellite' && satState.error && (
-          <div className="pointer-events-auto absolute left-1/2 top-2.5 z-20 -translate-x-1/2 flex max-w-[min(420px,calc(100%-88px))] items-center gap-2 rounded-xl border border-[#FFB547]/50 bg-[#1F170B]/95 px-3 py-1.5 text-[11px] text-[#FFD89A] shadow-xl backdrop-blur-md">
+          <div className="pointer-events-auto absolute left-1/2 top-2.5 z-20 -translate-x-1/2 flex max-w-[min(420px,calc(100%-88px))] items-center gap-2 rounded-xl border border-[#FFB547]/55 bg-[#232426] px-3 py-1.5 text-[11px] text-[#F5F5F3] shadow-xl">
             <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[#FFB547]" />
             <span className="truncate">{satState.error}</span>
             <button
               type="button"
               onClick={() => setSatState((p) => ({ ...p, retrySeq: p.retrySeq + 1 }))}
-              className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#FFB547] px-2 py-0.5 text-[10.5px] font-bold text-[#1F170B] hover:bg-[#ffc670] cursor-pointer"
+              className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#FFB547] px-2 py-0.5 text-[10.5px] font-bold text-[#171819] hover:bg-[#ffc670] cursor-pointer"
             >
               <RefreshCw className="h-3 w-3" />
               <span>Retry</span>
@@ -1069,11 +1069,11 @@ export default function StrategyCorridorMap({
         )}
 
         {/* Distinct Legend Separating Existing Risk vs Proposed Categories + Imagery Attribution */}
-        <div className="pointer-events-none absolute bottom-2.5 left-2.5 right-2.5 z-10 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/14 bg-[#031B23]/90 px-2.5 py-1.5 text-[10px] text-[#D6E6EA] backdrop-blur-md">
+        <div className="pointer-events-none absolute bottom-2.5 left-2.5 right-2.5 z-10 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#484A4E] bg-[#232426] px-2.5 py-1.5 text-[10px] text-[#E3E4E5]">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="font-semibold text-[#8FA8AE] uppercase">Existing:</span>
+            <span className="font-semibold text-[#A1A5AC] uppercase">Existing:</span>
             <span className="flex items-center gap-1">
-              <span className="h-2 w-2 rounded-full bg-[#FF4D61]" />
+              <span className="h-2 w-2 rounded-full bg-[#FF5267]" />
               Priority
             </span>
             <span className="flex items-center gap-1">
@@ -1081,14 +1081,14 @@ export default function StrategyCorridorMap({
               Verify first
             </span>
             <span className="flex items-center gap-1">
-              <span className="h-2 w-2 rounded-full bg-[#35E5AA]" />
+              <span className="h-2 w-2 rounded-full bg-[#32D296]" />
               Monitor
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
             {showProposals && (
               <>
-                <span className="font-semibold text-[#8FA8AE] uppercase">Proposed (dashed):</span>
+                <span className="font-semibold text-[#A1A5AC] uppercase">Proposed (dashed):</span>
                 <span className="flex items-center gap-1">
                   <span className="h-1.5 w-3 rounded-sm bg-[#38BDF8]" />
                   Speed
@@ -1098,24 +1098,24 @@ export default function StrategyCorridorMap({
                   Design
                 </span>
                 <span className="flex items-center gap-1">
-                  <span className="h-1.5 w-3 rounded-sm bg-[#A78BFA]" />
+                  <span className="h-1.5 w-3 rounded-sm bg-[#FB923C]" />
                   Enforce
                 </span>
                 <span className="flex items-center gap-1">
-                  <span className="h-1.5 w-3 rounded-sm bg-[#D4A373]" />
+                  <span className="h-1.5 w-3 rounded-sm bg-[#FACC15]" />
                   Signage
                 </span>
                 <span className="flex items-center gap-1">
-                  <span className="h-1.5 w-3 rounded-sm bg-[#818CF8]" />
+                  <span className="h-1.5 w-3 rounded-sm bg-[#CBD5E1]" />
                   Night
                 </span>
               </>
             )}
-            <span className="hidden sm:inline h-3 w-px bg-white/14" aria-hidden="true" />
-            <span className="inline-flex items-center gap-1 text-[9.5px] text-[#9EB5BC]">
+            <span className="hidden sm:inline h-3 w-px bg-[#393A3D]" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1 text-[9.5px] text-[#A1A5AC]">
               {mapMode === 'satellite' && satState.status === 'loading' ? (
                 <>
-                  <Loader2 className="h-2.5 w-2.5 animate-spin text-[#35DFC0]" />
+                  <Loader2 className="h-2.5 w-2.5 animate-spin text-[#C2F75B]" />
                   <span>Loading satellite…</span>
                 </>
               ) : mapMode === 'satellite' && satState.status === 'loaded' && satState.attribution ? (

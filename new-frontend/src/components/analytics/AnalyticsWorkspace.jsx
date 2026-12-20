@@ -43,7 +43,7 @@ const ValidationUncertaintySection = lazy(() =>
 
 function SectionLoadingFallback() {
   return (
-    <div className="space-y-4 rounded-2xl border border-white/10 bg-[#05202A]/80 p-5">
+    <div className="space-y-4 rounded-2xl border border-[#393A3D] bg-[#2B2C2F] p-5">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[0, 1, 2, 3].map((i) => (
           <div key={i} className="st-skeleton h-16 rounded-xl" />
@@ -120,13 +120,13 @@ export default function AnalyticsWorkspace() {
   }, [compareOpen, selectedSegmentId, setAnalyticsCompareOpen, clearAnalyticsSelection]);
 
   return (
-    <div className="flex h-full w-full flex-col overflow-hidden bg-[#03171F] text-[#F5FAFA]">
+    <div className="flex h-full w-full flex-col overflow-hidden bg-[#171819] text-[#F5F5F3]">
       {/* 1. Compact Contextual Analytics Toolbar */}
-      <div className="shrink-0 border-b border-white/10 bg-[#041C25]/96 px-4 py-2.5 md:px-6">
+      <div className="shrink-0 border-b border-[#393A3D] bg-[#212224] px-4 py-2.5 md:px-6">
         <div className="mx-auto flex max-w-[1480px] flex-wrap items-center justify-between gap-3">
           {/* Left: Corridor Selector + Data Mode Context */}
           <div className="flex flex-wrap items-center gap-3 min-w-0">
-            <div className="flex items-center gap-1 rounded-xl border border-white/12 bg-[#03141B] p-1">
+            <div className="flex items-center gap-1 rounded-xl border border-[#393A3D] bg-[#1C1D1F] p-1">
               {corridors.map((c) => {
                 const active = c.id === activeCorridorId;
                 return (
@@ -136,8 +136,8 @@ export default function AnalyticsWorkspace() {
                     onClick={() => selectCorridor(c.id)}
                     className={`st-interactive st-focus-ring rounded-lg px-2.5 py-1 font-display text-xs font-bold cursor-pointer ${
                       active
-                        ? 'bg-[#0E3A47] text-[#5DF2BC]'
-                        : 'text-[#9BB3B9] hover:text-white'
+                        ? 'bg-[#C2F75B] text-[#151A0E]'
+                        : 'text-[#B8BBC0] hover:text-[#F5F5F3]'
                     }`}
                   >
                     {c.code}
@@ -146,19 +146,19 @@ export default function AnalyticsWorkspace() {
               })}
             </div>
 
-            <div className="hidden sm:block h-4 w-px bg-white/12" />
+            <div className="hidden sm:block h-4 w-px bg-[#393A3D]" />
 
             <div className="min-w-0">
               <div className="flex items-center gap-2 text-sm">
-                <h1 className="truncate font-display font-bold text-[#F5FAFA]">
+                <h1 className="truncate font-display font-bold text-[#F5F5F3]">
                   {analytics.corridor.name}
                 </h1>
-                <span className="hidden md:inline text-[#7D989F]">·</span>
-                <span className="hidden md:inline text-xs text-[#9BB3B9]">
+                <span className="hidden md:inline text-[#797D84]">·</span>
+                <span className="hidden md:inline text-xs text-[#B8BBC0]">
                   {analytics.corridor.district}
                 </span>
               </div>
-              <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-[#8FA8AE]">
+              <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-[#A1A5AC]">
                 <DataProvenanceBadge
                   state={isBackendConfigured() ? 'CONNECTED_BACKEND' : 'UI_PREVIEW_DEMO'}
                   compact
@@ -172,12 +172,12 @@ export default function AnalyticsWorkspace() {
           <div className="flex flex-wrap items-center gap-2">
             {/* Compact Filter Selects */}
             <div className="flex items-center gap-1.5">
-              <SlidersHorizontal className="hidden sm:block h-3.5 w-3.5 text-[#8FA8AE]" />
+              <SlidersHorizontal className="hidden sm:block h-3.5 w-3.5 text-[#A1A5AC]" />
               <select
                 aria-label="Filter by road context"
                 value={contextFilter}
                 onChange={(e) => setAnalyticsContextFilter(e.target.value)}
-                className="st-focus-ring rounded-lg border border-white/12 bg-[#03141B] px-2 py-1 text-[11px] font-medium text-[#E2EEF0] cursor-pointer"
+                className="st-focus-ring rounded-lg border border-[#484A4E] bg-[#27282B] px-2 py-1 text-[11px] font-medium text-[#E3E4E5] cursor-pointer"
               >
                 {SPEED_CONTEXT_FILTERS.map((f) => (
                   <option key={f.id} value={f.id}>
@@ -190,7 +190,7 @@ export default function AnalyticsWorkspace() {
                 aria-label="Filter by screening risk category"
                 value={riskFilter}
                 onChange={(e) => setAnalyticsRiskFilter(e.target.value)}
-                className="st-focus-ring rounded-lg border border-white/12 bg-[#03141B] px-2 py-1 text-[11px] font-medium text-[#E2EEF0] cursor-pointer"
+                className="st-focus-ring rounded-lg border border-[#484A4E] bg-[#27282B] px-2 py-1 text-[11px] font-medium text-[#E3E4E5] cursor-pointer"
               >
                 {RISK_FILTER_OPTIONS.map((f) => (
                   <option key={f.id} value={f.id}>
@@ -203,7 +203,7 @@ export default function AnalyticsWorkspace() {
                 <button
                   type="button"
                   onClick={resetAnalyticsFilters}
-                  className="st-interactive st-focus-ring inline-flex items-center gap-1 rounded-lg border border-[#5DF2BC]/35 bg-[#5DF2BC]/10 px-2 py-1 text-[11px] font-semibold text-[#5DF2BC] hover:bg-[#5DF2BC]/18 cursor-pointer"
+                  className="st-interactive st-focus-ring inline-flex items-center gap-1 rounded-lg border border-[#C2F75B]/45 bg-[#303925] px-2 py-1 text-[11px] font-semibold text-[#C2F75B] hover:bg-[#38442B] cursor-pointer"
                 >
                   <RotateCcw className="h-3 w-3" />
                   <span>Reset</span>
@@ -223,8 +223,8 @@ export default function AnalyticsWorkspace() {
                 }
                 className={`st-interactive st-focus-ring inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold cursor-pointer ${
                   comparedSegmentIds.length >= 2
-                    ? 'border-[#5DF2BC]/55 bg-[#5DF2BC]/14 text-[#5DF2BC] hover:bg-[#5DF2BC]/22'
-                    : 'border-white/10 bg-white/[0.03] text-[#8FA8AE] cursor-not-allowed'
+                    ? 'border-[#C2F75B]/55 bg-[#303925] text-[#C2F75B] hover:bg-[#38442B]'
+                    : 'border-[#393A3D] bg-[#27282B] text-[#797D84] cursor-not-allowed'
                 }`}
               >
                 <GitCompare className="h-3.5 w-3.5" />
@@ -235,7 +235,7 @@ export default function AnalyticsWorkspace() {
             <button
               type="button"
               onClick={() => openCorridorInOverview(activeCorridorId, selectedSegmentId)}
-              className="st-interactive st-focus-ring hidden sm:inline-flex items-center gap-1 rounded-lg border border-white/12 bg-white/[0.04] px-2.5 py-1.5 text-xs font-semibold text-[#CFE0E4] hover:border-white/25 hover:text-white cursor-pointer"
+              className="st-interactive st-focus-ring hidden sm:inline-flex items-center gap-1 rounded-lg border border-[#484A4E] bg-[#2B2C2F] px-2.5 py-1.5 text-xs font-semibold text-[#E3E4E5] hover:bg-[#393A3D] hover:text-[#F5F5F3] cursor-pointer"
             >
               <span>Inspect in Overview</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
@@ -252,7 +252,7 @@ export default function AnalyticsWorkspace() {
                   setAnalyticsSelectedSegment(topSeg.id, { focusMap: true });
                 }
               }}
-              className="st-interactive st-focus-ring inline-flex items-center gap-1.5 rounded-lg bg-[#35DFC0] px-3 py-1.5 font-display text-xs font-bold text-[#031B23] hover:bg-[#5DF2BC] cursor-pointer shadow-[0_4px_14px_rgba(53,223,192,0.22)]"
+              className="st-interactive st-focus-ring inline-flex items-center gap-1.5 rounded-lg bg-[#C2F75B] px-3 py-1.5 font-display text-xs font-bold text-[#151A0E] hover:bg-[#D0FF79] cursor-pointer shadow-[0_4px_14px_rgba(53,223,192,0.22)]"
             >
               <Crosshair className="h-3.5 w-3.5" />
               <span>Analyse Priority Finding</span>
@@ -264,7 +264,7 @@ export default function AnalyticsWorkspace() {
       {/* 2. Secondary Navigation Bar (7 Analytical Sections, Smooth Travelling Mint Indicator) */}
       <nav
         aria-label="Analytics sections"
-        className="shrink-0 border-b border-white/10 bg-[#031921]/95 px-4 md:px-6"
+        className="shrink-0 border-b border-[#393A3D] bg-[#212224] px-4 md:px-6"
       >
         <div className="mx-auto flex max-w-[1480px] items-center gap-1 overflow-x-auto st-scroll">
           {ANALYTICS_TABS.map((tab) => {
@@ -278,9 +278,9 @@ export default function AnalyticsWorkspace() {
                 className={`st-focus-ring relative shrink-0 whitespace-nowrap px-3.5 py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
                   isActive
                     ? isNight
-                      ? 'text-[#C7D2FE]'
-                      : 'text-[#F5FAFA]'
-                    : 'text-[#8FA8AE] hover:text-[#E2EEF0]'
+                    ? 'text-[#F5F5F3]'
+                      : 'text-[#F5F5F3]'
+                    : 'text-[#A1A5AC] hover:text-[#E3E4E5]'
                 }`}
               >
                 <span>{tab.label}</span>
@@ -290,8 +290,8 @@ export default function AnalyticsWorkspace() {
                     transition={reducedMotion ? { duration: 0 } : MOTION_TRANSITION.navGlide}
                     className={`absolute bottom-0 left-2 right-2 h-[2.5px] rounded-t-full ${
                       isNight
-                        ? 'bg-[#818CF8] shadow-[0_0_10px_rgba(129,140,248,0.65)]'
-                        : 'bg-[#5DF2BC] shadow-[0_0_10px_rgba(93,242,188,0.65)]'
+                        ? 'bg-[#FFB547] shadow-[0_0_10px_rgba(129,140,248,0.65)]'
+                        : 'bg-[#C2F75B] shadow-[0_0_10px_rgba(93,242,188,0.65)]'
                     }`}
                   />
                 )}

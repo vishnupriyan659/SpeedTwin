@@ -49,7 +49,7 @@ export default function SafetyOverviewSection({ analytics, filteredSegments }) {
       suffix: ' km',
       fallback: `${summary.totalDistanceKm} km`,
       sub: `${summary.segmentCount} segments`,
-      accent: 'text-[#F5FAFA]',
+      accent: 'text-[#F5F5F3]',
     },
     {
       label: 'Priority Review',
@@ -58,7 +58,7 @@ export default function SafetyOverviewSection({ analytics, filteredSegments }) {
       suffix: '',
       fallback: String(summary.decisionCounts.PRIORITY_REVIEW),
       sub: `${Math.round((summary.decisionCounts.PRIORITY_REVIEW / totalSegs) * 100)}% of corridor`,
-      accent: 'text-[#FF6B7A]',
+      accent: 'text-[#FF5267]',
     },
     {
       label: 'Verify First',
@@ -76,7 +76,7 @@ export default function SafetyOverviewSection({ analytics, filteredSegments }) {
       suffix: '%',
       fallback: 'Unavailable',
       sub: `n = ${summary.evidenceSampleCount} segments`,
-      accent: 'text-[#5DF2BC]',
+      accent: 'text-[#C2F75B]',
     },
     {
       label: 'Operating Speed',
@@ -94,7 +94,7 @@ export default function SafetyOverviewSection({ analytics, filteredSegments }) {
       suffix: ' km/h',
       fallback: formatKmh(summary.avgPreliminaryBenchmarkKmh),
       sub: `n = ${summary.benchmarkSampleCount} assigned`,
-      accent: 'text-[#35E5AA]',
+      accent: 'text-[#32D296]',
     },
     {
       label: 'Speed Differential',
@@ -106,8 +106,8 @@ export default function SafetyOverviewSection({ analytics, filteredSegments }) {
       sub: `${summary.benchmarkExceedanceCount} / ${summary.comparableBenchmarkCount} exceed`,
       accent:
         summary.avgBenchmarkDifferentialKmh !== null && summary.avgBenchmarkDifferentialKmh > 0
-          ? 'text-[#FF6B7A]'
-          : 'text-[#35E5AA]',
+          ? 'text-[#FF5267]'
+          : 'text-[#32D296]',
     },
   ];
 
@@ -118,7 +118,7 @@ export default function SafetyOverviewSection({ analytics, filteredSegments }) {
       {/* 1. Compact Horizontal Analytical Summary Strip */}
       <section
         aria-label="Corridor analytical summary metrics"
-        className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 sm:grid-cols-4 lg:grid-cols-7"
+        className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-[#393A3D] bg-[#393A3D] sm:grid-cols-4 lg:grid-cols-7"
       >
         {summaryItems.map((item, idx) => (
           <motion.div
@@ -130,9 +130,9 @@ export default function SafetyOverviewSection({ analytics, filteredSegments }) {
                 ? { duration: 0 }
                 : { duration: 0.38, delay: idx * 0.035, ease: MOTION_EASE.gentle }
             }
-            className="flex flex-col justify-between bg-[#05202A] px-3.5 py-3 tabular-nums"
+            className="flex flex-col justify-between bg-[#2B2C2F] px-3.5 py-3 tabular-nums"
           >
-            <div className="text-[10.5px] font-medium text-[#8FA8AE]">{item.label}</div>
+            <div className="text-[10.5px] font-medium text-[#A1A5AC]">{item.label}</div>
             <div className={`mt-1 font-display text-lg font-extrabold tracking-tight ${item.accent}`}>
               {typeof item.numeric === 'number' && Number.isFinite(item.numeric) ? (
                 <AnimatedNumber
@@ -147,7 +147,7 @@ export default function SafetyOverviewSection({ analytics, filteredSegments }) {
                 item.fallback
               )}
             </div>
-            <div className="mt-0.5 text-[10px] text-[#7D989F]">{item.sub}</div>
+            <div className="mt-0.5 text-[10px] text-[#A1A5AC]">{item.sub}</div>
           </motion.div>
         ))}
       </section>
@@ -175,21 +175,21 @@ export default function SafetyOverviewSection({ analytics, filteredSegments }) {
       {/* 3. Risk Distribution, Evidence Completeness & Derived Engineering Insights */}
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         {/* Risk Classification Distribution */}
-        <div className="rounded-2xl border border-white/10 bg-[#05202A]/90 p-4 lg:col-span-4">
+        <div className="rounded-2xl border border-[#393A3D] bg-[#2B2C2F] p-4 lg:col-span-4">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="font-display text-sm font-bold text-[#F5FAFA]">
+            <h3 className="font-display text-sm font-bold text-[#F5F5F3]">
               Risk Classification Distribution
             </h3>
-            <span className="text-[11px] text-[#8FA8AE] tabular-nums">
+            <span className="text-[11px] text-[#A1A5AC] tabular-nums">
               {summary.segmentCount} segments
             </span>
           </div>
-          <p className="mt-0.5 text-[11px] text-[#8FA8AE]">
+          <p className="mt-0.5 text-[11px] text-[#A1A5AC]">
             Click any category to filter Risk Intelligence
           </p>
 
           {/* Proportional stacked bar */}
-          <div className="mt-3.5 flex h-2.5 w-full overflow-hidden rounded-full bg-white/8">
+          <div className="mt-3.5 flex h-2.5 w-full overflow-hidden rounded-full bg-[#1C1D1F]">
             {riskOrder.map((key, idx) => {
               const count = summary.decisionCounts[key] || 0;
               const pct = (count / totalSegs) * 100;
@@ -232,9 +232,9 @@ export default function SafetyOverviewSection({ analytics, filteredSegments }) {
                     setAnalyticsRiskFilter(key);
                     setAnalyticsTab('risk');
                   }}
-                  className="st-interactive st-focus-ring flex w-full items-center justify-between rounded-xl border border-white/6 bg-[#03161D]/70 px-3 py-2 text-left text-xs hover:border-white/18 cursor-pointer"
+                  className="st-interactive st-focus-ring flex w-full items-center justify-between rounded-xl border border-[#393A3D] bg-[#232426] px-3 py-2 text-left text-xs hover:border-[#484A4E] hover:bg-[#323336] cursor-pointer"
                 >
-                  <span className="flex items-center gap-2 text-[#D6E6EA]">
+                  <span className="flex items-center gap-2 text-[#E3E4E5]">
                     <span
                       className="h-2.5 w-2.5 rounded-full shrink-0"
                       style={{ backgroundColor: meta.color }}
@@ -242,8 +242,8 @@ export default function SafetyOverviewSection({ analytics, filteredSegments }) {
                     <span className="font-medium">{meta.label}</span>
                   </span>
                   <span className="flex items-center gap-2">
-                    <span className="font-display font-bold text-[#F5FAFA]">{count}</span>
-                    <span className="w-9 text-right text-[11px] text-[#8FA8AE]">{pct}%</span>
+                    <span className="font-display font-bold text-[#F5F5F3]">{count}</span>
+                    <span className="w-9 text-right text-[11px] text-[#A1A5AC]">{pct}%</span>
                   </span>
                 </button>
               );
@@ -252,16 +252,16 @@ export default function SafetyOverviewSection({ analytics, filteredSegments }) {
         </div>
 
         {/* Evidence Completeness Visualisation */}
-        <div className="rounded-2xl border border-white/10 bg-[#05202A]/90 p-4 lg:col-span-4">
+        <div className="rounded-2xl border border-[#393A3D] bg-[#2B2C2F] p-4 lg:col-span-4">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="font-display text-sm font-bold text-[#F5FAFA]">
+            <h3 className="font-display text-sm font-bold text-[#F5F5F3]">
               Evidence Completeness
             </h3>
-            <span className="font-display text-xs font-bold text-[#5DF2BC] tabular-nums">
+            <span className="font-display text-xs font-bold text-[#C2F75B] tabular-nums">
               Avg {summary.avgEvidenceCompletenessPct ?? '—'}%
             </span>
           </div>
-          <p className="mt-0.5 text-[11px] text-[#8FA8AE]">
+          <p className="mt-0.5 text-[11px] text-[#A1A5AC]">
             Availability of signage, geometry, and speed screening inputs
           </p>
 
@@ -272,11 +272,11 @@ export default function SafetyOverviewSection({ analytics, filteredSegments }) {
                 <div key={b.id} className="space-y-1.5">
                   <div className="flex items-baseline justify-between text-xs">
                     <div>
-                      <span className="font-semibold text-[#F5FAFA]">{b.label}</span>
-                      <span className="ml-2 text-[11px] text-[#8FA8AE]">{b.subtitle}</span>
+                      <span className="font-semibold text-[#F5F5F3]">{b.label}</span>
+                      <span className="ml-2 text-[11px] text-[#A1A5AC]">{b.subtitle}</span>
                     </div>
-                    <span className="font-display font-bold text-[#E2EEF0]">
-                      {b.count} <span className="font-sans text-[10.5px] font-normal text-[#8FA8AE]">({pct}%)</span>
+                    <span className="font-display font-bold text-[#E3E4E5]">
+                      {b.count} <span className="font-sans text-[10.5px] font-normal text-[#A1A5AC]">({pct}%)</span>
                     </span>
                   </div>
                   <AnimatedProgressBar
@@ -291,9 +291,9 @@ export default function SafetyOverviewSection({ analytics, filteredSegments }) {
             })}
           </div>
 
-          <div className="mt-4 border-t border-white/8 pt-3 text-[11px] text-[#9BB3B9]">
+          <div className="mt-4 border-t border-[#393A3D] pt-3 text-[11px] text-[#B8BBC0]">
             Posted speed limit verified on{' '}
-            <strong className="text-[#F5FAFA] tabular-nums">
+            <strong className="text-[#F5F5F3] tabular-nums">
               {summary.verifiedPostedLimitCount} / {summary.segmentCount}
             </strong>{' '}
             segments ({summary.postedLimitCoveragePct}%). Missing inputs are never interpreted as low risk.
@@ -301,14 +301,14 @@ export default function SafetyOverviewSection({ analytics, filteredSegments }) {
         </div>
 
         {/* Dynamically Derived Engineering Insights */}
-        <div className="rounded-2xl border border-white/10 bg-[#05202A]/90 p-4 lg:col-span-4">
+        <div className="rounded-2xl border border-[#393A3D] bg-[#2B2C2F] p-4 lg:col-span-4">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="font-display text-sm font-bold text-[#F5FAFA]">
+            <h3 className="font-display text-sm font-bold text-[#F5F5F3]">
               Derived Corridor Findings
             </h3>
-            <span className="text-[10.5px] text-[#8FA8AE]">Computed from active dataset</span>
+            <span className="text-[10.5px] text-[#A1A5AC]">Computed from active dataset</span>
           </div>
-          <p className="mt-0.5 text-[11px] text-[#8FA8AE]">
+          <p className="mt-0.5 text-[11px] text-[#A1A5AC]">
             Select any finding to jump directly to supporting analysis
           </p>
 
@@ -324,12 +324,12 @@ export default function SafetyOverviewSection({ analytics, filteredSegments }) {
                       : CheckCircle2;
               const iconColor =
                 ins.tone === 'high'
-                  ? 'text-[#FF6B7A]'
+                  ? 'text-[#FF5267]'
                   : ins.tone === 'elevated'
                     ? 'text-[#FF8A3D]'
                     : ins.tone === 'caution'
                       ? 'text-[#FFB547]'
-                      : 'text-[#9BB3B9]';
+                      : 'text-[#A1A5AC]';
 
               return (
                 <button
@@ -340,17 +340,17 @@ export default function SafetyOverviewSection({ analytics, filteredSegments }) {
                     if (ins.targetTab) setAnalyticsTab(ins.targetTab);
                     if (ins.segmentId) setAnalyticsSelectedSegment(ins.segmentId, { focusMap: true });
                   }}
-                  className="group st-interactive-card st-focus-ring flex w-full items-start gap-2.5 rounded-xl border border-white/8 bg-[#03161D]/72 p-3 text-left hover:border-[#5DF2BC]/45 cursor-pointer"
+                  className="group st-interactive-card st-focus-ring flex w-full items-start gap-2.5 rounded-xl border border-[#393A3D] bg-[#232426] p-3 text-left hover:border-[#C2F75B]/50 hover:bg-[#323336] cursor-pointer"
                 >
                   <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${iconColor}`} />
                   <div className="min-w-0 flex-1">
-                    <div className="text-xs font-semibold text-[#F5FAFA] leading-snug">
+                    <div className="text-xs font-semibold text-[#F5F5F3] leading-snug">
                       {ins.statement}
                     </div>
-                    <div className="mt-0.5 text-[11px] leading-relaxed text-[#9BB3B9]">
+                    <div className="mt-0.5 text-[11px] leading-relaxed text-[#B8BBC0]">
                       {ins.detail}
                     </div>
-                    <div className="mt-1.5 inline-flex items-center gap-1 text-[10.5px] font-semibold text-[#5DF2BC]">
+                    <div className="mt-1.5 inline-flex items-center gap-1 text-[10.5px] font-semibold text-[#C2F75B]">
                       <span>{ins.actionLabel}</span>
                       <ArrowRight className="h-3 w-3 transition-transform duration-200 group-hover:translate-x-1" />
                     </div>
@@ -363,20 +363,20 @@ export default function SafetyOverviewSection({ analytics, filteredSegments }) {
       </section>
 
       {/* 4. Highest-Priority Engineering Review Locations */}
-      <section className="rounded-2xl border border-white/10 bg-[#05202A]/90 p-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/8">
+      <section className="rounded-2xl border border-[#393A3D] bg-[#2B2C2F] p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#393A3D]">
           <div>
-            <h3 className="font-display text-sm font-bold text-[#F5FAFA]">
+            <h3 className="font-display text-sm font-bold text-[#F5F5F3]">
               Highest-Priority Corridor Locations
             </h3>
-            <p className="text-[11px] text-[#8FA8AE]">
+            <p className="text-[11px] text-[#A1A5AC]">
               Ranked by screening decision, priority risk score, and benchmark differential · Hover to locate on map
             </p>
           </div>
           <button
             type="button"
             onClick={() => setAnalyticsTab('risk')}
-            className="st-interactive st-focus-ring inline-flex items-center gap-1 text-xs font-semibold text-[#5DF2BC] hover:underline cursor-pointer"
+            className="st-interactive st-focus-ring inline-flex items-center gap-1 text-xs font-semibold text-[#C2F75B] hover:underline cursor-pointer"
           >
             <span>Open full Risk Intelligence</span>
             <ChevronRight className="h-3.5 w-3.5" />
@@ -386,7 +386,7 @@ export default function SafetyOverviewSection({ analytics, filteredSegments }) {
         <div className="mt-3 overflow-x-auto st-scroll">
           <table className="w-full min-w-[680px] border-collapse text-left text-xs tabular-nums">
             <thead>
-              <tr className="border-b border-white/8 text-[11px] text-[#8FA8AE]">
+              <tr className="border-b border-[#393A3D] text-[11px] text-[#A1A5AC]">
                 <th className="py-2 pr-3 font-semibold">Segment</th>
                 <th className="px-3 py-2 font-semibold">Road Context</th>
                 <th className="px-3 py-2 font-semibold">Chainage</th>
@@ -397,7 +397,7 @@ export default function SafetyOverviewSection({ analytics, filteredSegments }) {
                 <th className="pl-3 py-2 font-semibold text-right">Evidence</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/6">
+            <tbody className="divide-y divide-[#393A3D]">
               {priorityQueue.slice(0, 8).map((seg) => {
                 const meta = DECISION_META[seg.decision];
                 const isActive = selectedSegmentId === seg.id || hoveredSegmentId === seg.id;
@@ -408,14 +408,14 @@ export default function SafetyOverviewSection({ analytics, filteredSegments }) {
                     onMouseLeave={() => setAnalyticsHoveredSegment(null)}
                     onClick={() => setAnalyticsSelectedSegment(seg.id, { focusMap: true })}
                     className={`cursor-pointer transition-colors ${
-                      isActive ? 'bg-[#0E3946]/80' : 'hover:bg-white/[0.035]'
+                      isActive ? 'bg-[#393A3D]' : 'hover:bg-[#323336]'
                     }`}
                   >
-                    <td className="py-2.5 pr-3 font-display font-bold text-[#F5FAFA]">
+                    <td className="py-2.5 pr-3 font-display font-bold text-[#F5F5F3]">
                       Seg {seg.segmentNumber}
                     </td>
-                    <td className="px-3 py-2.5 text-[#D6E6EA]">{seg.roadContext}</td>
-                    <td className="px-3 py-2.5 text-[#9BB3B9]">
+                    <td className="px-3 py-2.5 text-[#E3E4E5]">{seg.roadContext}</td>
+                    <td className="px-3 py-2.5 text-[#B8BBC0]">
                       {seg.startKm.toFixed(2)}–{seg.endKm.toFixed(2)} km
                     </td>
                     <td className="px-3 py-2.5 font-semibold" style={{ color: meta?.color }}>
@@ -424,7 +424,7 @@ export default function SafetyOverviewSection({ analytics, filteredSegments }) {
                     <td className="px-3 py-2.5 text-right font-semibold text-[#38BDF8]">
                       {seg.operatingSpeedKmh !== null ? `${seg.operatingSpeedKmh} km/h` : 'Unavail.'}
                     </td>
-                    <td className="px-3 py-2.5 text-right font-semibold text-[#35E5AA]">
+                    <td className="px-3 py-2.5 text-right font-semibold text-[#32D296]">
                       {seg.preliminaryBenchmarkKmh !== null
                         ? `${seg.preliminaryBenchmarkKmh} km/h`
                         : 'Unavail.'}
@@ -432,15 +432,15 @@ export default function SafetyOverviewSection({ analytics, filteredSegments }) {
                     <td
                       className={`px-3 py-2.5 text-right font-display font-bold ${
                         seg.benchmarkDifferentialKmh === null
-                          ? 'text-[#8FA8AE]'
+                          ? 'text-[#A1A5AC]'
                           : seg.benchmarkDifferentialKmh > 0
-                            ? 'text-[#FF6B7A]'
-                            : 'text-[#35E5AA]'
+                            ? 'text-[#FF5267]'
+                            : 'text-[#32D296]'
                       }`}
                     >
                       {formatDiff(seg.benchmarkDifferentialKmh)}
                     </td>
-                    <td className="pl-3 py-2.5 text-right text-[#E2EEF0]">
+                    <td className="pl-3 py-2.5 text-right text-[#E3E4E5]">
                       {seg.evidenceCompletenessPct}%
                     </td>
                   </tr>

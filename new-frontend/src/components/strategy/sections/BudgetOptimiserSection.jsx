@@ -134,17 +134,17 @@ export default function BudgetOptimiserSection({ strategyData, corridorDrafts })
   return (
     <div className="space-y-5">
       {/* 1. Interactive Indian Currency Budget Control Bar */}
-      <section className="rounded-2xl border border-white/10 bg-[#05202A]/92 p-4 space-y-4">
+      <section className="rounded-2xl border border-[#393A3D] bg-[#2B2C2F] p-4 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#5DF2BC]">
+            <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#C2F75B]">
               <IndianRupee className="h-3.5 w-3.5" />
               <span>Rural Road Safety Financial Planning</span>
             </div>
-            <h2 className="mt-0.5 font-display text-lg font-extrabold text-[#F5FAFA]">
+            <h2 className="mt-0.5 font-display text-lg font-extrabold text-[#F5F5F3]">
               Budget Allocation & Optimisation · {strategyData.corridor.code}
             </h2>
-            <p className="text-xs text-[#9BB3B9]">
+            <p className="text-xs text-[#B8BBC0]">
               Adjust available capital budget in INR. Moving the slider updates local draft totals
               only; automated optimisation runs exclusively on explicit request without saving an
               approved plan.
@@ -155,7 +155,7 @@ export default function BudgetOptimiserSection({ strategyData, corridorDrafts })
             type="button"
             disabled={Boolean(inputError) || budget.optimising}
             onClick={handleRunOptimisation}
-            className="st-interactive st-focus-ring inline-flex items-center gap-2 rounded-xl bg-[#5DF2BC] px-4 py-2.5 font-display text-xs font-bold text-[#031B23] hover:bg-[#7af7ca] disabled:opacity-40 cursor-pointer shadow-[0_6px_18px_rgba(93,242,188,0.2)]"
+            className="st-interactive st-focus-ring inline-flex items-center gap-2 rounded-xl bg-[#C2F75B] px-4 py-2.5 font-display text-xs font-bold text-[#151A0E] hover:bg-[#7af7ca] disabled:opacity-40 cursor-pointer shadow-[0_6px_18px_rgba(93,242,188,0.2)]"
           >
             <Play className="h-3.5 w-3.5" />
             <span>{budget.optimising ? 'Optimising…' : 'Run Optimisation'}</span>
@@ -175,8 +175,8 @@ export default function BudgetOptimiserSection({ strategyData, corridorDrafts })
                     onClick={() => handlePresetClick(p.amount)}
                     className={`st-interactive st-focus-ring rounded-lg border px-2.5 py-1.5 text-xs font-semibold tabular-nums cursor-pointer ${
                       active
-                        ? 'border-[#5DF2BC]/60 bg-[#5DF2BC]/14 text-[#5DF2BC]'
-                        : 'border-white/10 bg-[#03161D] text-[#CFE0E4] hover:border-white/25 hover:text-white'
+                        ? 'border-[#C2F75B]/55 bg-[#303925] text-[#C2F75B]'
+                        : 'border-[#484A4E] bg-[#232426] text-[#E3E4E5] hover:border-[#C2F75B]/40 hover:text-[#F5F5F3]'
                     }`}
                   >
                     {p.label}
@@ -186,9 +186,9 @@ export default function BudgetOptimiserSection({ strategyData, corridorDrafts })
             </div>
 
             <div className="space-y-1">
-              <div className="flex items-center justify-between text-[11px] tabular-nums text-[#9BB3B9]">
+              <div className="flex items-center justify-between text-[11px] tabular-nums text-[#B8BBC0]">
                 <span>Quick slider (₹0 – {formatINRCompact(sliderMax)})</span>
-                <span className="font-display font-bold text-[#F5FAFA]">
+                <span className="font-display font-bold text-[#F5F5F3]">
                   {formatINRCompact(budget.budgetINR)} ({formatINR(budget.budgetINR)})
                 </span>
               </div>
@@ -200,18 +200,18 @@ export default function BudgetOptimiserSection({ strategyData, corridorDrafts })
                 value={Math.min(budget.budgetINR, sliderMax)}
                 onChange={(e) => handleSliderChange(Number(e.target.value))}
                 aria-label="Available corridor budget slider in INR"
-                className="w-full accent-[#5DF2BC]"
+                className="w-full accent-[#C2F75B]"
               />
             </div>
           </div>
 
           <div className="lg:col-span-5">
-            <label className="block text-[11px] font-medium text-[#B7CCD1]">
+            <label className="block text-[11px] font-medium text-[#B8BBC0]">
               Custom budget in ₹ INR (0 to ₹500 crore)
             </label>
             <div className="mt-1 flex items-center gap-2">
               <div className="relative flex-1">
-                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#8FA8AE]">
+                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#A1A5AC]">
                   ₹
                 </span>
                 <input
@@ -222,15 +222,15 @@ export default function BudgetOptimiserSection({ strategyData, corridorDrafts })
                   value={customInput}
                   onChange={(e) => handleCustomInputChange(e.target.value)}
                   aria-label="Custom budget amount in INR"
-                  className="w-full rounded-xl border border-white/14 bg-[#03161D] py-2 pl-7 pr-3 text-xs font-bold text-[#F5FAFA] tabular-nums focus:border-[#5DF2BC] focus:outline-none"
+                  className="w-full rounded-xl border border-[#484A4E] bg-[#27282B] py-2 pl-7 pr-3 text-xs font-bold text-[#F5F5F3] tabular-nums focus:border-[#C2F75B] focus:outline-none"
                 />
               </div>
-              <span className="shrink-0 text-xs font-semibold text-[#5DF2BC] tabular-nums">
+              <span className="shrink-0 text-xs font-semibold text-[#C2F75B] tabular-nums">
                 {!inputError ? formatINRCompact(budget.budgetINR) : 'Invalid'}
               </span>
             </div>
             {inputError && (
-              <div className="mt-1 text-[11px] text-[#FF8C97] flex items-center gap-1">
+              <div className="mt-1 text-[11px] text-[#FFA3AE] flex items-center gap-1">
                 <AlertTriangle className="h-3 w-3 shrink-0" />
                 <span>{inputError}</span>
               </div>
@@ -247,7 +247,7 @@ export default function BudgetOptimiserSection({ strategyData, corridorDrafts })
               animate={{ opacity: 1, y: 0 }}
               exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
               transition={reducedMotion ? { duration: 0 } : { duration: 0.24, ease: MOTION_EASE.gentle }}
-              className="flex items-start gap-2.5 rounded-xl border border-[#FFB547]/40 bg-[#FFB547]/12 px-3.5 py-2.5 text-xs text-[#FFE0A6]"
+              className="flex items-start gap-2.5 rounded-xl border border-[#FFB547]/40 bg-[#2E281C] px-3.5 py-2.5 text-xs text-[#FFE2B3]"
             >
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#FFB547]" />
               <span>
@@ -267,7 +267,7 @@ export default function BudgetOptimiserSection({ strategyData, corridorDrafts })
               animate={{ opacity: 1, y: 0 }}
               exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
               transition={reducedMotion ? { duration: 0 } : { duration: 0.24, ease: MOTION_EASE.gentle }}
-              className="flex items-start gap-2.5 rounded-xl border border-[#FFB547]/35 bg-[#FFB547]/10 px-3.5 py-2.5 text-xs text-[#FFE0A6]"
+              className="flex items-start gap-2.5 rounded-xl border border-[#FFB547]/40 bg-[#2E281C] px-3.5 py-2.5 text-xs text-[#FFE2B3]"
             >
               <Lock className="mt-0.5 h-4 w-4 shrink-0 text-[#FFB547]" />
               <span>{budget.error}</span>
@@ -283,9 +283,9 @@ export default function BudgetOptimiserSection({ strategyData, corridorDrafts })
               animate={{ opacity: 1, y: 0 }}
               exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
               transition={reducedMotion ? { duration: 0 } : { duration: 0.24, ease: MOTION_EASE.gentle }}
-              className="flex items-start gap-2.5 rounded-xl border border-[#FF4D61]/40 bg-[#FF4D61]/12 px-3.5 py-2.5 text-xs text-[#FFB3BC]"
+              className="flex items-start gap-2.5 rounded-xl border border-[#FF5267]/40 bg-[#2F1D21] px-3.5 py-2.5 text-xs text-[#FFA3AE]"
             >
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#FF6B7A]" />
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#FF5267]" />
               <span>
                 Manual planning assumptions exceed available budget by{' '}
                 <strong className="tabular-nums">
@@ -299,7 +299,7 @@ export default function BudgetOptimiserSection({ strategyData, corridorDrafts })
       </section>
 
       {/* 2. Key Financial & Allocation Metrics Strip */}
-      <section className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 sm:grid-cols-4 lg:grid-cols-7 tabular-nums">
+      <section className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-[#393A3D] bg-[#393A3D] sm:grid-cols-4 lg:grid-cols-7 tabular-nums">
         {[
           {
             label: 'Available Budget',
@@ -307,7 +307,7 @@ export default function BudgetOptimiserSection({ strategyData, corridorDrafts })
             formatter: (v) => formatINRCompact(Math.round(v)),
             value: formatINRCompact(budget.budgetINR),
             sub: formatINR(budget.budgetINR),
-            accent: 'text-[#F5FAFA]',
+            accent: 'text-[#F5F5F3]',
           },
           {
             label: hasValidBackendResult ? 'Optimised Cost' : 'Draft Sum (Manual)',
@@ -335,8 +335,8 @@ export default function BudgetOptimiserSection({ strategyData, corridorDrafts })
                 : 'Budget headroom',
             accent:
               activeRemainingINR !== null && activeRemainingINR < 0
-                ? 'text-[#FF6B7A]'
-                : 'text-[#5DF2BC]',
+                ? 'text-[#FF5267]'
+                : 'text-[#32D296]',
           },
           {
             label: 'Interventions',
@@ -345,14 +345,14 @@ export default function BudgetOptimiserSection({ strategyData, corridorDrafts })
             sub: hasValidBackendResult
               ? 'Optimised allocation'
               : `${manualSummary.pricedCount} priced · ${manualSummary.unpricedCount} unpriced`,
-            accent: 'text-[#F5FAFA]',
+            accent: 'text-[#F5F5F3]',
           },
           {
             label: 'Covered Segments',
             numeric: activeCoveredSegments,
             value: String(activeCoveredSegments),
             sub: `of ${strategyData.segments.length} corridor segs`,
-            accent: 'text-[#F5FAFA]',
+            accent: 'text-[#F5F5F3]',
           },
           {
             label: 'Est. Relative Benefit',
@@ -363,7 +363,7 @@ export default function BudgetOptimiserSection({ strategyData, corridorDrafts })
                 ? `${budget.backendOptimisation.estimatedRelativeBenefit} pts`
                 : 'Unavailable',
             sub: hasValidBackendResult ? 'Optimisation model' : 'Automated engine unavailable',
-            accent: hasValidBackendResult ? 'text-[#5DF2BC]' : 'text-[#7D989F]',
+            accent: hasValidBackendResult ? 'text-[#C2F75B]' : 'text-[#797D84]',
           },
           {
             label: 'Benefit Uncertainty',
@@ -373,7 +373,7 @@ export default function BudgetOptimiserSection({ strategyData, corridorDrafts })
                 ? `${budget.backendOptimisation.benefitUncertaintyRange[0]}–${budget.backendOptimisation.benefitUncertaintyRange[1]}`
                 : 'Unavailable',
             sub: 'Relative units only',
-            accent: hasValidBackendResult ? 'text-[#FFB547]' : 'text-[#7D989F]',
+            accent: hasValidBackendResult ? 'text-[#FFB547]' : 'text-[#797D84]',
           },
         ].map((kpi, idx) => (
           <motion.div
@@ -385,9 +385,9 @@ export default function BudgetOptimiserSection({ strategyData, corridorDrafts })
                 ? { duration: 0 }
                 : { duration: 0.36, delay: idx * 0.035, ease: MOTION_EASE.gentle }
             }
-            className="flex flex-col justify-between bg-[#05202A] px-3.5 py-3"
+            className="flex flex-col justify-between bg-[#2B2C2F] px-3.5 py-3"
           >
-            <div className="text-[10.5px] font-medium text-[#8FA8AE]">{kpi.label}</div>
+            <div className="text-[10.5px] font-medium text-[#A1A5AC]">{kpi.label}</div>
             <div className={`mt-1 font-display text-base font-extrabold ${kpi.accent}`}>
               {typeof kpi.numeric === 'number' && Number.isFinite(kpi.numeric) ? (
                 <AnimatedNumber
@@ -400,7 +400,7 @@ export default function BudgetOptimiserSection({ strategyData, corridorDrafts })
                 kpi.value
               )}
             </div>
-            <div className="mt-0.5 truncate text-[10px] text-[#7D989F]">{kpi.sub}</div>
+            <div className="mt-0.5 truncate text-[10px] text-[#A1A5AC]">{kpi.sub}</div>
           </motion.div>
         ))}
       </section>
@@ -416,14 +416,14 @@ export default function BudgetOptimiserSection({ strategyData, corridorDrafts })
           />
         </div>
 
-        <div className="rounded-2xl border border-white/10 bg-[#05202A]/92 p-4 xl:col-span-5 flex flex-col justify-between">
+        <div className="rounded-2xl border border-[#393A3D] bg-[#2B2C2F] p-4 xl:col-span-5 flex flex-col justify-between">
           <div>
             <div className="flex items-start justify-between gap-2">
               <div>
-                <h3 className="font-display text-sm font-bold text-[#F5FAFA]">
+                <h3 className="font-display text-sm font-bold text-[#F5F5F3]">
                   Category-Wise Allocation Breakdown
                 </h3>
-                <p className="mt-0.5 text-[11px] text-[#8FA8AE]">
+                <p className="mt-0.5 text-[11px] text-[#A1A5AC]">
                   Click any category bar or row to highlight its segments on the corridor map
                 </p>
               </div>
@@ -431,7 +431,7 @@ export default function BudgetOptimiserSection({ strategyData, corridorDrafts })
                 <button
                   type="button"
                   onClick={() => setStrategyHighlightedCategory(null)}
-                  className="inline-flex items-center gap-1 rounded-md border border-[#5DF2BC]/40 bg-[#5DF2BC]/12 px-2 py-0.5 text-[10.5px] font-semibold text-[#5DF2BC] cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-md border border-[#C2F75B]/45 bg-[#303925] px-2 py-0.5 text-[10.5px] font-semibold text-[#C2F75B] cursor-pointer"
                 >
                   <span>Clear</span>
                   <X className="h-3 w-3" />
@@ -447,20 +447,20 @@ export default function BudgetOptimiserSection({ strategyData, corridorDrafts })
                     margin={{ top: 8, right: 8, left: 0, bottom: 4 }}
                   >
                     <CartesianGrid
-                      stroke="rgba(214,230,234,0.08)"
+                      stroke="#393A3D"
                       strokeDasharray="3 4"
                       vertical={false}
                     />
                     <XAxis
                       dataKey="shortLabel"
-                      tick={{ fill: '#9BB3B9', fontSize: 10.5 }}
-                      axisLine={{ stroke: 'rgba(255,255,255,0.12)' }}
+                      tick={{ fill: '#A1A5AC', fontSize: 10.5 }}
+                      axisLine={{ stroke: '#393A3D' }}
                       tickLine={false}
                     />
                     <YAxis
                       tickFormatter={(v) => formatINRCompact(v)}
                       width={62}
-                      tick={{ fill: '#9BB3B9', fontSize: 10 }}
+                      tick={{ fill: '#A1A5AC', fontSize: 10 }}
                       axisLine={false}
                       tickLine={false}
                     />
@@ -468,11 +468,11 @@ export default function BudgetOptimiserSection({ strategyData, corridorDrafts })
                       formatter={(val) => [formatINR(Number(val)), 'Manual indicative sum']}
                       cursor={{ fill: 'rgba(255,255,255,0.04)' }}
                       contentStyle={{
-                        backgroundColor: '#031A22',
-                        borderColor: 'rgba(255,255,255,0.14)',
+                        backgroundColor: '#232426',
+                        borderColor: '#484A4E',
                         borderRadius: '12px',
                         fontSize: '12px',
-                        color: '#F5FAFA',
+                        color: '#F5F5F3',
                       }}
                     />
                     <Bar
@@ -501,9 +501,9 @@ export default function BudgetOptimiserSection({ strategyData, corridorDrafts })
                   </BarChart>
                 </ResponsiveContainer>
               ) : (
-                <div className="flex h-full flex-col items-center justify-center rounded-xl border border-dashed border-white/12 bg-[#03161D]/55 px-4 text-center text-xs text-[#8FA8AE]">
+                <div className="flex h-full flex-col items-center justify-center rounded-xl border border-dashed border-[#484A4E] bg-[#232426] px-4 text-center text-xs text-[#A1A5AC]">
                   <div>Enter indicative cost assumptions below or draft interventions in Planner</div>
-                  <div className="mt-1 text-[10.5px] text-[#6B868E]">
+                  <div className="mt-1 text-[10.5px] text-[#797D84]">
                     Category distribution reflects pure arithmetic over entered assumptions.
                   </div>
                 </div>
@@ -521,18 +521,18 @@ export default function BudgetOptimiserSection({ strategyData, corridorDrafts })
                     onClick={() => setStrategyHighlightedCategory(c.categoryId)}
                     className={`st-interactive flex w-full items-center justify-between rounded-lg border px-2.5 py-1.5 text-left text-xs cursor-pointer ${
                       active
-                        ? 'border-[#5DF2BC]/60 bg-[#0D3947]'
-                        : 'border-white/6 bg-[#03161D]/70 hover:border-white/18'
+                        ? 'border-[#C2F75B]/55 bg-[#303925]'
+                        : 'border-[#393A3D] bg-[#232426] hover:border-[#484A4E]'
                     }`}
                   >
-                    <span className="flex items-center gap-2 text-[#E2EEF0]">
+                    <span className="flex items-center gap-2 text-[#E3E4E5]">
                       <span style={{ color: c.color }}>
                         <CategoryIcon categoryId={c.categoryId} className="h-3.5 w-3.5" />
                       </span>
                       <span className="font-medium">{c.label}</span>
-                      <span className="text-[10.5px] text-[#8FA8AE]">({c.count})</span>
+                      <span className="text-[10.5px] text-[#A1A5AC]">({c.count})</span>
                     </span>
-                    <span className="font-display font-bold text-[#F5FAFA]">
+                    <span className="font-display font-bold text-[#F5F5F3]">
                       {c.pricedCount > 0 ? formatINRCompact(c.allocatedINR) : 'Unpriced'}
                     </span>
                   </button>
@@ -544,15 +544,15 @@ export default function BudgetOptimiserSection({ strategyData, corridorDrafts })
       </section>
 
       {/* 4. Manual Planning Assumptions Table (Transparent Arithmetic — Explicitly Not Optimised) */}
-      <section className="rounded-2xl border border-white/10 bg-[#05202A]/92 p-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/8 pb-3">
+      <section className="rounded-2xl border border-[#393A3D] bg-[#2B2C2F] p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#393A3D] pb-3">
           <div>
-            <h3 className="font-display text-sm font-bold text-[#F5FAFA]">
+            <h3 className="font-display text-sm font-bold text-[#F5F5F3]">
               {hasValidBackendResult
                 ? 'Optimised Allocations'
                 : 'Manual Draft Planning Assumptions (Not Optimised)'}
             </h3>
-            <p className="text-[11px] text-[#8FA8AE]">
+            <p className="text-[11px] text-[#A1A5AC]">
               {hasValidBackendResult
                 ? 'Generated by the corridor budget optimisation model'
                 : 'Enter indicative rupee assumptions for drafted interventions. Totals are simple draft sums—not automated optimisation outputs.'}
@@ -562,7 +562,7 @@ export default function BudgetOptimiserSection({ strategyData, corridorDrafts })
             <button
               type="button"
               onClick={() => setStrategyTab('planner')}
-              className="st-interactive rounded-lg border border-[#5DF2BC]/40 bg-[#5DF2BC]/12 px-3 py-1 text-xs font-semibold text-[#5DF2BC] hover:bg-[#5DF2BC]/20 cursor-pointer"
+              className="st-interactive rounded-lg border border-[#C2F75B]/45 bg-[#303925] px-3 py-1 text-xs font-semibold text-[#C2F75B] hover:border-[#C2F75B] cursor-pointer"
             >
               Draft Interventions in Planner
             </button>
@@ -570,7 +570,7 @@ export default function BudgetOptimiserSection({ strategyData, corridorDrafts })
         </div>
 
         {corridorDrafts.length === 0 ? (
-          <div className="py-8 text-center text-xs text-[#8FA8AE]">
+          <div className="py-8 text-center text-xs text-[#A1A5AC]">
             No manual intervention drafts created for {strategyData.corridor.code} yet. Draft
             interventions on priority segments in the Intervention Planner to test indicative manual
             budget allocations.
@@ -579,7 +579,7 @@ export default function BudgetOptimiserSection({ strategyData, corridorDrafts })
           <div className="mt-3 overflow-x-auto st-scroll">
             <table className="w-full min-w-[760px] border-collapse text-left text-xs tabular-nums">
               <thead>
-                <tr className="border-b border-white/8 text-[11px] text-[#8FA8AE]">
+                <tr className="border-b border-[#393A3D] text-[11px] text-[#A1A5AC]">
                   <th className="py-2 pr-3 font-semibold">Segment</th>
                   <th className="px-3 py-2 font-semibold">Category</th>
                   <th className="px-3 py-2 font-semibold">Proposed Measure</th>
@@ -589,17 +589,17 @@ export default function BudgetOptimiserSection({ strategyData, corridorDrafts })
                   <th className="pl-3 py-2 font-semibold text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/6">
+              <tbody className="divide-y divide-[#393A3D]">
                 {corridorDrafts.map((item) => {
                   const cat = INTERVENTION_CATEGORY_MAP[item.categoryId];
                   const rowErr = costErrors[item.draftId];
                   return (
-                    <tr key={item.draftId} className="hover:bg-white/[0.025]">
+                    <tr key={item.draftId} className="hover:bg-[#323336]">
                       <td className="py-2.5 pr-3">
-                        <div className="font-display font-bold text-[#F5FAFA]">
+                        <div className="font-display font-bold text-[#F5F5F3]">
                           Seg {item.segmentNumber}
                         </div>
-                        <div className="text-[10.5px] text-[#8FA8AE]">
+                        <div className="text-[10.5px] text-[#A1A5AC]">
                           {item.startKm.toFixed(2)}–{item.endKm.toFixed(2)} km
                         </div>
                       </td>
@@ -609,10 +609,10 @@ export default function BudgetOptimiserSection({ strategyData, corridorDrafts })
                           <span>{cat?.shortLabel}</span>
                         </span>
                       </td>
-                      <td className="px-3 py-2.5 font-medium text-[#E2EEF0]">{item.title}</td>
+                      <td className="px-3 py-2.5 font-medium text-[#E3E4E5]">{item.title}</td>
                       <td className="px-3 py-2.5">
                         <div className="flex items-center gap-1.5">
-                          <span className="text-[#8FA8AE]">₹</span>
+                          <span className="text-[#A1A5AC]">₹</span>
                           <input
                             type="number"
                             min={0}
@@ -636,13 +636,13 @@ export default function BudgetOptimiserSection({ strategyData, corridorDrafts })
                             }}
                             placeholder="Unpriced"
                             aria-label={`Indicative cost in INR for ${item.title} on Segment ${item.segmentNumber}`}
-                            className="w-32 rounded-lg border border-white/14 bg-[#03161D] px-2 py-1 text-xs font-semibold text-[#F5FAFA] placeholder:text-[#6B868E] focus:border-[#5DF2BC] focus:outline-none"
+                            className="w-32 rounded-lg border border-[#484A4E] bg-[#27282B] px-2 py-1 text-xs font-semibold text-[#F5F5F3] placeholder:text-[#797D84] focus:border-[#C2F75B] focus:outline-none"
                           />
                         </div>
-                        {rowErr && <div className="mt-0.5 text-[10px] text-[#FF8C97]">{rowErr}</div>}
+                        {rowErr && <div className="mt-0.5 text-[10px] text-[#FFA3AE]">{rowErr}</div>}
                       </td>
-                      <td className="px-3 py-2.5 text-[#7D989F]">Unavailable</td>
-                      <td className="px-3 py-2.5 text-[11px] text-[#9BB3B9]">
+                      <td className="px-3 py-2.5 text-[#797D84]">Unavailable</td>
+                      <td className="px-3 py-2.5 text-[11px] text-[#B8BBC0]">
                         User planning assumption
                       </td>
                       <td className="pl-3 py-2.5 text-right">
@@ -651,7 +651,7 @@ export default function BudgetOptimiserSection({ strategyData, corridorDrafts })
                             type="button"
                             onClick={() => focusStrategyMapSegment(item.segmentId)}
                             title="Locate on map"
-                            className="st-interactive rounded-lg border border-white/10 p-1.5 text-[#CFE0E4] hover:border-[#5DF2BC]/45 hover:text-[#5DF2BC] cursor-pointer"
+                            className="st-interactive rounded-lg border border-[#484A4E] p-1.5 text-[#E3E4E5] hover:border-[#C2F75B]/50 hover:text-[#C2F75B] cursor-pointer"
                           >
                             <MapPin className="h-3.5 w-3.5" />
                           </button>
@@ -659,7 +659,7 @@ export default function BudgetOptimiserSection({ strategyData, corridorDrafts })
                             type="button"
                             onClick={() => removeStrategyDraftIntervention(item.draftId)}
                             title="Remove draft"
-                            className="st-interactive rounded-lg border border-white/10 p-1.5 text-[#9BB3B9] hover:border-[#FF6B7A]/50 hover:text-[#FF8C97] cursor-pointer"
+                            className="st-interactive rounded-lg border border-[#484A4E] p-1.5 text-[#B8BBC0] hover:border-[#FF5267]/50 hover:text-[#FFA3AE] cursor-pointer"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -674,8 +674,8 @@ export default function BudgetOptimiserSection({ strategyData, corridorDrafts })
         )}
       </section>
 
-      <div className="flex items-start gap-2.5 rounded-xl border border-white/8 bg-[#03161D]/65 px-4 py-3 text-[11px] text-[#9BB3B9]">
-        <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#5DF2BC]" />
+      <div className="flex items-start gap-2.5 rounded-xl border border-[#393A3D] bg-[#232426] px-4 py-3 text-[11px] text-[#B8BBC0]">
+        <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#C2F75B]" />
         <span>
           Evaluation runs are non-persistent drafts; formally committing an intervention plan
           requires explicit confirmation and authorised engineering review.

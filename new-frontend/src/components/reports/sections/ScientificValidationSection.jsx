@@ -25,7 +25,7 @@ const BACKEND_TEMPLATE_KEY_MAP = {
   night_visibility_validation: 'night_visibility',
   historical_crash_validation: 'crashes',
   intervention_effectiveness_validation: 'intervention_outcomes',
-};
+  };
 
 const BACKEND_DOMAIN_KEY_MAP = {
   operating_speed: 'operatingSpeedPrediction',
@@ -35,7 +35,7 @@ const BACKEND_DOMAIN_KEY_MAP = {
   night_visibility: 'nightVisibilityAssessment',
   historical_crash_risk: 'riskRankingVsHistoricalCrashes',
   intervention_effectiveness: 'interventionEffectiveness',
-};
+  };
 
 export default function ScientificValidationSection({ reportContext }) {
   const backendLive = isBackendConfigured();
@@ -53,7 +53,7 @@ export default function ScientificValidationSection({ reportContext }) {
     });
     return () => {
       active = false;
-    };
+  };
   }, [backendLive, reportContext?.corridor?.id]);
 
   const domainsToRender = SCIENTIFIC_VALIDATION_DOMAINS.map((d) => {
@@ -71,7 +71,7 @@ export default function ScientificValidationSection({ reportContext }) {
         beDomain.realFieldSurveysCount ??
         beDomain.counts?.totalRealObservations ??
         d.independentSamples,
-    };
+  };
   });
 
   const handleDownloadTemplate = async (domain) => {
@@ -138,10 +138,10 @@ export default function ScientificValidationSection({ reportContext }) {
     <div className="h-full overflow-y-auto px-4 py-5 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-6xl space-y-6">
         {/* Header & Honest Scientific Status Banner */}
-        <section className="rounded-2xl border border-white/10 bg-[#05202A]/95 p-5 space-y-4">
+        <section className="rounded-2xl border border-[#393A3D] bg-[#2B2C2F] p-5 space-y-4">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="max-w-3xl">
-              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#5DF2BC]">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#C2F75B]">
                 <FlaskConical className="h-4 w-4" />
                 <span>Scientific Validation &amp; Field Calibration Governance</span>
                 <DataProvenanceBadge
@@ -149,10 +149,10 @@ export default function ScientificValidationSection({ reportContext }) {
                   compact
                 />
               </div>
-              <h2 className="mt-1 font-display text-xl font-extrabold text-[#F5FAFA]">
+              <h2 className="mt-1 font-display text-xl font-extrabold text-[#F5F5F3]">
                 7 Empirical Validation Domains · {reportContext.corridor.code} &amp; System-Wide
               </h2>
-              <p className="mt-1 text-xs leading-relaxed text-[#B7CCD1]">
+              <p className="mt-1 text-xs leading-relaxed text-[#B8BBC0]">
                 Tracks independent real-world validation across every SpeedTwin V10 module. No
                 synthetic accuracy scores, fabricated R² values, or unverified crash-reduction
                 percentages are ever reported.
@@ -162,17 +162,17 @@ export default function ScientificValidationSection({ reportContext }) {
             <button
               type="button"
               onClick={handleDownloadAllTemplates}
-              className="st-interactive st-focus-ring inline-flex items-center gap-1.5 rounded-xl bg-[#35DFC0] px-4 py-2 font-display text-xs font-bold text-[#031B23] hover:bg-[#5DF2BC] cursor-pointer"
+              className="st-interactive st-focus-ring inline-flex items-center gap-1.5 rounded-xl bg-[#C2F75B] px-4 py-2 font-display text-xs font-bold text-[#151A0E] hover:bg-[#D0FF79] active:bg-[#AFE342] cursor-pointer"
             >
               <Download className="h-3.5 w-3.5" />
               <span>Download All 7 CSV Templates</span>
             </button>
           </div>
 
-          <div className="flex items-start gap-3 rounded-xl border border-[#FFB547]/35 bg-[#FFB547]/[0.08] px-4 py-3 text-xs text-[#FFE2B3]">
+          <div className="flex items-start gap-3 rounded-xl border border-[#FFB547]/40 bg-[#2E281C] px-4 py-3 text-xs text-[#FFE2B3]">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#FFB547]" />
             <div>
-              <strong className="font-bold text-white">
+              <strong className="font-bold text-[#F5F5F3]">
                 Current Validation Status: 0 / 7 Domains Evaluated (NOT_EVALUATED):
               </strong>{' '}
               Every domain below currently has <strong>0 independent field samples</strong>.
@@ -186,8 +186,8 @@ export default function ScientificValidationSection({ reportContext }) {
             <div
               className={`flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs ${
                 downloadStatus.type === 'error'
-                  ? 'border-[#FF4D61]/40 bg-[#FF4D61]/10 text-[#FFB3BC]'
-                  : 'border-[#5DF2BC]/40 bg-[#5DF2BC]/10 text-[#A7F8DC]'
+                  ? 'border-[#FF5267]/40 bg-[#2F1D21] text-[#FFA3AE]'
+                  : 'border-[#32D296]/40 bg-[#1C2D27] text-[#32D296]'
               }`}
             >
               <CheckCircle2 className="h-4 w-4 shrink-0" />
@@ -201,35 +201,35 @@ export default function ScientificValidationSection({ reportContext }) {
           {domainsToRender.map((domain, idx) => (
             <article
               key={domain.id}
-              className="rounded-2xl border border-white/10 bg-[#06222C]/92 p-5 flex flex-col justify-between gap-4"
+              className="rounded-2xl border border-[#393A3D] bg-[#2B2C2F] p-5 flex flex-col justify-between gap-4"
             >
               <div className="space-y-3">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
-                    <div className="flex items-center gap-2 text-[10.5px] font-mono text-[#8FA8AE]">
+                    <div className="flex items-center gap-2 text-[10.5px] font-mono text-[#A1A5AC]">
                       <span>DOMAIN 0{idx + 1}</span>
                       <span>·</span>
                       <span>{domain.modelVersion}</span>
                     </div>
-                    <h3 className="mt-0.5 font-display text-base font-bold text-[#F5FAFA]">
+                    <h3 className="mt-0.5 font-display text-base font-bold text-[#F5F5F3]">
                       {domain.domainName}
                     </h3>
                   </div>
-                  <span className="rounded-md border border-[#FFB547]/40 bg-[#FFB547]/12 px-2 py-0.5 font-mono text-[10.5px] font-bold text-[#FFD085]">
+                  <span className="rounded-md border border-[#FFB547]/40 bg-[#2E281C] px-2 py-0.5 font-mono text-[10.5px] font-bold text-[#FFD085]">
                     {domain.status}
                   </span>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2.5 text-xs tabular-nums">
-                  <div className="rounded-xl border border-white/8 bg-[#03161D]/80 px-3 py-2">
-                    <div className="text-[10px] text-[#8FA8AE]">Independent Samples</div>
-                    <div className="mt-0.5 font-display text-base font-extrabold text-[#F5FAFA]">
+                  <div className="rounded-xl border border-[#393A3D] bg-[#232426] px-3 py-2">
+                    <div className="text-[10px] text-[#A1A5AC]">Independent Samples</div>
+                    <div className="mt-0.5 font-display text-base font-extrabold text-[#F5F5F3]">
                       {domain.independentSamples}
                     </div>
                   </div>
-                  <div className="rounded-xl border border-white/8 bg-[#03161D]/80 px-3 py-2">
-                    <div className="text-[10px] text-[#8FA8AE]">CSV Columns</div>
-                    <div className="mt-0.5 font-display text-base font-extrabold text-[#5DF2BC]">
+                  <div className="rounded-xl border border-[#393A3D] bg-[#232426] px-3 py-2">
+                    <div className="text-[10px] text-[#A1A5AC]">CSV Columns</div>
+                    <div className="mt-0.5 font-display text-base font-extrabold text-[#C2F75B]">
                       {domain.csvHeaders.length} fields
                     </div>
                   </div>
@@ -238,28 +238,28 @@ export default function ScientificValidationSection({ reportContext }) {
                 <div className="space-y-1.5 text-[11.5px] leading-relaxed">
                   <div>
                     <span className="font-semibold text-[#FFB547]">Missing Evidence: </span>
-                    <span className="text-[#D6E6EA]">{domain.missingEvidence}</span>
+                    <span className="text-[#E3E4E5]">{domain.missingEvidence}</span>
                   </div>
                   <div>
-                    <span className="font-semibold text-[#5DF2BC]">Required Field Data: </span>
-                    <span className="text-[#B7CCD1]">{domain.requiredFieldData}</span>
+                    <span className="font-semibold text-[#C2F75B]">Required Field Data: </span>
+                    <span className="text-[#B8BBC0]">{domain.requiredFieldData}</span>
                   </div>
-                  <div className="flex items-start gap-1.5 text-[11px] text-[#8FA8AE]">
+                  <div className="flex items-start gap-1.5 text-[11px] text-[#A1A5AC]">
                     <Database className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#38BDF8]" />
                     <span>{domain.dataSources.join(' · ')}</span>
                   </div>
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/8 pt-3">
-                <span className="truncate max-w-[260px] font-mono text-[10px] text-[#7D989F]">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#393A3D] pt-3">
+                <span className="truncate max-w-[260px] font-mono text-[10px] text-[#A1A5AC]">
                   {domain.csvTemplateFilename}
                 </span>
                 <button
                   type="button"
                   disabled={busyId === domain.id}
                   onClick={() => handleDownloadTemplate(domain)}
-                  className="st-interactive st-focus-ring inline-flex items-center gap-1.5 rounded-xl border border-[#5DF2BC]/40 bg-[#0A313E] px-3 py-1.5 font-display text-xs font-bold text-[#5DF2BC] hover:bg-[#0E3F4F] disabled:opacity-50 cursor-pointer"
+                  className="st-interactive st-focus-ring inline-flex items-center gap-1.5 rounded-xl border border-[#C2F75B]/45 bg-[#303925] px-3 py-1.5 font-display text-xs font-bold text-[#C2F75B] hover:bg-[#3A462B] disabled:opacity-50 cursor-pointer"
                 >
                   <FileSpreadsheet className="h-3.5 w-3.5" />
                   <span>{busyId === domain.id ? 'Downloading...' : 'Download CSV Template'}</span>
@@ -269,8 +269,8 @@ export default function ScientificValidationSection({ reportContext }) {
           ))}
         </div>
 
-        <div className="flex items-start gap-2.5 rounded-xl border border-white/8 bg-[#03161D]/70 px-4 py-3 text-xs text-[#9BB3B9]">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#5DF2BC]" />
+        <div className="flex items-start gap-2.5 rounded-xl border border-[#393A3D] bg-[#232426] px-4 py-3 text-xs text-[#B8BBC0]">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#C2F75B]" />
           <span>
             Each CSV template includes the exact V10 backend ingestion headers plus one clearly
             illustrative example row showing expected units and ISO-8601 formatting.

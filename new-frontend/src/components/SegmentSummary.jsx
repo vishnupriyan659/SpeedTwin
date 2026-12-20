@@ -53,10 +53,10 @@ function getRoadClassification(corridor) {
 function SmallPoiIcon({ type }) {
   const cls = 'h-3.5 w-3.5 shrink-0';
   if (type === 'school') return <GraduationCap className={`${cls} text-[#FFB547]`} />;
-  if (type === 'hospital') return <Cross className={`${cls} text-[#FF4757]`} />;
-  if (type === 'junction') return <GitFork className={`${cls} text-[#35DFC0]`} />;
-  if (type === 'bus_stop') return <Bus className={`${cls} text-[#3478F6]`} />;
-  return <Footprints className={`${cls} text-[#A3B9BE]`} />;
+  if (type === 'hospital') return <Cross className={`${cls} text-[#FF5267]`} />;
+  if (type === 'junction') return <GitFork className={`${cls} text-[#38BDF8]`} />;
+  if (type === 'bus_stop') return <Bus className={`${cls} text-[#60A5FA]`} />;
+  return <Footprints className={`${cls} text-[#A1A5AC]`} />;
 }
 
 function SpeedMetricRow({
@@ -74,13 +74,13 @@ function SpeedMetricRow({
   return (
     <div className="space-y-1.5">
       <div className="flex items-baseline justify-between gap-2 text-[11px]">
-        <span className="text-[#A3B9BE]">
+        <span className="text-[#B8BBC0]">
           {label}
-          {subLabel && <span className="ml-1 text-[10px] text-[#7D989F]">{subLabel}</span>}
+          {subLabel && <span className="ml-1 text-[10px] text-[#797D84]">{subLabel}</span>}
         </span>
         <span
           className={`font-display font-bold tabular-nums ${
-            hasNum ? 'text-[#F4F8FA]' : 'text-[#8FA8AE]'
+            hasNum ? 'text-[#F5F5F3]' : 'text-[#797D84]'
           }`}
         >
           {hasNum ? <AnimatedNumber value={value} suffix=" km/h" duration={300} /> : missingText}
@@ -89,8 +89,8 @@ function SpeedMetricRow({
       {hasNum ? (
         <AnimatedProgressBar percent={pct} color={barColor} delay={delay} />
       ) : (
-        <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/8">
-          <div className="h-full w-full bg-[repeating-linear-gradient(90deg,rgba(148,163,184,0.22)_0px,rgba(148,163,184,0.22)_4px,transparent_4px,transparent_8px)]" />
+        <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#393A3D]">
+          <div className="h-full w-full bg-[repeating-linear-gradient(90deg,rgba(152,162,179,0.28)_0px,rgba(152,162,179,0.28)_4px,transparent_4px,transparent_8px)]" />
         </div>
       )}
     </div>
@@ -149,7 +149,7 @@ export default function SegmentSummary({
         initial={reducedMotion ? false : { opacity: 0, y: 6, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={reducedMotion ? { duration: 0 } : { duration: 0.24, ease: MOTION_EASE.out }}
-        className="w-[276px] rounded-2xl border border-white/14 bg-[#082C35]/95 p-3.5 text-[#F4F8FA] shadow-2xl backdrop-blur-md"
+        className="w-[276px] rounded-2xl border border-[#484A4E] bg-[#232426] p-3.5 text-[#F5F5F3] shadow-2xl"
       >
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
@@ -168,26 +168,26 @@ export default function SegmentSummary({
                 {meta.shortLabel}
               </span>
             </div>
-            <p className="mt-0.5 truncate text-[11px] text-[#B7CCD1]">{segment.roadContext}</p>
+            <p className="mt-0.5 truncate text-[11px] text-[#B8BBC0]">{segment.roadContext}</p>
           </div>
           <button
             type="button"
             onClick={deselectSegment}
             aria-label="Close segment selection"
-            className="st-interactive st-focus-ring flex h-6 w-6 items-center justify-center rounded-lg text-[#A3B9BE] hover:bg-white/10 hover:text-white cursor-pointer"
+            className="st-interactive st-focus-ring flex h-6 w-6 items-center justify-center rounded-lg text-[#A1A5AC] hover:bg-[#393A3D] hover:text-[#F5F5F3] cursor-pointer"
           >
             <X className="h-3.5 w-3.5" />
           </button>
         </div>
 
-        <div className="mt-2.5 grid grid-cols-2 gap-2 rounded-xl bg-[#031C24]/90 px-2.5 py-2 text-[11px] tabular-nums">
+        <div className="mt-2.5 grid grid-cols-2 gap-2 rounded-xl bg-[#232426] px-2.5 py-2 text-[11px] tabular-nums">
           <div>
-            <div className="text-[10px] text-[#8FA8AE]">Posted limit</div>
-            <div className="font-display font-bold text-[#F4F8FA]">{postedDisplay}</div>
+            <div className="text-[10px] text-[#A1A5AC]">Posted limit</div>
+            <div className="font-display font-bold text-[#F5F5F3]">{postedDisplay}</div>
           </div>
           <div>
-            <div className="text-[10px] text-[#8FA8AE]">Benchmark</div>
-            <div className="font-display font-bold text-[#35DFC0]">{benchmarkDisplay}</div>
+            <div className="text-[10px] text-[#A1A5AC]">Benchmark</div>
+            <div className="font-display font-bold text-[#C2F75B]">{benchmarkDisplay}</div>
           </div>
         </div>
 
@@ -196,7 +196,7 @@ export default function SegmentSummary({
             <button
               type="button"
               onClick={() => inspectSegmentIn3D(segment.id)}
-              className="st-interactive st-focus-ring flex flex-1 items-center justify-center gap-1 rounded-xl border border-[#35DFC0]/40 bg-[#35DFC0]/12 px-2.5 py-1.5 text-[11px] font-semibold text-[#35DFC0] hover:bg-[#35DFC0]/20 cursor-pointer"
+              className="st-interactive st-focus-ring flex flex-1 items-center justify-center gap-1 rounded-xl border border-[#484A4E] bg-[#2B2C2F] px-2.5 py-1.5 text-[11px] font-semibold text-[#E3E4E5] hover:border-[#C2F75B]/55 hover:text-[#C2F75B] cursor-pointer"
             >
               <Box className="h-3.5 w-3.5" />
               <span>3D Lift</span>
@@ -205,7 +205,7 @@ export default function SegmentSummary({
           <button
             type="button"
             onClick={() => openInspectorDrawer('risk')}
-            className="st-interactive st-focus-ring flex flex-1 items-center justify-center gap-1 rounded-xl bg-[#35DFC0] px-2.5 py-1.5 text-[11px] font-bold text-[#031C24] hover:bg-[#5ef0d3] cursor-pointer"
+            className="st-interactive st-focus-ring flex flex-1 items-center justify-center gap-1 rounded-xl bg-[#C2F75B] px-2.5 py-1.5 text-[11px] font-bold text-[#151A0E] hover:bg-[#D0FF79] active:bg-[#AFE342] cursor-pointer"
           >
             <span>Evidence</span>
             <ArrowUpRight className="h-3.5 w-3.5" />
@@ -251,23 +251,23 @@ export default function SegmentSummary({
   const recommendations = (segment?.recommendations || []).slice(0, 3);
   const evidenceColor = segment
     ? segment.evidenceCompletenessPct >= 75
-      ? '#35DFC0'
+      ? '#32D296'
       : segment.evidenceCompletenessPct >= 50
         ? '#FFB547'
-        : '#FF4757'
-    : '#35DFC0';
+        : '#FF5267'
+    : '#32D296';
 
   return (
     <>
       {/* Desktop Persistent Layered Analytical Instrument Shell */}
       <aside
         aria-label={segment ? 'Selected segment inspector' : 'Corridor screening overview'}
-        className="hidden md:flex relative h-full w-full flex-col overflow-hidden rounded-2xl border border-white/12 bg-[#072630]/95 text-[#F4F8FA] shadow-[0_14px_38px_rgba(2,14,20,0.52)] ring-1 ring-inset ring-white/[0.06]"
+        className="hidden md:flex relative h-full w-full flex-col overflow-hidden rounded-2xl border border-[#484A4E] bg-[#232426] text-[#F5F5F3] shadow-[0_14px_38px_rgba(2,14,20,0.52)] ring-1 ring-inset ring-white/[0.06]"
       >
         {/* Subtle top instrument hairline accent */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-[#5DF2BC]/45 to-transparent"
+          className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-[#C2F75B]/45 to-transparent"
         />
 
         <AnimatePresence mode="wait" initial={false}>
@@ -285,10 +285,10 @@ export default function SegmentSummary({
                 {/* Corridor Header */}
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-[#5DF2BC]">
+                    <span className="text-xs font-semibold text-[#C2F75B]">
                       Corridor screening
                     </span>
-                    <span className="rounded-md bg-[#031B23]/80 border border-white/[0.08] px-2 py-0.5 text-[11px] font-semibold text-[#B7CCD1] tabular-nums">
+                    <span className="rounded-md bg-[#2B2C2F] border border-[#393A3D] px-2 py-0.5 text-[11px] font-semibold text-[#B8BBC0] tabular-nums">
                       <AnimatedNumber
                         value={bundle.corridor.segmentCount}
                         suffix=" segments"
@@ -297,25 +297,25 @@ export default function SegmentSummary({
                       />
                     </span>
                   </div>
-                  <h2 className="mt-1 font-display text-[22px] font-extrabold leading-tight tracking-[-0.025em] text-[#F5FAFA]">
+                  <h2 className="mt-1 font-display text-[22px] font-extrabold leading-tight tracking-[-0.025em] text-[#F5F5F3]">
                     {bundle.corridor.code} Overview
                   </h2>
-                  <p className="mt-0.5 text-xs font-medium text-[#9BB3B9]">{roadClass}</p>
+                  <p className="mt-0.5 text-xs font-medium text-[#A1A5AC]">{roadClass}</p>
                   <div className="mt-2 flex flex-wrap items-center gap-1.5">
                     <DataProvenanceBadge
                       state={isBackendConfigured() ? 'CONNECTED_BACKEND' : 'UI_PREVIEW_DEMO'}
                       compact
                     />
-                    <span className="text-[10px] text-[#8FA8AE]">
+                    <span className="text-[10px] text-[#797D84]">
                       Field observations &amp; interventions: pending live sync
                     </span>
                   </div>
                 </div>
 
                 {/* Interactive Risk Summary Categories (Hover highlights map + Click filters) */}
-                <div className="border-t border-white/8 pt-3.5">
+                <div className="border-t border-[#393A3D] pt-3.5">
                   <div className="mb-2 flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-[#A3B9BE]">
+                    <span className="text-xs font-semibold text-[#B8BBC0]">
                       Risk categories
                     </span>
                     <AnimatePresence>
@@ -327,7 +327,7 @@ export default function SegmentSummary({
                           exit={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.92 }}
                           transition={{ duration: 0.16 }}
                           onClick={() => setDecisionFilter('ALL')}
-                          className="st-interactive st-focus-ring inline-flex items-center gap-1 rounded-md border border-[#5DF2BC]/35 bg-[#5DF2BC]/12 px-1.5 py-0.5 text-[10px] font-semibold text-[#5DF2BC] hover:bg-[#5DF2BC]/22 cursor-pointer"
+                          className="st-interactive st-focus-ring inline-flex items-center gap-1 rounded-md border border-[#C2F75B]/45 bg-[#303925] px-1.5 py-0.5 text-[10px] font-semibold text-[#C2F75B] hover:bg-[#393A3D] cursor-pointer"
                         >
                           <RotateCcw className="h-2.5 w-2.5" />
                           <span>Reset</span>
@@ -360,14 +360,14 @@ export default function SegmentSummary({
                               ? m.color
                               : isCatHovered
                                 ? `${m.color}88`
-                                : 'rgba(255,255,255,0.07)',
+                                : '#393A3D',
                             backgroundColor: isActive
                               ? m.softBg
                               : isCatHovered
-                                ? 'rgba(13, 55, 67, 0.9)'
-                                : 'rgba(3, 27, 35, 0.78)',
+                                ? '#393A3D'
+                                : '#2B2C2F',
                             boxShadow: isActive
-                              ? `0 6px 18px rgba(2,14,20,0.45), inset 0 1px 0 rgba(255,255,255,0.08)`
+                              ? `0 6px 18px rgba(2,14,20,0.45), inset 0 1px 0 #393A3D`
                               : undefined,
                           }}
                           className={`group st-interactive-card st-focus-ring relative flex flex-col gap-1.5 overflow-hidden rounded-xl border px-2.5 py-2.5 text-left cursor-pointer ${
@@ -375,9 +375,9 @@ export default function SegmentSummary({
                           }`}
                         >
                           <div className="flex items-center justify-between gap-1.5">
-                            <span className="flex items-center gap-1.5 text-[11px] font-medium text-[#D6E6EA] truncate">
+                            <span className="flex items-center gap-1.5 text-[11px] font-medium text-[#E3E4E5] truncate">
                               <span
-                                className="h-2 w-2 rounded-full shrink-0 transition-transform duration-200 group-hover:scale-125"
+                                className="h-2 w-2 rounded-full shrink-0 transition-transform duration-150 group-hover:scale-125"
                                 style={{
                                   backgroundColor: m.color,
                                   boxShadow: isActive || isCatHovered ? `0 0 8px ${m.color}` : 'none',
@@ -385,13 +385,13 @@ export default function SegmentSummary({
                               />
                               <span className="truncate">{m.shortLabel}</span>
                             </span>
-                            <span className="font-display text-sm font-extrabold text-[#F5FAFA]">
+                            <span className="font-display text-sm font-extrabold text-[#F5F5F3]">
                               <AnimatedNumber value={count} duration={540} animateOnMount />
                             </span>
                           </div>
 
                           {/* Proportional share micro-bar */}
-                          <div className="h-1 w-full overflow-hidden rounded-full bg-white/[0.08]">
+                          <div className="h-1 w-full overflow-hidden rounded-full bg-[#393A3D]">
                             <motion.div
                               initial={reducedMotion ? false : { scaleX: 0 }}
                               animate={{ scaleX: Math.max(count > 0 ? 0.06 : 0, sharePct / 100) }}
@@ -414,25 +414,25 @@ export default function SegmentSummary({
                 </div>
 
                 {/* Progressive Segment Queue (Filtered by category when active) */}
-                <div className="border-t border-white/8 pt-3.5">
+                <div className="border-t border-[#393A3D] pt-3.5">
                   <div className="mb-2 flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-[#A3B9BE]">
+                    <span className="text-xs font-semibold text-[#B8BBC0]">
                       {activeFilterMeta
                         ? `${activeFilterMeta.shortLabel} segments`
                         : 'Priority & verification queue'}
                     </span>
-                    <span className="text-[11px] font-medium text-[#7D989F] tabular-nums">
+                    <span className="text-[11px] font-medium text-[#797D84] tabular-nums">
                       {filteredSegments.length} shown
                     </span>
                   </div>
 
                   {filteredSegments.length === 0 ? (
-                    <div className="rounded-xl border border-white/8 bg-[#031B23]/65 px-3 py-4 text-center text-[11px] text-[#9BB3B9]">
+                    <div className="rounded-xl border border-[#393A3D] bg-[#2B2C2F] px-3 py-4 text-center text-[11px] text-[#A1A5AC]">
                       <div>No segments in this category on {bundle.corridor.code}.</div>
                       <button
                         type="button"
                         onClick={() => setDecisionFilter('ALL')}
-                        className="mt-2 font-semibold text-[#5DF2BC] hover:underline cursor-pointer"
+                        className="mt-2 font-semibold text-[#C2F75B] hover:underline cursor-pointer"
                       >
                         Show all segments
                       </button>
@@ -464,8 +464,8 @@ export default function SegmentSummary({
                             onBlur={() => setHoveredSegment(null)}
                             className={`group st-focus-ring relative flex w-full items-center justify-between gap-2 overflow-hidden rounded-xl border px-3 py-2 text-left transition-all duration-160 ease-out hover:-translate-y-[1.5px] active:scale-[0.985] cursor-pointer ${
                               isHovered
-                                ? 'border-[#5DF2BC]/75 bg-[#0F4352] shadow-[0_8px_20px_rgba(2,14,20,0.42)]'
-                                : 'border-white/[0.06] bg-[#031B23]/72 hover:border-[#5DF2BC]/42 hover:bg-[#0B3642]/88 hover:shadow-[0_6px_16px_rgba(2,14,20,0.35)]'
+                                ? 'border-[#C2F75B]/70 bg-[#393A3D] shadow-[0_6px_16px_rgba(0,0,0,0.35)]'
+                                : 'border-[#393A3D] bg-[#2B2C2F] hover:border-[#484A4E] hover:bg-[#323336]'
                             }`}
                           >
                             {/* Subtle left risk accent bar */}
@@ -478,14 +478,14 @@ export default function SegmentSummary({
                             />
                             <div className="min-w-0 pl-1">
                               <div className="flex items-center gap-1.5">
-                                <span className="font-display text-xs font-bold text-[#F5FAFA] tabular-nums">
+                                <span className="font-display text-xs font-bold text-[#F5F5F3] tabular-nums">
                                   Segment {s.segmentNumber}
                                 </span>
-                                <span className="text-[10px] text-[#8FA8AE] tabular-nums">
+                                <span className="text-[10px] text-[#A1A5AC] tabular-nums">
                                   {s.startKm.toFixed(2)} km
                                 </span>
                               </div>
-                              <div className="truncate text-[10.5px] text-[#A3B9BE] group-hover:text-[#CFE0E4] transition-colors">
+                              <div className="truncate text-[10.5px] text-[#B8BBC0] group-hover:text-[#E3E4E5] transition-colors">
                                 {s.roadContext}
                               </div>
                             </div>
@@ -500,7 +500,7 @@ export default function SegmentSummary({
                               >
                                 {m.shortLabel}
                               </span>
-                              <ChevronRight className="h-3.5 w-3.5 text-[#7F9CA3] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[#5DF2BC]" />
+                              <ChevronRight className="h-3.5 w-3.5 text-[#797D84] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[#C2F75B]" />
                             </div>
                           </motion.button>
                         );
@@ -511,11 +511,11 @@ export default function SegmentSummary({
               </div>
 
               {/* Footer Evidence Completeness & Primary CTA */}
-              <div className="mt-4 border-t border-white/10 pt-3.5 space-y-3">
+              <div className="mt-4 border-t border-[#393A3D] pt-3.5 space-y-3">
                 <div>
                   <div className="flex items-center justify-between text-xs tabular-nums mb-1.5">
-                    <span className="text-[#9BB3B9]">Avg evidence completeness</span>
-                    <span className="font-display font-bold text-[#5DF2BC]">
+                    <span className="text-[#A1A5AC]">Avg evidence completeness</span>
+                    <span className="font-display font-bold text-[#F5F5F3]">
                       <AnimatedNumber
                         value={bundle.summary.avgEvidenceCompletenessPct}
                         suffix="%"
@@ -526,9 +526,9 @@ export default function SegmentSummary({
                   </div>
                   <AnimatedProgressBar
                     percent={bundle.summary.avgEvidenceCompletenessPct}
-                    color="#5DF2BC"
+                    color="#32D296"
                     delay={0.08}
-                    trackClass="bg-white/10"
+                    trackClass="bg-[#393A3D]"
                   />
                 </div>
                 <button
@@ -542,7 +542,7 @@ export default function SegmentSummary({
                       selectSegment(target.id, { focusCamera: true });
                     }
                   }}
-                  className="st-interactive st-focus-ring flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#35DFC0] px-3.5 py-2.5 font-display text-xs font-bold text-[#031B23] hover:bg-[#5DF2BC] cursor-pointer shadow-[0_6px_18px_rgba(53,223,192,0.22)]"
+                  className="st-interactive st-focus-ring flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#C2F75B] px-3.5 py-2.5 font-display text-xs font-bold text-[#151A0E] hover:bg-[#D0FF79] cursor-pointer shadow-[0_6px_18px_rgba(53,223,192,0.22)]"
                 >
                   <span>Inspect Priority Segments</span>
                   <ArrowUpRight className="h-3.5 w-3.5" />
@@ -560,16 +560,16 @@ export default function SegmentSummary({
               className="flex h-full w-full flex-col justify-between overflow-hidden"
             >
               {/* Top Breadcrumb Return Bar */}
-              <div className="flex shrink-0 items-center justify-between border-b border-white/8 bg-[#051F27]/75 px-3.5 py-2">
+              <div className="flex shrink-0 items-center justify-between border-b border-[#393A3D] bg-[#212224] px-3.5 py-2">
                 <button
                   type="button"
                   onClick={deselectSegment}
-                  className="group st-focus-ring inline-flex items-center gap-1.5 rounded-lg px-1.5 py-0.5 text-[11px] font-medium text-[#A3B9BE] transition-colors hover:bg-white/6 hover:text-[#5DF2BC] cursor-pointer"
+                  className="group st-focus-ring inline-flex items-center gap-1.5 rounded-lg px-1.5 py-0.5 text-[11px] font-medium text-[#B8BBC0] transition-colors hover:bg-[#323336] hover:text-[#C2F75B] cursor-pointer"
                 >
                   <ArrowLeft className="h-3.5 w-3.5 transition-transform duration-150 group-hover:-translate-x-0.5" />
                   <span>Corridor Overview</span>
                 </button>
-                <span className="rounded border border-white/10 bg-white/[0.04] px-1.5 py-0.5 text-[9.5px] font-medium text-[#8FA8AE]">
+                <span className="rounded border border-[#484A4E] bg-[#2B2C2F] px-1.5 py-0.5 text-[9.5px] font-medium text-[#A1A5AC]">
                   Esc
                 </span>
               </div>
@@ -579,12 +579,12 @@ export default function SegmentSummary({
                 {/* Segment Header & Road Classification */}
                 <div>
                   <div className="min-w-0">
-                    <div className="flex items-center gap-1.5 text-xs font-medium text-[#9BB3B9]">
-                      <span className="font-semibold text-[#5DF2BC]">{bundle.corridor.code}</span>
-                      <span className="text-white/25">·</span>
+                    <div className="flex items-center gap-1.5 text-xs font-medium text-[#A1A5AC]">
+                      <span className="font-semibold text-[#C2F75B]">{bundle.corridor.code}</span>
+                      <span className="text-[#484A4E]">·</span>
                       <span className="truncate">{roadClass}</span>
                     </div>
-                    <h2 className="mt-1 font-display text-[22px] font-extrabold leading-tight tracking-[-0.025em] text-[#F5FAFA] tabular-nums">
+                    <h2 className="mt-1 font-display text-[22px] font-extrabold leading-tight tracking-[-0.025em] text-[#F5F5F3] tabular-nums">
                       Segment <AnimatedNumber value={segment.segmentNumber} duration={220} />
                     </h2>
                     <motion.p
@@ -594,7 +594,7 @@ export default function SegmentSummary({
                       transition={
                         reducedMotion ? { duration: 0 } : { duration: 0.2, ease: MOTION_EASE.out }
                       }
-                      className="mt-0.5 text-[13px] font-medium text-[#D6E6EA]"
+                      className="mt-0.5 text-[13px] font-medium text-[#E3E4E5]"
                     >
                       {segment.roadContext}
                     </motion.p>
@@ -611,7 +611,7 @@ export default function SegmentSummary({
                     >
                       {meta.label}
                     </span>
-                    <span className="text-[11px] font-medium text-[#9BB3B9] tabular-nums">
+                    <span className="text-[11px] font-medium text-[#A1A5AC] tabular-nums">
                       <AnimatedNumber value={segment.startKm} decimals={2} duration={240} />–
                       <AnimatedNumber value={segment.endKm} decimals={2} duration={240} /> km
                     </span>
@@ -619,9 +619,9 @@ export default function SegmentSummary({
                 </div>
 
                 {/* Visual Speed Comparison Bars */}
-                <div className="border-t border-white/8 pt-3.5 space-y-3">
-                  <div className="flex items-center gap-1.5 text-[10px] font-semibold tracking-wider text-[#8FA8AE] uppercase">
-                    <Gauge className="h-3.5 w-3.5 text-[#5DF2BC]" />
+                <div className="border-t border-[#393A3D] pt-3.5 space-y-3">
+                  <div className="flex items-center gap-1.5 text-[10px] font-semibold tracking-wider text-[#A1A5AC] uppercase">
+                    <Gauge className="h-3.5 w-3.5 text-[#C2F75B]" />
                     <span>Speed Profile Comparison</span>
                   </div>
 
@@ -629,7 +629,7 @@ export default function SegmentSummary({
                     label="Recorded posted limit"
                     value={segment.recordedPostedLimitKmh}
                     missingText="Unknown"
-                    barColor="#3478F6"
+                    barColor="#38BDF8"
                     delay={0.03}
                   />
 
@@ -638,7 +638,7 @@ export default function SegmentSummary({
                     subLabel="(prelim.)"
                     value={segment.preliminaryBenchmarkKmh}
                     missingText={benchmarkMissing}
-                    barColor="#35DFC0"
+                    barColor="#32D296"
                     delay={0.09}
                   />
 
@@ -651,7 +651,7 @@ export default function SegmentSummary({
                       operatingSpeedVal &&
                       segment.preliminaryBenchmarkKmh &&
                       operatingSpeedVal > segment.preliminaryBenchmarkKmh + 8
-                        ? '#FF4757'
+                        ? '#FF5267'
                         : '#FFB547'
                     }
                     delay={0.15}
@@ -659,12 +659,12 @@ export default function SegmentSummary({
                 </div>
 
                 {/* Evidence Completeness */}
-                <div className="border-t border-white/8 pt-3.5">
+                <div className="border-t border-[#393A3D] pt-3.5">
                   <div className="flex items-center justify-between text-xs tabular-nums mb-2">
-                    <span className="text-[10px] font-semibold tracking-wider text-[#8FA8AE] uppercase">
+                    <span className="text-[10px] font-semibold tracking-wider text-[#A1A5AC] uppercase">
                       Evidence Completeness
                     </span>
-                    <span className="font-display text-xs font-bold text-[#F4F8FA]">
+                    <span className="font-display text-xs font-bold text-[#F5F5F3]">
                       <AnimatedNumber
                         value={segment.evidenceCompletenessPct}
                         suffix="%"
@@ -677,17 +677,17 @@ export default function SegmentSummary({
                     color={evidenceColor}
                     heightClass="h-2"
                     delay={0.12}
-                    trackClass="bg-white/10"
+                    trackClass="bg-[#393A3D]"
                   />
-                  <div className="mt-1.5 text-[11px] text-[#9BB3B9]">
+                  <div className="mt-1.5 text-[11px] text-[#A1A5AC]">
                     {segment.verificationStatus}
                   </div>
                 </div>
 
                 {/* Primary Risk Contributors */}
                 {contributors.length > 0 && (
-                  <div className="border-t border-white/8 pt-3.5 space-y-2">
-                    <div className="flex items-center gap-1.5 text-[10px] font-semibold tracking-wider text-[#8FA8AE] uppercase">
+                  <div className="border-t border-[#393A3D] pt-3.5 space-y-2">
+                    <div className="flex items-center gap-1.5 text-[10px] font-semibold tracking-wider text-[#A1A5AC] uppercase">
                       <ShieldAlert className="h-3.5 w-3.5 text-[#FFB547]" />
                       <span>Primary Risk Contributors</span>
                     </div>
@@ -696,10 +696,10 @@ export default function SegmentSummary({
                         const pct = Math.round((rc.weight || 0) * 100);
                         const barColor =
                           rc.severity === 'high'
-                            ? '#FF4757'
+                            ? '#FF5267'
                             : rc.severity === 'medium'
                               ? '#FFB547'
-                              : '#35DFC0';
+                              : '#32D296';
                         return (
                           <motion.div
                             key={`${segment.id}-rc-${idx}`}
@@ -714,11 +714,11 @@ export default function SegmentSummary({
                                     ease: MOTION_EASE.out,
                                   }
                             }
-                            className="space-y-1.5 rounded-lg px-2 py-1.5 -mx-2 transition-colors duration-150 hover:bg-white/[0.045]"
+                            className="space-y-1.5 rounded-lg px-2 py-1.5 -mx-2 transition-colors duration-150 hover:bg-[#2B2C2F]"
                           >
                             <div className="flex items-baseline justify-between gap-2 text-[11px]">
-                              <span className="text-[#DCEAEF] leading-snug">{rc.factor}</span>
-                              <span className="shrink-0 font-display text-[10px] font-bold text-[#9BB3B9] tabular-nums">
+                              <span className="text-[#E3E4E5] leading-snug">{rc.factor}</span>
+                              <span className="shrink-0 font-display text-[10px] font-bold text-[#A1A5AC] tabular-nums">
                                 <AnimatedNumber value={pct} suffix="%" duration={280} />
                               </span>
                             </div>
@@ -736,9 +736,9 @@ export default function SegmentSummary({
 
                 {/* Nearby Geographical Locations */}
                 {nearbyPois.length > 0 && (
-                  <div className="border-t border-white/8 pt-3.5">
-                    <div className="mb-2 flex items-center gap-1.5 text-[10px] font-semibold tracking-wider text-[#8FA8AE] uppercase">
-                      <MapPin className="h-3.5 w-3.5 text-[#5DF2BC]" />
+                  <div className="border-t border-[#393A3D] pt-3.5">
+                    <div className="mb-2 flex items-center gap-1.5 text-[10px] font-semibold tracking-wider text-[#A1A5AC] uppercase">
+                      <MapPin className="h-3.5 w-3.5 text-[#C2F75B]" />
                       <span>Nearby Geographical Locations</span>
                     </div>
                     <div className="space-y-1">
@@ -758,17 +758,17 @@ export default function SegmentSummary({
                             onMouseLeave={() => setHoveredSegment(null)}
                             onFocus={() => targetSeg && setHoveredSegment(targetSeg.id)}
                             onBlur={() => setHoveredSegment(null)}
-                            className={`st-interactive st-focus-ring flex w-full items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-left text-[11px] text-[#D6E6EA] cursor-pointer ${
+                            className={`st-interactive st-focus-ring flex w-full items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-left text-[11px] text-[#E3E4E5] cursor-pointer ${
                               isHovered
-                                ? 'border-[#5DF2BC]/75 bg-[#0F4352]'
-                                : 'border-white/[0.05] bg-[#031B23]/65 hover:border-[#5DF2BC]/40 hover:bg-[#0B3642]/80'
+                                ? 'border-[#C2F75B]/70 bg-[#393A3D]'
+                                : 'border-[#393A3D] bg-[#2B2C2F] hover:border-[#484A4E] hover:bg-[#323336]'
                             }`}
                           >
                             <span className="flex items-center gap-2 min-w-0">
                               <SmallPoiIcon type={poi.type} />
                               <span className="truncate font-medium">{poi.label}</span>
                             </span>
-                            <span className="shrink-0 text-[10px] text-[#8FA8AE] tabular-nums">
+                            <span className="shrink-0 text-[10px] text-[#A1A5AC] tabular-nums">
                               Seg {poi.segmentNumber}
                             </span>
                           </button>
@@ -780,9 +780,9 @@ export default function SegmentSummary({
 
                 {/* Recommended Interventions */}
                 {recommendations.length > 0 && (
-                  <div className="border-t border-white/8 pt-3.5">
-                    <div className="mb-2 flex items-center gap-1.5 text-[10px] font-semibold tracking-wider text-[#8FA8AE] uppercase">
-                      <Wrench className="h-3.5 w-3.5 text-[#3478F6]" />
+                  <div className="border-t border-[#393A3D] pt-3.5">
+                    <div className="mb-2 flex items-center gap-1.5 text-[10px] font-semibold tracking-wider text-[#A1A5AC] uppercase">
+                      <Wrench className="h-3.5 w-3.5 text-[#38BDF8]" />
                       <span>Recommended Interventions</span>
                     </div>
                     <div className="space-y-2">
@@ -800,25 +800,25 @@ export default function SegmentSummary({
                                   ease: MOTION_EASE.out,
                                 }
                           }
-                          className="rounded-xl bg-[#031B23]/68 border border-white/[0.06] px-2.5 py-2 text-[11px]"
+                          className="rounded-xl bg-[#2B2C2F] border border-[#393A3D] px-2.5 py-2 text-[11px]"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-semibold text-[#F4F8FA] leading-snug">
+                            <span className="font-semibold text-[#F5F5F3] leading-snug">
                               {rec.title}
                             </span>
                             <span
                               className={`shrink-0 rounded px-1.5 py-0.5 text-[9px] font-bold uppercase ${
                                 rec.priority === 'Immediate'
-                                  ? 'bg-[#FF4757]/18 text-[#FF8C97]'
+                                  ? 'bg-[#FF5267]/16 text-[#FF8A98]'
                                   : rec.priority === 'Short-term'
-                                    ? 'bg-[#FFB547]/18 text-[#FFD085]'
-                                    : 'bg-[#3478F6]/18 text-[#8BB4FF]'
+                                    ? 'bg-[#FFB547]/16 text-[#FFD085]'
+                                    : 'bg-[#38BDF8]/16 text-[#7DD3FC]'
                               }`}
                             >
                               {rec.priority}
                             </span>
                           </div>
-                          <p className="mt-1 text-[10px] leading-relaxed text-[#9BB3B9]">
+                          <p className="mt-1 text-[10px] leading-relaxed text-[#A1A5AC]">
                             {rec.detail}
                           </p>
                         </motion.div>
@@ -829,12 +829,12 @@ export default function SegmentSummary({
               </div>
 
               {/* Sticky Bottom Action Bar */}
-              <div className="shrink-0 border-t border-white/10 bg-[#051F27]/95 p-3 space-y-1.5">
+              <div className="shrink-0 border-t border-[#393A3D] bg-[#212224] p-3 space-y-1.5">
                 {FEATURE_FLAGS.ENABLE_3D_DIGITAL_TWIN && mapMode !== '3d' && (
                   <button
                     type="button"
                     onClick={() => inspectSegmentIn3D(segment.id)}
-                    className="st-interactive st-focus-ring flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#35DFC0]/40 bg-[#35DFC0]/12 px-3 py-2 font-display text-xs font-semibold text-[#35DFC0] hover:bg-[#35DFC0]/22 cursor-pointer"
+                    className="st-interactive st-focus-ring flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#484A4E] bg-[#2B2C2F] px-3 py-2 font-display text-xs font-semibold text-[#E3E4E5] hover:border-[#C2F75B]/55 hover:text-[#C2F75B] cursor-pointer"
                   >
                     <Box className="h-3.5 w-3.5" />
                     <span>Inspect in 3D Digital Twin</span>
@@ -843,7 +843,7 @@ export default function SegmentSummary({
                 <button
                   type="button"
                   onClick={() => openCorridorInAnalytics(bundle.corridor.id, segment.id)}
-                  className="st-interactive st-focus-ring flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/14 bg-white/[0.04] px-3 py-2 font-display text-xs font-semibold text-[#D6E6EA] hover:border-[#5DF2BC]/45 hover:text-[#5DF2BC] cursor-pointer"
+                  className="st-interactive st-focus-ring flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#484A4E] bg-[#2B2C2F] px-3 py-2 font-display text-xs font-semibold text-[#E3E4E5] hover:border-[#C2F75B]/55 hover:bg-[#393A3D] hover:text-[#F5F5F3] cursor-pointer"
                 >
                   <BarChart3 className="h-3.5 w-3.5" />
                   <span>Inspect in Analytics</span>
@@ -851,7 +851,7 @@ export default function SegmentSummary({
                 <button
                   type="button"
                   onClick={() => openInspectorDrawer('risk')}
-                  className="st-interactive st-focus-ring flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#5DF2BC] px-3 py-2 font-display text-xs font-bold text-[#031B23] hover:bg-[#7af7ca] cursor-pointer shadow-[0_6px_18px_rgba(93,242,188,0.22)]"
+                  className="st-interactive st-focus-ring flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#C2F75B] px-3 py-2 font-display text-xs font-bold text-[#151A0E] hover:bg-[#7af7ca] cursor-pointer shadow-[0_6px_18px_rgba(93,242,188,0.22)]"
                 >
                   <span>Review Full Evidence</span>
                   <ArrowUpRight className="h-3.5 w-3.5" />
@@ -864,10 +864,10 @@ export default function SegmentSummary({
 
       {/* Mobile Collapsible / Expandable Bottom Sheet (Zero Map Occlusion) */}
       {!segment ? (
-        <div className="md:hidden flex items-center justify-between gap-2 rounded-xl border border-white/12 bg-[#072630] px-3 py-2 text-xs text-[#F4F8FA] shadow-lg">
+        <div className="md:hidden flex items-center justify-between gap-2 rounded-xl border border-[#393A3D] bg-[#232426] px-3 py-2 text-xs text-[#F5F5F3] shadow-lg">
           <div className="flex items-center gap-2 min-w-0">
-            <Layers className="h-3.5 w-3.5 text-[#5DF2BC] shrink-0" />
-            <span className="truncate font-medium text-[#D6E6EA]">
+            <Layers className="h-3.5 w-3.5 text-[#C2F75B] shrink-0" />
+            <span className="truncate font-medium text-[#E3E4E5]">
               Tap any road segment to inspect
             </span>
           </div>
@@ -879,26 +879,26 @@ export default function SegmentSummary({
               );
               if (def) selectSegment(def.id, { focusCamera: true });
             }}
-            className="st-interactive st-focus-ring shrink-0 rounded-lg bg-[#5DF2BC] px-2.5 py-1 text-[11px] font-bold text-[#031B23] cursor-pointer"
+            className="st-interactive st-focus-ring shrink-0 rounded-lg bg-[#C2F75B] px-2.5 py-1 text-[11px] font-bold text-[#151A0E] hover:bg-[#D0FF79] cursor-pointer"
           >
             Seg {bundle.corridor.defaultSegmentNumber}
           </button>
         </div>
       ) : (
-        <div className="md:hidden w-full rounded-xl border border-white/12 bg-[#072630] px-3.5 pt-2 pb-2.5 text-[#F4F8FA] shadow-xl">
+        <div className="md:hidden w-full rounded-xl border border-[#393A3D] bg-[#232426] px-3.5 pt-2 pb-2.5 text-[#F5F5F3] shadow-xl">
           <button
             type="button"
             onClick={() => setMobileSheetExpanded(!mobileSheetExpanded)}
             aria-expanded={mobileSheetExpanded}
             className="flex w-full flex-col items-center cursor-pointer"
           >
-            <span className="h-1 w-9 rounded-full bg-white/25" />
+            <span className="h-1 w-9 rounded-full bg-[#484A4E]" />
             <div className="mt-1.5 flex w-full items-center justify-between gap-2">
               <div className="flex items-baseline gap-2 min-w-0">
-                <h2 className="font-display text-sm font-extrabold text-[#F4F8FA] tabular-nums whitespace-nowrap">
+                <h2 className="font-display text-sm font-extrabold text-[#F5F5F3] tabular-nums whitespace-nowrap">
                   Seg {segment.segmentNumber}
                 </h2>
-                <span className="truncate text-xs font-medium text-[#B7CCD1]">
+                <span className="truncate text-xs font-medium text-[#B8BBC0]">
                   {segment.roadContext}
                 </span>
               </div>
@@ -914,9 +914,9 @@ export default function SegmentSummary({
                   {meta.shortLabel}
                 </span>
                 {mobileSheetExpanded ? (
-                  <ChevronDown className="h-4 w-4 text-[#A3B9BE]" />
+                  <ChevronDown className="h-4 w-4 text-[#A1A5AC]" />
                 ) : (
-                  <ChevronUp className="h-4 w-4 text-[#A3B9BE]" />
+                  <ChevronUp className="h-4 w-4 text-[#A1A5AC]" />
                 )}
               </div>
             </div>
@@ -933,36 +933,36 @@ export default function SegmentSummary({
                 }
                 className="overflow-hidden"
               >
-                <div className="mt-2.5 space-y-2.5 border-t border-white/10 pt-2.5 text-xs">
-                  <div className="flex items-center justify-between text-[10px] text-[#9BB3B9]">
+                <div className="mt-2.5 space-y-2.5 border-t border-[#393A3D] pt-2.5 text-xs">
+                  <div className="flex items-center justify-between text-[10px] text-[#A1A5AC]">
                     <span>{roadClass}</span>
                     <span className="tabular-nums">
                       {segment.startKm.toFixed(2)}–{segment.endKm.toFixed(2)} km
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-2 rounded-xl bg-[#031B23] p-2.5 tabular-nums">
+                  <div className="grid grid-cols-3 gap-2 rounded-xl bg-[#171819] p-2.5 tabular-nums">
                     <div>
-                      <div className="text-[10px] text-[#8FA8AE]">Posted limit</div>
-                      <div className="font-display font-bold text-[#F4F8FA]">{postedDisplay}</div>
+                      <div className="text-[10px] text-[#A1A5AC]">Posted limit</div>
+                      <div className="font-display font-bold text-[#F5F5F3]">{postedDisplay}</div>
                     </div>
                     <div>
-                      <div className="text-[10px] text-[#8FA8AE]">Benchmark</div>
-                      <div className="font-display font-bold text-[#5DF2BC]">
+                      <div className="text-[10px] text-[#A1A5AC]">Benchmark</div>
+                      <div className="font-display font-bold text-[#C2F75B]">
                         {benchmarkDisplay}
                       </div>
                     </div>
                     <div>
-                      <div className="text-[10px] text-[#8FA8AE]">Evidence</div>
-                      <div className="font-display font-bold text-[#F4F8FA]">
+                      <div className="text-[10px] text-[#A1A5AC]">Evidence</div>
+                      <div className="font-display font-bold text-[#F5F5F3]">
                         {segment.evidenceCompletenessPct}%
                       </div>
                     </div>
                   </div>
 
                   {contributors[0] && (
-                    <div className="text-[11px] text-[#CFE0E4]">
-                      <span className="text-[#8FA8AE]">Primary risk: </span>
+                    <div className="text-[11px] text-[#E3E4E5]">
+                      <span className="text-[#A1A5AC]">Primary risk: </span>
                       <span className="font-medium">{contributors[0].factor}</span>
                     </div>
                   )}
@@ -972,7 +972,7 @@ export default function SegmentSummary({
                       <button
                         type="button"
                         onClick={() => inspectSegmentIn3D(segment.id)}
-                        className="st-interactive flex min-h-[38px] items-center justify-center gap-1 rounded-xl border border-[#35DFC0]/40 bg-[#35DFC0]/12 px-2.5 text-xs font-semibold text-[#35DFC0] cursor-pointer"
+                        className="st-interactive flex min-h-[38px] items-center justify-center gap-1 rounded-xl border border-[#484A4E] bg-[#2B2C2F] px-2.5 text-xs font-semibold text-[#E3E4E5] cursor-pointer"
                       >
                         <Box className="h-3.5 w-3.5" />
                         <span>3D</span>
@@ -981,7 +981,7 @@ export default function SegmentSummary({
                     <button
                       type="button"
                       onClick={() => openInspectorDrawer('risk')}
-                      className="st-interactive flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#5DF2BC] px-3 py-1.5 font-display text-xs font-bold text-[#031B23] cursor-pointer"
+                      className="st-interactive flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#C2F75B] px-3 py-1.5 font-display text-xs font-bold text-[#151A0E] hover:bg-[#D0FF79] cursor-pointer"
                     >
                       <span>Review evidence</span>
                       <ArrowUpRight className="h-3.5 w-3.5" />
@@ -989,7 +989,7 @@ export default function SegmentSummary({
                     <button
                       type="button"
                       onClick={deselectSegment}
-                      className="st-interactive flex min-h-[38px] items-center justify-center rounded-xl border border-white/15 px-3 text-xs font-medium text-[#CFE0E4] cursor-pointer"
+                      className="st-interactive flex min-h-[38px] items-center justify-center rounded-xl border border-[#484A4E] bg-[#2B2C2F] px-3 text-xs font-medium text-[#E3E4E5] hover:bg-[#393A3D] cursor-pointer"
                     >
                       Reset
                     </button>

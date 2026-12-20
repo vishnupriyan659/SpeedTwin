@@ -20,33 +20,33 @@ export default function AppModuleFooter({
     <>
       <footer
         aria-label="SpeedTwin platform methodology and data attribution"
-        className="mt-8 border-t border-white/10 pt-4 pb-6 text-xs text-[#8CA6AD]"
+        className="mt-8 border-t border-[#393A3D] pt-4 pb-6 text-xs text-[#A1A5AC]"
       >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span className="font-display font-bold text-[#DCE9ED]">SpeedTwin</span>
-            <span aria-hidden="true" className="text-white/20">
+            <span className="font-display font-bold text-[#F5F5F3]">SpeedTwin</span>
+            <span aria-hidden="true" className="text-[#484A4E]">
               ·
             </span>
             <span>{dataStatusLabel}</span>
-            <span aria-hidden="true" className="hidden md:inline text-white/20">
+            <span aria-hidden="true" className="hidden md:inline text-[#484A4E]">
               ·
             </span>
-            <span className="text-[#7E9BA2]">Map data © OpenStreetMap contributors</span>
+            <span className="text-[#797D84]">Map data © OpenStreetMap contributors</span>
           </div>
 
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <button
               type="button"
               onClick={() => setInfoOpen(true)}
-              className="st-focus-ring inline-flex items-center gap-1.5 font-medium text-[#B8CDD2] transition-colors hover:text-[#5DF2BC] cursor-pointer"
+              className="st-focus-ring inline-flex items-center gap-1.5 font-medium text-[#B8BBC0] transition-colors hover:text-[#C2F75B] cursor-pointer"
             >
-              <Info className="h-3.5 w-3.5 text-[#5DF2BC]" />
+              <Info className="h-3.5 w-3.5 text-[#C2F75B]" />
               <span>Methodology &amp; Data Limitations</span>
             </button>
           </div>
         </div>
-        <p className="mt-1.5 text-[11px] leading-relaxed text-[#7E9BA2]">{moduleNote}</p>
+        <p className="mt-1.5 text-[11px] leading-relaxed text-[#797D84]">{moduleNote}</p>
       </footer>
 
       <AnimatePresence>
@@ -57,7 +57,7 @@ export default function AppModuleFooter({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16 }}
             onClick={() => setInfoOpen(false)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#021218]/80 p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#232426]/80 p-4"
           >
             <motion.div
               initial={reducedMotion ? false : { opacity: 0, y: 10, scale: 0.98 }}
@@ -72,12 +72,12 @@ export default function AppModuleFooter({
               role="dialog"
               aria-modal="true"
               aria-label="SpeedTwin methodology and data limitations"
-              className="w-full max-w-lg rounded-2xl border border-white/16 bg-[#06222C] p-5 text-[#F4F8FA] shadow-2xl"
+              className="w-full max-w-lg rounded-2xl border border-[#484A4E] bg-[#2B2C2F] p-5 text-[#E3E4E5] shadow-2xl"
             >
-              <div className="flex items-start justify-between gap-3 border-b border-white/10 pb-3">
+              <div className="flex items-start justify-between gap-3 border-b border-[#393A3D] pb-3">
                 <div className="flex items-center gap-2">
-                  <ShieldAlert className="h-4 w-4 text-[#5DF2BC] shrink-0" />
-                  <h2 className="font-display text-base font-bold text-white">
+                  <ShieldAlert className="h-4 w-4 text-[#C2F75B] shrink-0" />
+                  <h2 className="font-display text-base font-bold text-[#F5F5F3]">
                     Methodology &amp; Data Limitations
                   </h2>
                 </div>
@@ -85,20 +85,20 @@ export default function AppModuleFooter({
                   type="button"
                   onClick={() => setInfoOpen(false)}
                   aria-label="Close methodology details"
-                  className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/12 bg-[#031921] text-[#9BB3B9] hover:text-white cursor-pointer"
+                  className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#484A4E] bg-[#232426] text-[#A1A5AC] hover:bg-[#393A3D] hover:text-[#F5F5F3] cursor-pointer"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
               </div>
 
-              <div className="mt-3.5 space-y-3 text-sm leading-relaxed text-[#C6D9DE]">
+              <div className="mt-3.5 space-y-3 text-sm leading-relaxed text-[#B8BBC0]">
                 <p>
-                  <strong className="font-semibold text-white">Road Geometry &amp; Context: </strong>
+                  <strong className="font-semibold text-[#F5F5F3]">Road Geometry &amp; Context: </strong>
                   Corridor alignments (NH-332 and SH-58) and roadside landmarks are derived from
                   OpenStreetMap road centerlines segmented into uniform 100 m assessment intervals.
                 </p>
                 <p>
-                  <strong className="font-semibold text-white">
+                  <strong className="font-semibold text-[#F5F5F3]">
                     Demonstration Screening Status:{' '}
                   </strong>
                   Risk categories, speed benchmarks, and hypothetical intervention scenarios shown
@@ -106,7 +106,7 @@ export default function AppModuleFooter({
                   orders, crash-rate forecasts, or field-certified engineering audits.
                 </p>
                 <p>
-                  <strong className="font-semibold text-white">
+                  <strong className="font-semibold text-[#F5F5F3]">
                     Evidence Gaps &amp; Field Verification:{' '}
                   </strong>
                   Unassessed segments indicate missing survey or signage evidence rather than low
@@ -115,11 +115,11 @@ export default function AppModuleFooter({
                 </p>
               </div>
 
-              <div className="mt-4 flex justify-end border-t border-white/10 pt-3">
+              <div className="mt-4 flex justify-end border-t border-[#393A3D] pt-3">
                 <button
                   type="button"
                   onClick={() => setInfoOpen(false)}
-                  className="rounded-xl bg-[#0E3A47] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#144B5B] cursor-pointer"
+                  className="rounded-xl bg-[#C2F75B] px-4 py-1.5 text-xs font-semibold text-[#151A0E] hover:bg-[#144B5B] cursor-pointer"
                 >
                   Close
                 </button>

@@ -60,11 +60,11 @@ export default function IntroFallbackCanvas({ startTimeMs, onProgress, onComplet
       const riskMix = smootherstep(2.75, 3.95, t);
       const centerClear = smootherstep(4.02, 4.92, t);
 
-      // Deep midnight-teal backdrop so charcoal asphalt pops unmistakably
+      // Deep charcoal graphite backdrop so asphalt highway pops unmistakably
       const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
-      bgGrad.addColorStop(0, '#020F16');
-      bgGrad.addColorStop(0.42, '#042029');
-      bgGrad.addColorStop(1, '#021219');
+      bgGrad.addColorStop(0, '#141517');
+      bgGrad.addColorStop(0.42, '#222427');
+      bgGrad.addColorStop(1, '#171819');
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, w, h);
 
@@ -80,14 +80,14 @@ export default function IntroFallbackCanvas({ startTimeMs, onProgress, onComplet
         // Subtle distant horizon lights
         for (let i = 0; i < horizonDots.length; i++) {
           const d = horizonDots[i];
-          ctx.fillStyle = d.warm ? 'rgba(255, 214, 158, 0.34)' : 'rgba(182, 232, 236, 0.28)';
+          ctx.fillStyle = d.warm ? 'rgba(255, 214, 158, 0.34)' : 'rgba(227, 228, 229, 0.28)';
           ctx.beginPath();
           ctx.arc(w * d.xFrac + curveOffset * 0.35, horizonY + d.yOffset, d.r, 0, Math.PI * 2);
           ctx.fill();
         }
 
         // Paved concrete/stone outer shoulder strips
-        ctx.fillStyle = '#252B31';
+        ctx.fillStyle = '#27282B';
         ctx.beginPath();
         ctx.moveTo(w * 0.04, h);
         ctx.lineTo(w * 0.5 + curveOffset - w * 0.032, horizonY);
@@ -96,11 +96,11 @@ export default function IntroFallbackCanvas({ startTimeMs, onProgress, onComplet
         ctx.closePath();
         ctx.fill();
 
-        // Neutral weathered charcoal asphalt carriageway (distinct from dark-teal landscape)
+        // Neutral weathered charcoal asphalt carriageway
         const roadGrad = ctx.createLinearGradient(0, horizonY, 0, h);
-        roadGrad.addColorStop(0, '#1D242B');
-        roadGrad.addColorStop(0.45, '#2A3036');
-        roadGrad.addColorStop(1, '#1E2328');
+        roadGrad.addColorStop(0, '#1C1D1F');
+        roadGrad.addColorStop(0.45, '#2B2C2F');
+        roadGrad.addColorStop(1, '#1E2022');
         ctx.fillStyle = roadGrad;
         ctx.beginPath();
         ctx.moveTo(w * 0.1, h);
@@ -119,9 +119,9 @@ export default function IntroFallbackCanvas({ startTimeMs, onProgress, onComplet
           lerp(horizonY, h, 0.52),
           h * 0.62
         );
-        hlGrad.addColorStop(0, 'rgba(232, 240, 246, 0.30)');
-        hlGrad.addColorStop(0.45, 'rgba(192, 206, 216, 0.12)');
-        hlGrad.addColorStop(1, 'rgba(24, 30, 36, 0)');
+        hlGrad.addColorStop(0, 'rgba(245, 245, 243, 0.28)');
+        hlGrad.addColorStop(0.45, 'rgba(195, 198, 202, 0.11)');
+        hlGrad.addColorStop(1, 'rgba(23, 24, 25, 0)');
         ctx.fillStyle = hlGrad;
         ctx.beginPath();
         ctx.moveTo(w * 0.1, h);
@@ -144,7 +144,7 @@ export default function IntroFallbackCanvas({ startTimeMs, onProgress, onComplet
           const hw1 = lerp(w * 0.019, w * 0.37, p1 * p1);
 
           // Continuous white edge markings
-          ctx.strokeStyle = `rgba(238, 244, 248, ${0.58 * p1 + 0.12})`;
+          ctx.strokeStyle = `rgba(245, 245, 243, ${0.58 * p1 + 0.12})`;
           ctx.lineWidth = Math.max(1.2, p1 * 3.0);
           ctx.beginPath();
           ctx.moveTo(cx0 - hw0, y0);
@@ -156,7 +156,7 @@ export default function IntroFallbackCanvas({ startTimeMs, onProgress, onComplet
           // Dashed centerline
           const phase = (distS * 0.15 + (1 - p0) * 9.2) % 1;
           if (phase < 0.38) {
-            ctx.strokeStyle = `rgba(245, 249, 252, ${0.78 * p1 + 0.15})`;
+            ctx.strokeStyle = `rgba(245, 245, 243, ${0.78 * p1 + 0.15})`;
             ctx.lineWidth = Math.max(1.4, p1 * 4.2);
             ctx.beginPath();
             ctx.moveTo(cx0, y0);
@@ -167,7 +167,7 @@ export default function IntroFallbackCanvas({ startTimeMs, onProgress, onComplet
           // Roadside reflective delineator markers (white left / amber right)
           if (phase > 0.68 && phase < 0.78 && p1 > 0.14) {
             const refR = Math.max(1.5, p1 * 3.2);
-            ctx.fillStyle = `rgba(234, 247, 245, ${0.75 * p1})`;
+            ctx.fillStyle = `rgba(245, 245, 243, ${0.75 * p1})`;
             ctx.beginPath();
             ctx.arc(cx1 - hw1 * 1.12, y1 - p1 * 8, refR, 0, Math.PI * 2);
             ctx.fill();
@@ -190,7 +190,7 @@ export default function IntroFallbackCanvas({ startTimeMs, onProgress, onComplet
         const lateralShiftX = lerp(0, -w * 0.24, smootherstep(3.85, 4.85, t));
 
         // Dual-tier cartographic contour curves
-        ctx.strokeStyle = 'rgba(42, 136, 152, 0.18)';
+        ctx.strokeStyle = 'rgba(130, 134, 140, 0.16)';
         ctx.lineWidth = 1.1;
         for (let c = 0; c < 9; c++) {
           const baseY = h * (0.08 + c * 0.11) + driftY * 0.55;
@@ -211,7 +211,7 @@ export default function IntroFallbackCanvas({ startTimeMs, onProgress, onComplet
         const xScale = (mapSpan / CORRIDOR_WORLD_LENGTH) * 1.38;
 
         // Smooth curved surrounding feeder roads
-        ctx.strokeStyle = 'rgba(62, 134, 148, 0.24)';
+        ctx.strokeStyle = 'rgba(126, 130, 136, 0.24)';
         ctx.lineWidth = 2.0;
         ctx.lineCap = 'round';
         const feederFracs = [0.14, 0.28, 0.44, 0.58, 0.72, 0.86];
@@ -232,7 +232,7 @@ export default function IntroFallbackCanvas({ startTimeMs, onProgress, onComplet
           ctx.stroke();
         }
 
-        // Continuously connected NH-332 corridor in mint/amber/coral
+        // Continuously connected NH-332 corridor (Electric Lime reveal -> Monitor/Verify/Priority safety semantics)
         const pts = 72;
         const glideU = (t * 0.2) % 1;
         for (let i = 0; i < pts; i++) {
@@ -246,10 +246,10 @@ export default function IntroFallbackCanvas({ startTimeMs, onProgress, onComplet
           const y0 = lerp(startY, endY, u0);
           const y1 = lerp(startY, endY, u1);
 
-          let stroke = '#35E5AA';
+          let stroke = riskMix > 0.15 ? '#32D296' : '#C2F75B';
           if (riskMix > 0.15) {
             if ((u0 > 0.2 && u0 < 0.33) || (u0 > 0.61 && u0 < 0.73)) {
-              stroke = '#FF4D61';
+              stroke = '#FF5267';
             } else if ((u0 > 0.41 && u0 < 0.55) || (u0 > 0.75 && u0 < 0.86)) {
               stroke = '#FFB547';
             }

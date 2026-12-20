@@ -21,12 +21,12 @@ import SignatureSpeedProfile from '../SignatureSpeedProfile.jsx';
 import AnalyticsCorridorMap from '../AnalyticsCorridorMap.jsx';
 
 const TONE_COLORS = {
-  normal: '#35E5AA',
+  normal: '#32D296',
   caution: '#FFB547',
   elevated: '#FF8A3D',
-  high: '#FF4D61',
+  high: '#FF5267',
   severe: '#E11D48',
-  muted: '#64748B',
+  muted: '#98A2B3',
 };
 
 export default function SpeedIntelligenceSection({ analytics, filteredSegments }) {
@@ -117,20 +117,20 @@ export default function SpeedIntelligenceSection({ analytics, filteredSegments }
   return (
     <div className="space-y-5">
       {/* Strict Methodological Distinction Banner */}
-      <div className="flex items-start gap-3 rounded-2xl border border-[#38BDF8]/25 bg-[#062330]/90 px-4 py-3 text-xs text-[#D6E6EA]">
+      <div className="flex items-start gap-3 rounded-2xl border border-[#38BDF8]/30 bg-[#1E2A32] px-4 py-3 text-xs text-[#E3E4E5]">
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#38BDF8]" />
         <div className="leading-relaxed">
-          <strong className="font-semibold text-[#F5FAFA]">
+          <strong className="font-semibold text-[#F5F5F3]">
             Benchmark Exceedance vs Confirmed Legal Speed Limit:
           </strong>{' '}
           Operating speed exceeding the preliminary engineering benchmark (
-          <span className="font-semibold text-[#FF6B7A] tabular-nums">
+          <span className="font-semibold text-[#FF5267] tabular-nums">
             {summary.benchmarkExceedanceCount} / {summary.comparableBenchmarkCount}
           </span>{' '}
           comparable segments) indicates an engineering speed-alignment concern, not a legal
           violation. Confirmed exceedance of a legally verified posted speed limit can only be
           evaluated where signage is verified (
-          <span className="font-semibold text-[#F5FAFA] tabular-nums">
+          <span className="font-semibold text-[#F5F5F3] tabular-nums">
             {summary.confirmedLegalExceedanceCount} / {summary.legalComparableCount}
           </span>{' '}
           comparable verified-limit segments; {summary.missingPostedLimitCount} segments lack
@@ -149,27 +149,27 @@ export default function SpeedIntelligenceSection({ analytics, filteredSegments }
               onClick={() => setAnalyticsContextFilter(f.id)}
               className={`st-interactive st-focus-ring rounded-lg border px-2.5 py-1.5 text-xs font-medium cursor-pointer ${
                 active
-                  ? 'border-[#5DF2BC]/55 bg-[#5DF2BC]/14 text-[#5DF2BC]'
-                  : 'border-white/10 bg-[#05202A]/85 text-[#B7CCD1] hover:border-white/25 hover:text-white'
+                  ? 'border-[#C2F75B]/60 bg-[#303925] text-[#C2F75B]'
+                  : 'border-[#393A3D] bg-[#2B2C2F] text-[#B8BBC0] hover:border-[#484A4E] hover:text-[#F5F5F3]'
               }`}
             >
               {f.label}
             </button>
           );
         })}
-        <span className="ml-auto text-[11px] text-[#8FA8AE] tabular-nums">
+        <span className="ml-auto text-[11px] text-[#A1A5AC] tabular-nums">
           Showing {filteredSegments.length} of {analytics.segments.length} segments
         </span>
       </div>
 
       {/* V10 6-Metric Speed Taxonomy & driverGuidance Inspector */}
       {inspectedSegment && inspectedGuidance && (
-        <section className="rounded-2xl border border-white/12 bg-[#05202A]/95 p-4 space-y-4">
-          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/8 pb-3">
+        <section className="rounded-2xl border border-[#393A3D] bg-[#2B2C2F] p-4 space-y-4">
+          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#393A3D] pb-3">
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <Gauge className="h-4 w-4 text-[#5DF2BC]" />
-                <h3 className="font-display text-sm font-bold text-[#F5FAFA]">
+                <Gauge className="h-4 w-4 text-[#C2F75B]" />
+                <h3 className="font-display text-sm font-bold text-[#F5F5F3]">
                   V10 6-Metric Speed Taxonomy &amp; Driver Guidance Contract · Segment{' '}
                   {inspectedSegment.segmentNumber}
                 </h3>
@@ -178,7 +178,7 @@ export default function SpeedIntelligenceSection({ analytics, filteredSegments }
                   compact
                 />
               </div>
-              <p className="mt-0.5 text-[11px] text-[#9BB3B9]">
+              <p className="mt-0.5 text-[11px] text-[#B8BBC0]">
                 {inspectedSegment.roadContext} · {inspectedSegment.startKm.toFixed(2)}–
                 {inspectedSegment.endKm.toFixed(2)} km · Strictly separates legal posted limits,
                 OSM tags, field speed, predicted operating speed, experimental benchmarks, and live GPS.
@@ -190,7 +190,7 @@ export default function SpeedIntelligenceSection({ analytics, filteredSegments }
                 aria-label="Preview guidance for vehicle category"
                 value={inspectorVehicle}
                 onChange={(e) => setInspectorVehicle(e.target.value)}
-                className="st-focus-ring rounded-lg border border-white/14 bg-[#03141B] px-2.5 py-1 text-[11px] font-medium text-[#E2EEF0] cursor-pointer"
+                className="st-focus-ring rounded-lg border border-[#484A4E] bg-[#27282B] px-2.5 py-1 text-[11px] font-medium text-[#E3E4E5] cursor-pointer"
               >
                 {VEHICLE_CATEGORIES.map((v) => (
                   <option key={v.id} value={v.id}>
@@ -203,8 +203,8 @@ export default function SpeedIntelligenceSection({ analytics, filteredSegments }
                 onClick={() => setInspectorNight((v) => !v)}
                 className={`st-interactive st-focus-ring rounded-lg border px-2.5 py-1 text-[11px] font-semibold cursor-pointer ${
                   inspectorNight
-                    ? 'border-[#818CF8]/55 bg-[#6366F1]/20 text-[#C7D2FE]'
-                    : 'border-white/12 bg-[#03141B] text-[#9BB3B9] hover:text-white'
+                    ? 'border-[#FFB547]/55 bg-[#2E281C] text-[#FFB547]'
+                    : 'border-[#484A4E] bg-[#27282B] text-[#B8BBC0] hover:text-[#F5F5F3]'
                 }`}
               >
                 {inspectorNight ? 'Night Caution: ON' : 'Daytime Context'}
@@ -214,49 +214,49 @@ export default function SpeedIntelligenceSection({ analytics, filteredSegments }
 
           {/* 6 Distinct Speed Metrics */}
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 tabular-nums">
-            <div className="rounded-xl border border-[#5DF2BC]/22 bg-[#03161D]/80 p-3">
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-[#5DF2BC]">
+            <div className="rounded-xl border border-[#32D296]/30 bg-[#232426] p-3">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-[#32D296]">
                 1. Verified Posted Limit
               </div>
-              <div className="mt-1 font-display text-base font-extrabold text-[#F5FAFA]">
+              <div className="mt-1 font-display text-base font-extrabold text-[#F5F5F3]">
                 {inspectedGuidance.verifiedPostedLimitKmh !== null
                   ? `${inspectedGuidance.verifiedPostedLimitKmh} km/h`
                   : 'Unverified'}
               </div>
-              <div className="mt-0.5 text-[10px] text-[#8FA8AE]">
+              <div className="mt-0.5 text-[10px] text-[#A1A5AC]">
                 {inspectedGuidance.verifiedPostedLimitKmh !== null
                   ? 'Field-verified legal limit'
                   : 'No field-verified IRC:67 sign'}
               </div>
             </div>
 
-            <div className="rounded-xl border border-white/10 bg-[#03161D]/80 p-3">
+            <div className="rounded-xl border border-[#393A3D] bg-[#232426] p-3">
               <div className="text-[10px] font-semibold uppercase tracking-wider text-[#38BDF8]">
                 2. OSM Recorded Tag
               </div>
-              <div className="mt-1 font-display text-base font-extrabold text-[#F5FAFA]">
+              <div className="mt-1 font-display text-base font-extrabold text-[#F5F5F3]">
                 {inspectedGuidance.osmRecordedLimitKmh !== null
                   ? `${inspectedGuidance.osmRecordedLimitKmh} km/h`
                   : 'Not tagged'}
               </div>
-              <div className="mt-0.5 text-[10px] text-[#8FA8AE]">
+              <div className="mt-0.5 text-[10px] text-[#A1A5AC]">
                 Crowdsourced map metadata only
               </div>
             </div>
 
-            <div className="rounded-xl border border-white/10 bg-[#03161D]/80 p-3">
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-[#9BB3B9]">
+            <div className="rounded-xl border border-[#393A3D] bg-[#232426] p-3">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-[#B8BBC0]">
                 3. Observed Traffic Speed
               </div>
-              <div className="mt-1 font-display text-base font-extrabold text-[#9BB3B9]">
+              <div className="mt-1 font-display text-base font-extrabold text-[#A1A5AC]">
                 Unavailable
               </div>
-              <div className="mt-0.5 text-[10px] text-[#7D989F]">
+              <div className="mt-0.5 text-[10px] text-[#797D84]">
                 Requires ≥ 3 independent field V85 samples
               </div>
             </div>
 
-            <div className="rounded-xl border border-white/10 bg-[#03161D]/80 p-3">
+            <div className="rounded-xl border border-[#393A3D] bg-[#232426] p-3">
               <div className="text-[10px] font-semibold uppercase tracking-wider text-[#38BDF8]">
                 4. Predicted Operating Speed
               </div>
@@ -265,12 +265,12 @@ export default function SpeedIntelligenceSection({ analytics, filteredSegments }
                   ? `${inspectedSegment.operatingSpeedKmh} km/h`
                   : 'Unavailable'}
               </div>
-              <div className="mt-0.5 text-[10px] text-[#8FA8AE]">
+              <div className="mt-0.5 text-[10px] text-[#A1A5AC]">
                 Modelled screening estimate
               </div>
             </div>
 
-            <div className="rounded-xl border border-[#FFB547]/25 bg-[#03161D]/80 p-3">
+            <div className="rounded-xl border border-[#FFB547]/30 bg-[#232426] p-3">
               <div className="text-[10px] font-semibold uppercase tracking-wider text-[#FFB547]">
                 5. Experimental Benchmark
               </div>
@@ -279,19 +279,19 @@ export default function SpeedIntelligenceSection({ analytics, filteredSegments }
                   ? `${inspectedGuidance.experimentalBenchmarkKmh} km/h`
                   : 'Unavailable'}
               </div>
-              <div className="mt-0.5 text-[10px] text-[#D6B98C]">
+              <div className="mt-0.5 text-[10px] text-[#E3C794]">
                 NOT an official legal speed limit
               </div>
             </div>
 
-            <div className="rounded-xl border border-white/10 bg-[#03161D]/80 p-3">
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-[#A3B9BE]">
+            <div className="rounded-xl border border-[#393A3D] bg-[#232426] p-3">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-[#B8BBC0]">
                 6. Live GPS Speed
               </div>
-              <div className="mt-1 font-display text-base font-extrabold text-[#8FA8AE]">
+              <div className="mt-1 font-display text-base font-extrabold text-[#A1A5AC]">
                 Inactive
               </div>
-              <div className="mt-0.5 text-[10px] text-[#7D989F]">
+              <div className="mt-0.5 text-[10px] text-[#797D84]">
                 Active only during Live Drive GPS mode
               </div>
             </div>
@@ -302,16 +302,16 @@ export default function SpeedIntelligenceSection({ analytics, filteredSegments }
             <div
               className={`rounded-xl border p-3.5 lg:col-span-7 ${
                 inspectedGuidance.suppressed
-                  ? 'border-[#FFB547]/35 bg-[#FFB547]/[0.07]'
-                  : 'border-[#5DF2BC]/35 bg-[#5DF2BC]/[0.07]'
+                  ? 'border-[#FFB547]/40 bg-[#2E281C]'
+                  : 'border-[#32D296]/40 bg-[#1C2D27]'
               }`}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-xs font-bold text-[#F5FAFA]">
+                <div className="flex items-center gap-2 text-xs font-bold text-[#F5F5F3]">
                   {inspectedGuidance.suppressed ? (
                     <AlertTriangle className="h-4 w-4 text-[#FFB547]" />
                   ) : (
-                    <ShieldAlert className="h-4 w-4 text-[#5DF2BC]" />
+                    <ShieldAlert className="h-4 w-4 text-[#32D296]" />
                   )}
                   <span>
                     driverGuidance Output:{' '}
@@ -320,12 +320,12 @@ export default function SpeedIntelligenceSection({ analytics, filteredSegments }
                       : `${inspectedGuidance.recommendedSafeSpeedKmh} km/h Advisory Guidance`}
                   </span>
                 </div>
-                <span className="rounded-md border border-white/12 bg-[#03161D]/80 px-2 py-0.5 text-[10px] font-semibold uppercase text-[#CFE0E4]">
+                <span className="rounded-md border border-[#484A4E] bg-[#232426] px-2 py-0.5 text-[10px] font-semibold uppercase text-[#E3E4E5]">
                   Confidence: {inspectedGuidance.confidence}
                 </span>
               </div>
 
-              <p className="mt-2 text-xs leading-relaxed text-[#E2EEF0]">
+              <p className="mt-2 text-xs leading-relaxed text-[#E3E4E5]">
                 {inspectedGuidance.suppressed
                   ? inspectedGuidance.suppressionReason
                   : inspectedGuidance.advisoryMessage}
@@ -336,7 +336,7 @@ export default function SpeedIntelligenceSection({ analytics, filteredSegments }
                   {inspectedGuidance.cautionReasons.map((reason, idx) => (
                     <span
                       key={idx}
-                      className="rounded-md border border-white/10 bg-[#03161D]/75 px-2 py-0.5 text-[10.5px] text-[#CFE0E4]"
+                      className="rounded-md border border-[#393A3D] bg-[#232426] px-2 py-0.5 text-[10.5px] text-[#E3E4E5]"
                     >
                       {reason}
                     </span>
@@ -345,27 +345,27 @@ export default function SpeedIntelligenceSection({ analytics, filteredSegments }
               )}
             </div>
 
-            <div className="rounded-xl border border-white/10 bg-[#03161D]/75 p-3.5 text-[11px] text-[#B7CCD1] lg:col-span-5 space-y-1.5">
+            <div className="rounded-xl border border-[#393A3D] bg-[#232426] p-3.5 text-[11px] text-[#B8BBC0] lg:col-span-5 space-y-1.5">
               <div className="flex items-center justify-between">
-                <span className="text-[#8FA8AE]">Evidence completeness</span>
-                <span className="font-semibold text-[#F5FAFA] tabular-nums">
+                <span className="text-[#A1A5AC]">Evidence completeness</span>
+                <span className="font-semibold text-[#F5F5F3] tabular-nums">
                   {inspectedSegment.evidenceCompletenessPct}%
                 </span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-[#8FA8AE]">Validation status</span>
+                <span className="text-[#A1A5AC]">Validation status</span>
                 <span className="font-semibold text-[#FFB547]">
                   NOT_EVALUATED (field speed data required)
                 </span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-[#8FA8AE]">Data sources</span>
-                <span className="truncate max-w-[230px] text-[#E2EEF0]">
+                <span className="text-[#A1A5AC]">Data sources</span>
+                <span className="truncate max-w-[230px] text-[#E3E4E5]">
                   OSM geometry · Preliminary screening
                 </span>
               </div>
-              <div className="border-t border-white/8 pt-1.5 text-[10.5px] text-[#9BB3B9]">
-                <strong className="text-[#E2EEF0]">Missing information:</strong>{' '}
+              <div className="border-t border-[#393A3D] pt-1.5 text-[10.5px] text-[#B8BBC0]">
+                <strong className="text-[#E3E4E5]">Missing information:</strong>{' '}
                 {inspectedGuidance.missingEvidence?.length
                   ? inspectedGuidance.missingEvidence.join('; ')
                   : 'Field-measured V85 speed validation pending.'}
@@ -398,14 +398,14 @@ export default function SpeedIntelligenceSection({ analytics, filteredSegments }
       {/* Differential Distribution + Posted Limit Coverage + Transitions */}
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         {/* Speed Differential Histogram */}
-        <div className="rounded-2xl border border-white/10 bg-[#05202A]/90 p-4 lg:col-span-5">
+        <div className="rounded-2xl border border-[#393A3D] bg-[#2B2C2F] p-4 lg:col-span-5">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="font-display text-sm font-bold text-[#F5FAFA]">
+            <h3 className="font-display text-sm font-bold text-[#F5F5F3]">
               Speed Differential Distribution
             </h3>
-            <span className="text-[11px] text-[#8FA8AE]">Operating − Benchmark</span>
+            <span className="text-[11px] text-[#A1A5AC]">Operating − Benchmark</span>
           </div>
-          <p className="mt-0.5 text-[11px] text-[#8FA8AE]">
+          <p className="mt-0.5 text-[11px] text-[#A1A5AC]">
             Segment counts across exceedance bands (missing inputs shown separately)
           </p>
 
@@ -417,30 +417,30 @@ export default function SpeedIntelligenceSection({ analytics, filteredSegments }
                 margin={{ top: 10, right: 8, left: -16, bottom: 4 }}
               >
                 <CartesianGrid
-                  stroke="rgba(214,230,234,0.08)"
+                  stroke="#393A3D"
                   strokeDasharray="3 4"
                   vertical={false}
                 />
                 <XAxis
                   dataKey="label"
-                  tick={{ fill: '#9BB3B9', fontSize: 10.5 }}
-                  axisLine={{ stroke: 'rgba(255,255,255,0.12)' }}
+                  tick={{ fill: '#A1A5AC', fontSize: 10.5 }}
+                  axisLine={{ stroke: '#393A3D' }}
                   tickLine={false}
                 />
                 <YAxis
                   allowDecimals={false}
-                  tick={{ fill: '#9BB3B9', fontSize: 10.5 }}
+                  tick={{ fill: '#A1A5AC', fontSize: 10.5 }}
                   axisLine={false}
                   tickLine={false}
                 />
                 <Tooltip
-                  cursor={{ fill: 'rgba(255,255,255,0.04)' }}
+                  cursor={{ fill: 'rgba(255,255,255,0.05)' }}
                   contentStyle={{
-                    backgroundColor: '#031A22',
-                    borderColor: 'rgba(255,255,255,0.14)',
+                    backgroundColor: '#232426',
+                    borderColor: '#484A4E',
                     borderRadius: '12px',
                     fontSize: '12px',
-                    color: '#F5FAFA',
+                    color: '#F5F5F3',
                   }}
                 />
                 <Bar
@@ -460,29 +460,29 @@ export default function SpeedIntelligenceSection({ analytics, filteredSegments }
         </div>
 
         {/* Posted Speed Limit Coverage & Continuous Speed Zones */}
-        <div className="rounded-2xl border border-white/10 bg-[#05202A]/90 p-4 lg:col-span-4 space-y-4">
+        <div className="rounded-2xl border border-[#393A3D] bg-[#2B2C2F] p-4 lg:col-span-4 space-y-4">
           <div>
-            <h3 className="font-display text-sm font-bold text-[#F5FAFA]">
+            <h3 className="font-display text-sm font-bold text-[#F5F5F3]">
               Posted Speed Limit Coverage
             </h3>
-            <p className="mt-0.5 text-[11px] text-[#8FA8AE]">
+            <p className="mt-0.5 text-[11px] text-[#A1A5AC]">
               Verified legal speed signage inventory along {analytics.corridor.code}
             </p>
             <div className="mt-3 grid grid-cols-2 gap-2.5 tabular-nums">
-              <div className="rounded-xl border border-white/8 bg-[#03161D]/75 p-3">
-                <div className="text-[10.5px] text-[#8FA8AE]">Verified posted limits</div>
-                <div className="mt-1 font-display text-lg font-extrabold text-[#5DF2BC]">
+              <div className="rounded-xl border border-[#393A3D] bg-[#232426] p-3">
+                <div className="text-[10.5px] text-[#A1A5AC]">Verified posted limits</div>
+                <div className="mt-1 font-display text-lg font-extrabold text-[#32D296]">
                   <AnimatedNumber value={summary.verifiedPostedLimitCount} animateOnMount duration={460} />{' '}
-                  <span className="text-xs font-medium text-[#8FA8AE]">
+                  <span className="text-xs font-medium text-[#A1A5AC]">
                     ({summary.postedLimitCoveragePct}%)
                   </span>
                 </div>
               </div>
-              <div className="rounded-xl border border-white/8 bg-[#03161D]/75 p-3">
-                <div className="text-[10.5px] text-[#8FA8AE]">Unknown / unverified</div>
+              <div className="rounded-xl border border-[#393A3D] bg-[#232426] p-3">
+                <div className="text-[10.5px] text-[#A1A5AC]">Unknown / unverified</div>
                 <div className="mt-1 font-display text-lg font-extrabold text-[#FFB547]">
                   <AnimatedNumber value={summary.missingPostedLimitCount} animateOnMount duration={460} />{' '}
-                  <span className="text-xs font-medium text-[#8FA8AE]">
+                  <span className="text-xs font-medium text-[#A1A5AC]">
                     ({100 - summary.postedLimitCoveragePct}%)
                   </span>
                 </div>
@@ -490,12 +490,12 @@ export default function SpeedIntelligenceSection({ analytics, filteredSegments }
             </div>
           </div>
 
-          <div className="border-t border-white/8 pt-3.5">
+          <div className="border-t border-[#393A3D] pt-3.5">
             <div className="flex items-center justify-between gap-2">
-              <h4 className="font-display text-xs font-bold text-[#F5FAFA]">
+              <h4 className="font-display text-xs font-bold text-[#F5F5F3]">
                 Continuous Safety Zones
               </h4>
-              <span className="text-[10px] text-[#7D989F]">Preview zones</span>
+              <span className="text-[10px] text-[#A1A5AC]">Preview zones</span>
             </div>
             <div className="mt-2 space-y-1.5 max-h-[125px] overflow-y-auto st-scroll pr-1">
               {safetyZoneSummaries.map((z) => (
@@ -506,11 +506,11 @@ export default function SpeedIntelligenceSection({ analytics, filteredSegments }
                     z.firstSegmentId &&
                     setAnalyticsSelectedSegment(z.firstSegmentId, { focusMap: true })
                   }
-                  className="st-interactive flex w-full items-center justify-between rounded-lg border border-white/6 bg-[#03161D]/70 px-2.5 py-1.5 text-left text-[11px] hover:border-[#5DF2BC]/40 cursor-pointer tabular-nums"
+                  className="st-interactive flex w-full items-center justify-between rounded-lg border border-[#393A3D] bg-[#232426] px-2.5 py-1.5 text-left text-[11px] hover:border-[#C2F75B]/50 hover:bg-[#323336] cursor-pointer tabular-nums"
                 >
                   <div className="min-w-0 pr-2">
-                    <div className="truncate font-semibold text-[#E2EEF0]">{z.name}</div>
-                    <div className="text-[10px] text-[#8FA8AE]">
+                    <div className="truncate font-semibold text-[#E3E4E5]">{z.name}</div>
+                    <div className="text-[10px] text-[#A1A5AC]">
                       {z.segmentCount} segs · {z.exceedanceCount} exceed benchmark
                     </div>
                   </div>
@@ -518,31 +518,31 @@ export default function SpeedIntelligenceSection({ analytics, filteredSegments }
                     <div className="font-display font-bold text-[#38BDF8]">
                       {z.avgOperatingSpeedKmh !== null ? `${z.avgOperatingSpeedKmh}` : '—'}
                     </div>
-                    <div className="text-[10px] text-[#35E5AA]">
+                    <div className="text-[10px] text-[#32D296]">
                       Bench {z.avgBenchmarkKmh !== null ? z.avgBenchmarkKmh : '—'}
                     </div>
                   </div>
                 </button>
               ))}
             </div>
-            <div className="mt-2 text-[10.5px] text-[#7D989F]">
+            <div className="mt-2 text-[10.5px] text-[#A1A5AC]">
               Zone groupings reflect continuous preliminary screening segments along the corridor.
             </div>
           </div>
         </div>
 
         {/* Speed Consistency & Transition Points */}
-        <div className="rounded-2xl border border-white/10 bg-[#05202A]/90 p-4 lg:col-span-3">
-          <h3 className="font-display text-sm font-bold text-[#F5FAFA]">
+        <div className="rounded-2xl border border-[#393A3D] bg-[#2B2C2F] p-4 lg:col-span-3">
+          <h3 className="font-display text-sm font-bold text-[#F5F5F3]">
             Speed Transition Zones
           </h3>
-          <p className="mt-0.5 text-[11px] text-[#8FA8AE]">
+          <p className="mt-0.5 text-[11px] text-[#A1A5AC]">
             Adjacent steps ≥ 12 km/h operating or ≥ 15 km/h benchmark
           </p>
 
           <div className="mt-3 space-y-2 max-h-[245px] overflow-y-auto st-scroll pr-1 tabular-nums">
             {speedTransitions.length === 0 ? (
-              <div className="py-6 text-center text-xs text-[#8FA8AE]">
+              <div className="py-6 text-center text-xs text-[#A1A5AC]">
                 No abrupt segment-to-segment transitions detected.
               </div>
             ) : (
@@ -553,20 +553,20 @@ export default function SpeedIntelligenceSection({ analytics, filteredSegments }
                   onMouseEnter={() => setAnalyticsHoveredSegment(t.segmentId)}
                   onMouseLeave={() => setAnalyticsHoveredSegment(null)}
                   onClick={() => setAnalyticsSelectedSegment(t.segmentId, { focusMap: true })}
-                  className="st-interactive flex w-full flex-col gap-0.5 rounded-xl border border-white/8 bg-[#03161D]/72 px-3 py-2 text-left text-[11px] hover:border-[#5DF2BC]/45 cursor-pointer"
+                  className="st-interactive flex w-full flex-col gap-0.5 rounded-xl border border-[#393A3D] bg-[#232426] px-3 py-2 text-left text-[11px] hover:border-[#C2F75B]/50 hover:bg-[#323336] cursor-pointer"
                 >
-                  <div className="flex items-center justify-between font-semibold text-[#F5FAFA]">
+                  <div className="flex items-center justify-between font-semibold text-[#F5F5F3]">
                     <span>
                       Seg {t.fromSegmentNumber} → {t.toSegmentNumber}
                     </span>
-                    <span className="text-[#9BB3B9]">{t.chainageKm.toFixed(2)} km</span>
+                    <span className="text-[#B8BBC0]">{t.chainageKm.toFixed(2)} km</span>
                   </div>
-                  <div className="truncate text-[10.5px] text-[#9BB3B9]">
+                  <div className="truncate text-[10.5px] text-[#B8BBC0]">
                     {t.fromContext} → {t.toContext}
                   </div>
                   <div className="flex items-center gap-3 text-[10.5px]">
                     {t.benchmarkDeltaKmh !== null && (
-                      <span className="text-[#35E5AA]">
+                      <span className="text-[#32D296]">
                         Bench {t.benchmarkDeltaKmh > 0 ? '+' : ''}
                         {t.benchmarkDeltaKmh} km/h
                       </span>
@@ -586,19 +586,19 @@ export default function SpeedIntelligenceSection({ analytics, filteredSegments }
       </section>
 
       {/* Road Context Comparison Table */}
-      <section className="rounded-2xl border border-white/10 bg-[#05202A]/90 p-4">
-        <div className="pb-3 border-b border-white/8">
-          <h3 className="font-display text-sm font-bold text-[#F5FAFA]">
+      <section className="rounded-2xl border border-[#393A3D] bg-[#2B2C2F] p-4">
+        <div className="pb-3 border-b border-[#393A3D]">
+          <h3 className="font-display text-sm font-bold text-[#F5F5F3]">
             Road Context Speed Comparison
           </h3>
-          <p className="text-[11px] text-[#8FA8AE]">
+          <p className="text-[11px] text-[#A1A5AC]">
             Sample-based means per corridor environment (exact segment denominators disclosed; no synthetic percentiles)
           </p>
         </div>
         <div className="mt-3 overflow-x-auto st-scroll">
           <table className="w-full min-w-[660px] border-collapse text-left text-xs tabular-nums">
             <thead>
-              <tr className="border-b border-white/8 text-[11px] text-[#8FA8AE]">
+              <tr className="border-b border-[#393A3D] text-[11px] text-[#A1A5AC]">
                 <th className="py-2 pr-3 font-semibold">Road Context</th>
                 <th className="px-3 py-2 font-semibold text-right">Segments</th>
                 <th className="px-3 py-2 font-semibold text-right">Mean Operating</th>
@@ -608,34 +608,34 @@ export default function SpeedIntelligenceSection({ analytics, filteredSegments }
                 <th className="pl-3 py-2 font-semibold text-right">Posted Verified</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/6">
+            <tbody className="divide-y divide-[#393A3D]">
               {roadContextComparisons.map((row) => (
-                <tr key={row.roadContext} className="hover:bg-white/[0.025]">
-                  <td className="py-2 pr-3 font-medium text-[#F5FAFA]">{row.roadContext}</td>
-                  <td className="px-3 py-2 text-right text-[#B7CCD1]">{row.segmentCount}</td>
+                <tr key={row.roadContext} className="hover:bg-[#323336]">
+                  <td className="py-2 pr-3 font-medium text-[#F5F5F3]">{row.roadContext}</td>
+                  <td className="px-3 py-2 text-right text-[#B8BBC0]">{row.segmentCount}</td>
                   <td className="px-3 py-2 text-right font-semibold text-[#38BDF8]">
                     {row.avgOperatingSpeedKmh !== null ? `${row.avgOperatingSpeedKmh} km/h` : 'Unavail.'}
                   </td>
-                  <td className="px-3 py-2 text-right font-semibold text-[#35E5AA]">
+                  <td className="px-3 py-2 text-right font-semibold text-[#32D296]">
                     {row.avgBenchmarkKmh !== null ? `${row.avgBenchmarkKmh} km/h` : 'Unavail.'}
                   </td>
                   <td
                     className={`px-3 py-2 text-right font-display font-bold ${
                       row.avgDifferentialKmh === null
-                        ? 'text-[#8FA8AE]'
+                        ? 'text-[#A1A5AC]'
                         : row.avgDifferentialKmh > 0
-                          ? 'text-[#FF6B7A]'
-                          : 'text-[#35E5AA]'
+                          ? 'text-[#FF5267]'
+                          : 'text-[#32D296]'
                     }`}
                   >
                     {row.avgDifferentialKmh !== null
                       ? `${row.avgDifferentialKmh > 0 ? '+' : ''}${row.avgDifferentialKmh} km/h`
                       : 'Unavail.'}
                   </td>
-                  <td className="px-3 py-2 text-right text-[#E2EEF0]">
+                  <td className="px-3 py-2 text-right text-[#E3E4E5]">
                     {row.exceedanceCount} / {row.comparableCount}
                   </td>
-                  <td className="pl-3 py-2 text-right text-[#B7CCD1]">
+                  <td className="pl-3 py-2 text-right text-[#B8BBC0]">
                     {row.postedVerifiedCount} / {row.segmentCount}
                   </td>
                 </tr>
@@ -646,25 +646,25 @@ export default function SpeedIntelligenceSection({ analytics, filteredSegments }
       </section>
 
       {/* Full Sortable Segment Speed Table */}
-      <section className="rounded-2xl border border-white/10 bg-[#05202A]/90 p-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/8">
+      <section className="rounded-2xl border border-[#393A3D] bg-[#2B2C2F] p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#393A3D]">
           <div>
-            <h3 className="font-display text-sm font-bold text-[#F5FAFA]">
+            <h3 className="font-display text-sm font-bold text-[#F5F5F3]">
               Segment Speed Audit Table
             </h3>
-            <p className="text-[11px] text-[#8FA8AE]">
+            <p className="text-[11px] text-[#A1A5AC]">
               Click column headings to sort · Hover to highlight on map · Click row to inspect · Toggle compare (up to 4 segments)
             </p>
           </div>
-          <span className="text-[11px] text-[#8FA8AE] tabular-nums">
+          <span className="text-[11px] text-[#A1A5AC] tabular-nums">
             {sortedSegments.length} rows
           </span>
         </div>
 
         <div className="mt-3 max-h-[420px] overflow-auto st-scroll">
           <table className="w-full min-w-[820px] border-collapse text-left text-xs tabular-nums">
-            <thead className="sticky top-0 z-10 bg-[#05202A]">
-              <tr className="border-b border-white/10 text-[11px] text-[#8FA8AE]">
+            <thead className="sticky top-0 z-10 bg-[#2B2C2F]">
+              <tr className="border-b border-[#393A3D] text-[11px] text-[#A1A5AC]">
                 <th className="py-2 pr-2 font-semibold w-10">Cmp</th>
                 {[
                   { id: 'segmentNumber', label: 'Segment', align: 'left' },
@@ -685,8 +685,8 @@ export default function SpeedIntelligenceSection({ analytics, filteredSegments }
                     <button
                       type="button"
                       onClick={() => handleSort(col.id)}
-                      className={`inline-flex items-center gap-1 hover:text-white cursor-pointer ${
-                        sortField === col.id ? 'text-[#5DF2BC]' : ''
+                      className={`inline-flex items-center gap-1 hover:text-[#F5F5F3] cursor-pointer ${
+                        sortField === col.id ? 'text-[#C2F75B]' : ''
                       }`}
                     >
                       <span>{col.label}</span>
@@ -696,7 +696,7 @@ export default function SpeedIntelligenceSection({ analytics, filteredSegments }
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/6">
+            <tbody className="divide-y divide-[#393A3D]">
               {sortedSegments.map((seg) => {
                 const isSelected = selectedSegmentId === seg.id;
                 const isHovered = hoveredSegmentId === seg.id;
@@ -710,10 +710,10 @@ export default function SpeedIntelligenceSection({ analytics, filteredSegments }
                     onClick={() => setAnalyticsSelectedSegment(seg.id, { focusMap: true })}
                     className={`cursor-pointer transition-colors ${
                       isSelected
-                        ? 'bg-[#0F4150]/85'
+                        ? 'bg-[#393A3D]'
                         : isHovered
-                          ? 'bg-[#0B323F]/75'
-                          : 'hover:bg-white/[0.03]'
+                          ? 'bg-[#323336]'
+                          : 'hover:bg-[#323336]'
                     }`}
                   >
                     <td
@@ -728,33 +728,33 @@ export default function SpeedIntelligenceSection({ analytics, filteredSegments }
                         aria-label={`Toggle Segment ${seg.segmentNumber} in comparison`}
                         className={`flex h-5 w-5 items-center justify-center rounded border cursor-pointer ${
                           isCompared
-                            ? 'border-[#5DF2BC] bg-[#5DF2BC]/20 text-[#5DF2BC]'
-                            : 'border-white/20 text-transparent hover:border-white/45'
+                            ? 'border-[#C2F75B] bg-[#303925] text-[#C2F75B]'
+                            : 'border-[#484A4E] text-transparent hover:border-[#B8BBC0]'
                         }`}
                       >
                         {isCompared ? (
                           <Check className="h-3 w-3" />
                         ) : (
-                          <GitCompare className="h-2.5 w-2.5 text-[#7D989F]" />
+                          <GitCompare className="h-2.5 w-2.5 text-[#A1A5AC]" />
                         )}
                       </button>
                     </td>
-                    <td className="px-2.5 py-2 font-display font-bold text-[#F5FAFA]">
+                    <td className="px-2.5 py-2 font-display font-bold text-[#F5F5F3]">
                       Seg {seg.segmentNumber}
                     </td>
-                    <td className="px-2.5 py-2 text-[#D6E6EA]">{seg.roadContext}</td>
-                    <td className="px-2.5 py-2 text-[#9BB3B9]">
+                    <td className="px-2.5 py-2 text-[#E3E4E5]">{seg.roadContext}</td>
+                    <td className="px-2.5 py-2 text-[#B8BBC0]">
                       {seg.startKm.toFixed(2)}–{seg.endKm.toFixed(2)} km
                     </td>
                     <td className="px-2.5 py-2 text-right font-semibold text-[#38BDF8]">
                       {seg.operatingSpeedKmh !== null ? `${seg.operatingSpeedKmh} km/h` : 'Unavail.'}
                     </td>
-                    <td className="px-2.5 py-2 text-right font-semibold text-[#35E5AA]">
+                    <td className="px-2.5 py-2 text-right font-semibold text-[#32D296]">
                       {seg.preliminaryBenchmarkKmh !== null
                         ? `${seg.preliminaryBenchmarkKmh} km/h`
                         : 'Unavail.'}
                     </td>
-                    <td className="px-2.5 py-2 text-right text-[#E2EEF0]">
+                    <td className="px-2.5 py-2 text-right text-[#E3E4E5]">
                       {seg.recordedPostedLimitKmh !== null
                         ? `${seg.recordedPostedLimitKmh} km/h`
                         : 'Unknown'}
@@ -762,17 +762,17 @@ export default function SpeedIntelligenceSection({ analytics, filteredSegments }
                     <td
                       className={`px-2.5 py-2 text-right font-display font-bold ${
                         seg.benchmarkDifferentialKmh === null
-                          ? 'text-[#8FA8AE]'
+                          ? 'text-[#A1A5AC]'
                           : seg.benchmarkDifferentialKmh > 0
-                            ? 'text-[#FF6B7A]'
-                            : 'text-[#35E5AA]'
+                            ? 'text-[#FF5267]'
+                            : 'text-[#32D296]'
                       }`}
                     >
                       {seg.benchmarkDifferentialKmh !== null
                         ? `${seg.benchmarkDifferentialKmh > 0 ? '+' : ''}${seg.benchmarkDifferentialKmh} km/h`
                         : 'Unavail.'}
                     </td>
-                    <td className="px-2.5 py-2 text-right text-[#CFE0E4]">
+                    <td className="px-2.5 py-2 text-right text-[#E3E4E5]">
                       {seg.evidenceCompletenessPct}%
                     </td>
                   </tr>

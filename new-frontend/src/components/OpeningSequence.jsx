@@ -195,7 +195,7 @@ const OpeningSequence = React.memo(function OpeningSequence({ onComplete }) {
         setStage('tagline');
       }
 
-      // Pre-exit (7.05s): Cleanly clear tagline, Skip button & geography into solid #031B23 veil
+      // Pre-exit (7.05s): Cleanly clear tagline, Skip button & geography into solid #171819 veil
       if (
         t >= INTRO_TIMING.PRE_EXIT_START &&
         (stageRef.current === 'tagline' || stageRef.current === 'brand-reveal')
@@ -336,7 +336,7 @@ const OpeningSequence = React.memo(function OpeningSequence({ onComplete }) {
               duration: INTRO_TIMING.FLIP_DURATION_SEC,
               ease: [0.46, 0.0, 0.34, 1.0],
             }}
-            className="pointer-events-none absolute inset-0 bg-[#031B23]"
+            className="pointer-events-none absolute inset-0 bg-[#171819]"
           >
             {/* Live WebGL / 2D Geography Canvas: softens smoothly in-shader while brand crossfades in */}
             <div
@@ -369,7 +369,7 @@ const OpeningSequence = React.memo(function OpeningSequence({ onComplete }) {
               className="pointer-events-none absolute inset-0"
               style={{
                 background:
-                  'radial-gradient(ellipse 68% 48% at 50% 49%, rgba(3, 27, 35, 0.78) 0%, rgba(2, 21, 28, 0.62) 56%, rgba(2, 18, 25, 0.80) 100%)',
+                  'radial-gradient(ellipse 68% 48% at 50% 49%, rgba(23, 24, 25, 0.80) 0%, rgba(20, 21, 23, 0.64) 56%, rgba(18, 19, 21, 0.82) 100%)',
               }}
             />
           </motion.div>
@@ -424,10 +424,10 @@ const OpeningSequence = React.memo(function OpeningSequence({ onComplete }) {
                     aria-hidden="true"
                     className="shrink-0"
                   >
-                    <path d="M3.2 19.5L11.4 2.5H15.4L7.2 19.5H3.2Z" fill="#5DF2BC" />
+                    <path d="M3.2 19.5L11.4 2.5H15.4L7.2 19.5H3.2Z" fill="#C2F75B" />
                     <path
                       d="M12.6 19.5L20.8 2.5H24.8L16.6 19.5H12.6Z"
-                      fill="#5DF2BC"
+                      fill="#C2F75B"
                       fillOpacity="0.82"
                     />
                   </svg>
@@ -436,7 +436,7 @@ const OpeningSequence = React.memo(function OpeningSequence({ onComplete }) {
                   <span
                     aria-label="SpeedTwin"
                     style={{ fontSize: `${metrics.wordmarkPx}px` }}
-                    className="font-display font-bold leading-normal tracking-[-0.025em] text-[#F5FAFA]"
+                    className="font-display font-bold leading-normal tracking-[-0.025em] text-[#F5F5F3]"
                   >
                     SpeedTwin
                   </span>
@@ -463,7 +463,7 @@ const OpeningSequence = React.memo(function OpeningSequence({ onComplete }) {
                   fontSize: `${metrics.taglinePx}px`,
                   top: '100%',
                 }}
-                className="pointer-events-none absolute mt-4 font-display font-medium tracking-[0.055em] text-[#CFE2E7] whitespace-nowrap text-center"
+                className="pointer-events-none absolute mt-4 font-display font-medium tracking-[0.055em] text-[#B8BBC0] whitespace-nowrap text-center"
               >
                 {TAGLINE_TEXT}
               </motion.p>
@@ -479,7 +479,7 @@ const OpeningSequence = React.memo(function OpeningSequence({ onComplete }) {
             whileHover={{ opacity: 1 }}
             transition={{ duration: 0.22, delay: isPreExitOrBeyond ? 0 : 0.25 }}
             aria-label="Skip introduction"
-            className="st-interactive st-focus-ring absolute right-5 top-5 z-20 rounded-lg border border-white/14 bg-[#031B23]/88 px-3.5 py-1.5 text-[11px] font-medium tracking-[0.02em] text-[#CFE2E7] hover:border-white/28 hover:text-[#F5FAFA] cursor-pointer whitespace-nowrap"
+            className="st-interactive st-focus-ring absolute right-5 top-5 z-20 rounded-lg border border-[#484A4E] bg-[#232426] px-3.5 py-1.5 text-[11px] font-medium tracking-[0.02em] text-[#B8BBC0] hover:border-[#C2F75B]/50 hover:text-[#F5F5F3] cursor-pointer whitespace-nowrap"
           >
             Skip introduction
           </motion.button>
