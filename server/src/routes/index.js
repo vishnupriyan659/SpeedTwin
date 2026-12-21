@@ -174,6 +174,27 @@ import {
   getComprehensiveValidationController,
   downloadFieldTemplateByTypeController
 } from '../controllers/phase4to9Controller.js';
+import {
+  getV11ValidationOverviewController,
+  getV11ValidationDomainsController,
+  getV11SpeedValidationController,
+  getV11RoadAuditValidationController,
+  getV11SpeedGuardValidationController,
+  getV11SignAuditValidationController,
+  getV11NightSightValidationController,
+  getV11BudgetValidationController,
+  getV11InterventionsValidationController,
+  getV11BaselinesController,
+  getV11UncertaintyController,
+  getV11EvidenceQualityController,
+  getV11ReproducibilityController,
+  listV11ObservationsController,
+  createV11ObservationController,
+  reviewV11ObservationController,
+  importV11ObservationsController,
+  evaluateV11ValidationController,
+  exportV11ValidationController
+} from '../controllers/v11ValidationController.js';
 
 const router = Router();
 
@@ -436,5 +457,26 @@ router.post('/v10/self-learning/adaptive-candidates/:id/rollback', validateObjec
 // Phase 9 — Comprehensive 7-Domain Scientific Validation & 7 Field Collection CSV Templates
 router.get('/v10/validation/comprehensive', getComprehensiveValidationController);
 router.get('/v10/field/templates/:type.csv', downloadFieldTemplateByTypeController);
+
+// SpeedTwin V11 Phase 1 — Scientific Validation, Statistical Evaluation, Baselines, Sensitivity & Universal Field Evidence
+router.get('/v11/validation/overview', getV11ValidationOverviewController);
+router.get('/v11/validation/domains', getV11ValidationDomainsController);
+router.get('/v11/validation/speed', getV11SpeedValidationController);
+router.get('/v11/validation/roadaudit', getV11RoadAuditValidationController);
+router.get('/v11/validation/speedguard', getV11SpeedGuardValidationController);
+router.get('/v11/validation/signaudit', getV11SignAuditValidationController);
+router.get('/v11/validation/nightsight', getV11NightSightValidationController);
+router.get('/v11/validation/budget', getV11BudgetValidationController);
+router.get('/v11/validation/interventions', getV11InterventionsValidationController);
+router.get('/v11/validation/baselines', getV11BaselinesController);
+router.get('/v11/validation/uncertainty', getV11UncertaintyController);
+router.get('/v11/validation/evidence-quality', getV11EvidenceQualityController);
+router.get('/v11/validation/reproducibility', getV11ReproducibilityController);
+router.get('/v11/validation/observations', listV11ObservationsController);
+router.post('/v11/validation/observations', createV11ObservationController);
+router.patch('/v11/validation/observations/:id/review', requireReviewerRole, reviewV11ObservationController);
+router.post('/v11/validation/import', requireReviewerRole, uploadMiddleware.single('file'), importV11ObservationsController);
+router.post('/v11/validation/evaluate', requireReviewerRole, evaluateV11ValidationController);
+router.get('/v11/validation/export', exportV11ValidationController);
 
 export default router;
