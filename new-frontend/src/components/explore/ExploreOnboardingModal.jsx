@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   X,
@@ -13,6 +13,8 @@ import {
 } from 'lucide-react';
 import { MOTION_EASE } from '../../motion/motionTokens.js';
 import { useReducedMotionPref } from '../MotionPrimitives.jsx';
+import { isBackendConfigured, speedtwinApi } from '../../services/speedtwinApiClient.js';
+import { useAppStore } from '../../store/useAppStore.js';
 
 const PIPELINE_STEPS = [
   {
@@ -68,6 +70,48 @@ const PIPELINE_STEPS = [
 
 export default function ExploreOnboardingModal({ open, onClose }) {
   const reducedMotion = useReducedMotionPref();
+  const backendLive = isBackendConfigured();
+  const initializeDashboard = useAppStore((s) => s.initializeDashboard);
+
+  const [name, setName] = useState('');
+  const [highwayRef, setHighwayRef] = useState('');
+  const [bboxText, setBboxText] = useState('79.51,11.91,79.56,11.94');
+  const [submitting, setSubmitting] = useState(false);
+  const [resultMsg, setResultMsg] = useState(null);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!backendLive) return;
+    const nums = bboxText
+      .split(',')
+      .map((v) => Number(v.trim()))
+      .filter(Number.isFinite);
+    if (!name.trim() || nums.length !== 4) {
+      setResultMsg({ type: 'error', text: 'Provide corridor name and 4 bbox numbers: minLng,minLat,maxLng,maxLat.' });
+      return;
+    }
+    setSubmitting(true);
+    setResultMsg(null);
+    const res = await speedtwinApi.corridors.create({
+      name: name.trim(),
+      highwayRef: highwayRef.trim() || undefined,
+      stateRegion: 'Tamil Nadu',
+      bbox: nums,
+    });
+    setSubmitting(false);
+    if (!res.ok) {
+      setResultMsg({
+        type: 'error',
+        text: res.error || 'Corridor onboarding failed (sign in as Engineer and verify Overpass connectivity).',
+      });
+      return;
+    }
+    setResultMsg({
+      type: 'ok',
+      text: `Created corridor "${res.data?.corridor?.name || name.trim()}". Refreshing network...`,
+    });
+    await initializeDashboard();
+  };
 
   return (
     <AnimatePresence>
@@ -98,9 +142,13 @@ export default function ExploreOnboardingModal({ open, onClose }) {
             {/* Header */}
             <div className="flex items-start justify-between gap-3 border-b border-white/10 px-5 py-4">
               <div>
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-[#FFB547]">
-                  <Lock className="h-3.5 w-3.5" />
-                  <span>Service Currently Unavailable</span>
+                <div
+                  className={`flex items-center gap-1.5 text-xs font-semibold ${
+                    backendLive ? 'text-[#5DF2BC]' : 'text-[#FFB547]'
+                  }`}
+                >
+                  {backendLive ? <ShieldCheck className="h-3.5 w-3.5" /> : <Lock className="h-3.5 w-3.5" />}
+                  <span>{backendLive ? 'Connected Backend Onboarding (POST /api/corridors)' : 'Service Currently Unavailable'}</span>
                 </div>
                 <h2 className="mt-0.5 font-display text-lg font-bold text-white">
                   New Corridor Onboarding
@@ -118,14 +166,65 @@ export default function ExploreOnboardingModal({ open, onClose }) {
 
             {/* Body */}
             <div className="flex-1 overflow-y-auto st-scroll p-5 space-y-4">
-              <div className="rounded-xl border border-[#FFB547]/35 bg-[#1F170B]/85 p-3.5 text-sm leading-relaxed text-[#FFE0A8]">
-                <strong className="font-semibold text-[#FFD085]">
-                  Automated corridor onboarding is currently unavailable.
-                </strong>{' '}
-                Creating and storing new assessed corridors requires automated corridor processing,
-                safety zone extraction, and engineering validation services. SpeedTwin does not
-                fabricate unverified corridor assessments.
-              </div>
+              {backendLive ? (
+                <form onSubmit={handleSubmit} className="rounded-xl border border-[#5DF2BC]/25 bg-[#031921]/90 p-4 space-y-3">
+                  <div className="text-xs font-semibold text-[#5DF2BC]">
+                    Submit New Corridor via OSM Bounding Box (Authorised Engineers)
+                  </div>
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    <input
+                      type="text"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="Corridor Name (e.g., SH-132 Tindivanam Stretch)"
+                      className="rounded-lg border border-white/14 bg-[#021218] px-3 py-2 text-xs text-white placeholder:text-[#6B868E]"
+                    />
+                    <input
+                      type="text"
+                      value={highwayRef}
+                      onChange={(e) => setHighwayRef(e.target.value)}
+                      placeholder="Highway Ref (optional, e.g., SH-132)"
+                      className="rounded-lg border border-white/14 bg-[#021218] px-3 py-2 text-xs text-white placeholder:text-[#6B868E]"
+                    />
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <input
+                      type="text"
+                      value={bboxText}
+                      onChange={(e) => setBboxText(e.target.value)}
+                      placeholder="minLng,minLat,maxLng,maxLat"
+                      className="flex-1 rounded-lg border border-white/14 bg-[#021218] px-3 py-2 font-mono text-xs text-white"
+                    />
+                    <button
+                      type="submit"
+                      disabled={submitting}
+                      className="rounded-lg bg-[#35DFC0] px-4 py-2 text-xs font-bold text-[#031B23] hover:bg-[#5EF0D3] disabled:opacity-60 cursor-pointer"
+                    >
+                      {submitting ? 'Onboarding...' : 'Onboard Corridor'}
+                    </button>
+                  </div>
+                  {resultMsg && (
+                    <div
+                      className={`rounded-lg px-3 py-2 text-xs ${
+                        resultMsg.type === 'error'
+                          ? 'bg-[#FF4D61]/15 text-[#FFB3BC]'
+                          : 'bg-[#35DFC0]/15 text-[#5DF2BC]'
+                      }`}
+                    >
+                      {resultMsg.text}
+                    </div>
+                  )}
+                </form>
+              ) : (
+                <div className="rounded-xl border border-[#FFB547]/35 bg-[#1F170B]/85 p-3.5 text-sm leading-relaxed text-[#FFE0A8]">
+                  <strong className="font-semibold text-[#FFD085]">
+                    Automated corridor onboarding is currently unavailable.
+                  </strong>{' '}
+                  Creating and storing new assessed corridors requires automated corridor processing,
+                  safety zone extraction, and engineering validation services. SpeedTwin does not
+                  fabricate unverified corridor assessments.
+                </div>
+              )}
 
               <div>
                 <div className="mb-2 text-xs font-semibold text-[#DCE9ED]">

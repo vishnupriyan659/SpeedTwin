@@ -143,6 +143,22 @@ export default function RoadAuditSection({ analytics, filteredSegments }) {
 
   const [uploadNote, setUploadNote] = useState(null);
   const [selectedTreatmentId, setSelectedTreatmentId] = useState(HYPOTHETICAL_TREATMENTS[0].id);
+  const [liveSimResult, setLiveSimResult] = useState(null);
+  const [simulating, setSimulating] = useState(false);
+
+  const handleRunBackendSimulation = async () => {
+    if (!backendLive || !activeSegment || !isValidMongoObjectId(activeSegment.id)) return;
+    setSimulating(true);
+    const res = await speedtwinApi.roadAudit.simulate({
+      segmentId: activeSegment.id,
+      name: HYPOTHETICAL_TREATMENTS.find((t) => t.id === selectedTreatmentId)?.label || 'Proposed Rural Safety Upgrade',
+      proposedModifications: { medianAvailable: 'YES', pavedShoulder: 'YES' },
+    });
+    setSimulating(false);
+    if (res.ok && res.data) {
+      setLiveSimResult(res.data);
+    }
+  };
 
   const activeSegment = useMemo(() => {
     if (selectedSegmentId) {
@@ -327,6 +343,15 @@ export default function RoadAuditSection({ analytics, filteredSegments }) {
     }
 
     if (backendLive && isValidMongoObjectId(corridor.id)) {
+      const isImageFile = ['.jpg', '.jpeg', '.png', '.webp'].some((ext) => lowerName.endsWith(ext));
+      if (!isImageFile) {
+        setUploadNote({
+          type: 'error',
+          text: 'Live RoadAudit survey endpoint accepts road photographs (JPEG, PNG, WebP). Use Datasets import for CSV/GeoJSON files.',
+        });
+        e.target.value = '';
+        return;
+      }
       const fd = new FormData();
       fd.append('image', file);
       fd.append('corridorId', corridor.id);
@@ -625,7 +650,10 @@ export default function RoadAuditSection({ analytics, filteredSegments }) {
               <select
                 aria-label="Choose hypothetical engineering scenario"
                 value={selectedTreatmentId}
-                onChange={(e) => setSelectedTreatmentId(e.target.value)}
+                onChange={(e) => {
+                  setSelectedTreatmentId(e.target.value);
+                  setLiveSimResult(null);
+                }}
                 className="st-focus-ring w-full rounded-xl border border-white/14 bg-[#03141B] px-3 py-2 text-xs text-[#F5FAFA] cursor-pointer"
               >
                 {HYPOTHETICAL_TREATMENTS.map((t) => (
@@ -634,6 +662,25 @@ export default function RoadAuditSection({ analytics, filteredSegments }) {
                   </option>
                 ))}
               </select>
+
+              {backendLive && activeSegment && isValidMongoObjectId(activeSegment.id) && (
+                <div className="flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    disabled={simulating}
+                    onClick={handleRunBackendSimulation}
+                    className="rounded-lg border border-[#38BDF8]/40 bg-[#38BDF8]/12 px-3 py-1.5 text-[11px] font-semibold text-[#7DD3FC] hover:bg-[#38BDF8]/20 disabled:opacity-50 cursor-pointer"
+                  >
+                    {simulating ? 'Simulating on Backend...' : 'Run Backend Design Simulation'}
+                  </button>
+                  {liveSimResult?.scenario?.scenarioCode && (
+                    <span className="font-mono text-[10.5px] text-[#5DF2BC]">
+                      {liveSimResult.scenario.scenarioCode} · Priority Δ{' '}
+                      {liveSimResult.evaluation?.deltas?.safetyPriorityScoreDelta ?? '0'}
+                    </span>
+                  )}
+                </div>
+              )}
 
               <div className="grid grid-cols-2 gap-2.5 tabular-nums">
                 <div className="rounded-xl border border-white/8 bg-[#03161D]/80 p-3">
@@ -718,7 +765,9 @@ export default function RoadAuditSection({ analytics, filteredSegments }) {
                   <p className="text-[11px] text-[#B7CCD1]">
                     Seg {item.segmentNumber} · {item.alignmentSummary} · DEM Terrain Proxy:{' '}
                     <span className="text-[#FFE2B3] font-semibold">
-                      {item.estimatedTerrainGradientPct}% (estimated)
+                      {item.estimatedTerrainGradientPct != null
+                        ? `${item.estimatedTerrainGradientPct}% (estimated)`
+                        : 'Unavailable (DEM pending)'}
                     </span>
                   </p>
                 </div>

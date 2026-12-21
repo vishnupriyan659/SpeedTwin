@@ -365,6 +365,11 @@ export function simulateHypotheticalScenario({
     disclaimer:
       'HYPOTHETICAL SCENARIO SIMULATION — Results represent screening model sensitivity under assumed engineering interventions, NOT a real-time physical digital twin or guaranteed accident reduction.',
     compatibilityWarnings,
+    appliedTreatments: chosenTreatments.map((t) => ({
+      treatmentId: t.treatmentId,
+      name: t.name,
+      category: t.category
+    })),
     baselineResult: baselineSummary,
     scenarioResult: scenarioSummary,
     deltas: {

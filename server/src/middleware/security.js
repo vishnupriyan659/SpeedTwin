@@ -98,6 +98,8 @@ export function errorHandler(err, _req, res, _next) {
   if (err.name === 'ZodError') {
     status = 400;
     message = err.errors.map((e) => `${e.path.join('.')}: ${e.message}`).join('; ');
+  } else if (err.name === 'ValidationError') {
+    status = 400;
   } else if (err.name === 'CastError') {
     status = 400;
     message = `Invalid identifier for ${err.path || 'resource'}`;

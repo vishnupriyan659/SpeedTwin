@@ -194,10 +194,9 @@ export default function SignAuditSection({ analytics }) {
     updateInventory((list) =>
       list.map((row) => (row.id === signId ? { ...row, manualCondition } : row))
     );
-    if (backendLive) {
-      await speedtwinApi.signAudit.reviewSign(signId, { manualCondition });
-    }
-    setActionNotice(`Manual condition updated to ${manualCondition} for ${signId}.`);
+    setActionNotice(
+      `Manual condition staged as ${manualCondition} for ${signId} (use Confirm or Reject to persist sign verification to backend).`
+    );
   };
 
   const handleHumanReviewAction = async (signId, reviewStatus) => {
@@ -288,8 +287,8 @@ export default function SignAuditSection({ analytics }) {
               Select Road Sign Photograph (JPEG, PNG, WebP)
             </div>
             <div className="text-[11px] text-[#8FA8AE]">
-              Max 8 MB · Sends multipart image to{' '}
-              <span className="font-mono text-[#CFE0E4]">POST /api/v10/signaudit/infer-image</span>{' '}
+              Max 5 MB · Sends multipart image to{' '}
+              <span className="font-mono text-[#CFE0E4]">POST /api/v9/signaudit/inspect</span>{' '}
               when backend is connected
             </div>
             <input
@@ -362,10 +361,10 @@ export default function SignAuditSection({ analytics }) {
               {inferenceResult?.boundingBox && (
                 <div
                   style={{
-                    left: `${inferenceResult.boundingBox.x * 100}%`,
-                    top: `${inferenceResult.boundingBox.y * 100}%`,
-                    width: `${inferenceResult.boundingBox.w * 100}%`,
-                    height: `${inferenceResult.boundingBox.h * 100}%`,
+                    left: `${(inferenceResult.boundingBox.x ?? 0) <= 1 ? (inferenceResult.boundingBox.x ?? 0) * 100 : 0}%`,
+                    top: `${(inferenceResult.boundingBox.y ?? 0) <= 1 ? (inferenceResult.boundingBox.y ?? 0) * 100 : 0}%`,
+                    width: `${((inferenceResult.boundingBox.width ?? inferenceResult.boundingBox.w ?? 0) <= 1 ? (inferenceResult.boundingBox.width ?? inferenceResult.boundingBox.w ?? 0) * 100 : 25)}%`,
+                    height: `${((inferenceResult.boundingBox.height ?? inferenceResult.boundingBox.h ?? 0) <= 1 ? (inferenceResult.boundingBox.height ?? inferenceResult.boundingBox.h ?? 0) * 100 : 25)}%`,
                   }}
                   className="pointer-events-none absolute border-2 border-[#5DF2BC] bg-[#5DF2BC]/15"
                 >

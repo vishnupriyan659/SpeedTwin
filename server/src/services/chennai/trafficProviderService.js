@@ -17,6 +17,7 @@ const CONGESTION_RULES = [
 
 const memoryTrafficCache = new Map();
 const memoryTileCache = new Map();
+const inFlightFlowRequests = new Map();
 const MAX_CACHED_TILES = 250;
 let lastExternalCallMs = 0;
 const MIN_REQUEST_GAP_MS = 180; // Respect provider rate limits cleanly
@@ -126,7 +127,7 @@ export async function fetchTrafficFlowForPoint({
   if (!forceRefresh) {
     const memHit = memoryTrafficCache.get(cacheKey);
     if (memHit && memHit.expiresAtMs > Date.now()) {
-      return { ...memHit.data, cacheHit: true };
+      return { ...memHit.data, cacheHit: true, cacheTimestamp: memHit.data.lastUpdated || null };
     }
     const dbHit = await RoadDataCache.findOne({ cacheKey }).lean();
     if (dbHit && new Date(dbHit.expiresAt).getTime() > Date.now() && dbHit.payload?.available) {
@@ -134,10 +135,18 @@ export async function fetchTrafficFlowForPoint({
         data: dbHit.payload,
         expiresAtMs: new Date(dbHit.expiresAt).getTime()
       });
-      return { ...dbHit.payload, cacheHit: true };
+      return {
+        ...dbHit.payload,
+        cacheHit: true,
+        cacheTimestamp: dbHit.retrievedAt ? new Date(dbHit.retrievedAt).toISOString() : dbHit.payload.lastUpdated || null
+      };
+    }
+    if (inFlightFlowRequests.has(cacheKey)) {
+      return inFlightFlowRequests.get(cacheKey);
     }
   }
 
+  const fetchWork = (async () => {
   try {
     let flowPayload = null;
 
@@ -314,7 +323,13 @@ export async function fetchTrafficFlowForPoint({
       error: err.response?.data?.detailedError?.message || err.message,
       lastUpdated: new Date().toISOString()
     };
+  } finally {
+    inFlightFlowRequests.delete(cacheKey);
   }
+  })();
+
+  inFlightFlowRequests.set(cacheKey, fetchWork);
+  return fetchWork;
 }
 
 /**

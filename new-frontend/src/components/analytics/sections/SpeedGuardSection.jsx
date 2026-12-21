@@ -39,6 +39,9 @@ export default function SpeedGuardSection({ analytics }) {
   const [checkpointsByCorridor, setCheckpointsByCorridor] = useState({});
   const [liveHeatmapCells, setLiveHeatmapCells] = useState(null);
   const [livePatrolPlan, setLivePatrolPlan] = useState(null);
+  const [liveSgAnalytics, setLiveSgAnalytics] = useState(null);
+  const [optimisingPatrol, setOptimisingPatrol] = useState(false);
+  const [patrolError, setPatrolError] = useState(null);
 
   useEffect(() => {
     if (!backendLive || !isValidMongoObjectId(corridor.id)) return;
@@ -46,8 +49,12 @@ export default function SpeedGuardSection({ analytics }) {
     Promise.all([
       speedtwinApi.speedGuard.checkpoints(corridor.id),
       speedtwinApi.speedGuard.heatmap(corridor.id),
-    ]).then(([cpRes, hmRes]) => {
+      speedtwinApi.speedGuard.analytics(corridor.id),
+    ]).then(([cpRes, hmRes, anRes]) => {
       if (!active) return;
+      if (anRes.ok && anRes.data) {
+        setLiveSgAnalytics(anRes.data.analytics || anRes.data);
+      }
       if (cpRes.ok) {
         const mappedCps = (cpRes.data?.checkpoints || []).map((c) => ({
           id: String(c._id),
@@ -98,6 +105,22 @@ export default function SpeedGuardSection({ analytics }) {
       active = false;
     };
   }, [backendLive, corridor.id]);
+
+  const handleOptimisePatrol = async () => {
+    if (!backendLive || !isValidMongoObjectId(corridor.id)) return;
+    setOptimisingPatrol(true);
+    setPatrolError(null);
+    const res = await speedtwinApi.speedGuard.optimiseEnforcement({
+      corridorId: corridor.id,
+      patrolUnits: 3,
+    });
+    setOptimisingPatrol(false);
+    if (!res.ok) {
+      setPatrolError(res.error || 'Patrol optimisation failed (sign in as Engineer if required).');
+      return;
+    }
+    setLivePatrolPlan(res.data?.plan || res.data?.enforcementPlan || res.data);
+  };
 
   const checkpoints = checkpointsByCorridor[corridor.id] || (backendLive ? [] : initialData.checkpoints);
   const activeHeatmapCells = backendLive ? liveHeatmapCells || [] : initialData.heatmapCells;
@@ -499,7 +522,13 @@ export default function SpeedGuardSection({ analytics }) {
               className="st-focus-ring rounded-lg border border-white/12 bg-[#03141B] px-2.5 py-1 text-[11px] text-[#E2EEF0] cursor-pointer"
             >
               <option value="ALL">All Time Bands</option>
-              <option value="06:00–10:00">06:00–10:00 (Morning Peak)</option>
+              {Array.from(new Set(activeHeatmapCells.map((c) => c.timeBand).filter(Boolean))).map(
+                (tb) => (
+                  <option key={tb} value={tb}>
+                    {tb}
+                  </option>
+                )
+              )}
               <option value="10:00–16:00">10:00–16:00 (Midday)</option>
               <option value="16:00–20:00">16:00–20:00 (Evening Peak)</option>
               <option value="20:00–06:00">20:00–06:00 (Night)</option>
@@ -561,15 +590,62 @@ export default function SpeedGuardSection({ analytics }) {
               visible presence (no automated citations).
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => setComparePatrols((v) => !v)}
-            className="st-interactive st-focus-ring inline-flex items-center gap-1.5 rounded-lg border border-white/14 bg-[#03161D] px-2.5 py-1.5 text-[11px] font-semibold text-[#D6E6EA] hover:border-[#5DF2BC]/45 hover:text-[#5DF2BC] cursor-pointer"
-          >
-            <GitCompare className="h-3.5 w-3.5" />
-            <span>{comparePatrols ? 'Comparing Plan A vs Plan B' : 'Compare Plans'}</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            {backendLive && isValidMongoObjectId(corridor.id) && (
+              <button
+                type="button"
+                onClick={handleOptimisePatrol}
+                disabled={optimisingPatrol}
+                className="st-interactive st-focus-ring inline-flex items-center gap-1.5 rounded-lg border border-[#5DF2BC]/40 bg-[#5DF2BC]/12 px-2.5 py-1.5 text-[11px] font-semibold text-[#5DF2BC] hover:bg-[#5DF2BC]/20 disabled:opacity-60 cursor-pointer"
+              >
+                <span>{optimisingPatrol ? 'Optimising...' : 'Run Backend Patrol Optimiser'}</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setComparePatrols((v) => !v)}
+              className="st-interactive st-focus-ring inline-flex items-center gap-1.5 rounded-lg border border-white/14 bg-[#03161D] px-2.5 py-1.5 text-[11px] font-semibold text-[#D6E6EA] hover:border-[#5DF2BC]/45 hover:text-[#5DF2BC] cursor-pointer"
+            >
+              <GitCompare className="h-3.5 w-3.5" />
+              <span>{comparePatrols ? 'Comparing Plan A vs Plan B' : 'Compare Plans'}</span>
+            </button>
+          </div>
         </div>
+
+        {liveSgAnalytics && (
+          <div className="rounded-xl border border-[#38BDF8]/25 bg-[#03161D]/80 px-3.5 py-2 text-[11px] text-[#CFE0E4]">
+            <strong className="text-[#5DF2BC]">Live Backend SpeedGuard Analytics:</strong>{' '}
+            {liveSgAnalytics.totalValidObservations ?? liveSgAnalytics.validObservationsCount ?? 0} valid observations ·{' '}
+            {liveSgAnalytics.independentJourneysCount ?? 0} independent journeys · Status:{' '}
+            <span className="font-mono">{liveSgAnalytics.status || 'CONNECTED'}</span>
+          </div>
+        )}
+
+        {patrolError && (
+          <div className="rounded-xl border border-[#FF4D61]/40 bg-[#FF4D61]/10 px-3 py-2 text-xs text-[#FFB3BC]">
+            {patrolError}
+          </div>
+        )}
+
+        {livePatrolPlan && (
+          <div className="rounded-xl border border-[#5DF2BC]/35 bg-[#5DF2BC]/[0.06] p-4 space-y-2 text-xs">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-display font-bold text-[#5DF2BC]">
+                Connected Backend Patrol Plan ({livePatrolPlan.planCode || 'Optimised'})
+              </span>
+              <span className="text-[11px] text-[#CFE0E4] tabular-nums">
+                {livePatrolPlan.patrolUnits ?? livePatrolPlan.selectedZones?.length ?? 3} Patrol Units
+              </span>
+            </div>
+            <div className="text-[11px] text-[#E2EEF0]">
+              Allocated segments:{' '}
+              {(livePatrolPlan.allocations || livePatrolPlan.selectedZones || [])
+                .slice(0, 6)
+                .map((z) => z.segmentCode || z.zoneCode || z.name)
+                .join(' · ') || 'Corridor-wide coverage'}
+            </div>
+          </div>
+        )}
 
         <div className={`grid grid-cols-1 gap-3 ${comparePatrols ? 'md:grid-cols-2' : ''}`}>
           {(comparePatrols ? initialData.patrolPlans : initialData.patrolPlans.slice(0, 1)).map(

@@ -1,7 +1,14 @@
-import * as tf from '@tensorflow/tfjs';
 import jpeg from 'jpeg-js';
 import { PNG } from 'pngjs';
 import { roundTo } from '../../utils/stats.js';
+
+let tfModulePromise = null;
+async function loadTfjs() {
+  if (!tfModulePromise) {
+    tfModulePromise = import('@tensorflow/tfjs');
+  }
+  return tfModulePromise;
+}
 
 /**
  * Legitimate Pretrained JavaScript Computer Vision & OCR Service (Sections 7.5, 9.2, 9.3)
@@ -182,6 +189,7 @@ export async function runRoadImageInference(
   if (model) {
     let tensor = null;
     try {
+      const tf = await loadTfjs();
       tensor = tf.tensor3d(decoded.rgb, [decoded.height, decoded.width, 3], 'int32');
       const rawPreds = await model.detect(tensor, 15, confidenceThreshold);
       for (const p of rawPreds) {

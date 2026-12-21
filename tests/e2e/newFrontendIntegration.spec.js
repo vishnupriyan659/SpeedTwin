@@ -1,6 +1,9 @@
 import { test, expect } from '@playwright/test';
 
-const API_BASE = 'http://localhost:5000/api';
+const E2E_API_PORT = process.env.E2E_API_PORT || '5055';
+const E2E_UI_PORT = process.env.E2E_UI_PORT || '4175';
+const API_BASE = process.env.E2E_API_BASE || `http://127.0.0.1:${E2E_API_PORT}/api`;
+const UI_BASE = `http://127.0.0.1:${E2E_UI_PORT}/`;
 
 test.describe('SpeedTwin V10 — Full new-frontend & Backend Integration Verification', () => {
   test.use({ reducedMotion: 'reduce' });
@@ -357,7 +360,7 @@ test.describe('SpeedTwin V10 — Full new-frontend & Backend Integration Verific
     const mobileErrors = [];
     mobilePage.on('pageerror', (err) => mobileErrors.push(err.message));
 
-    await mobilePage.goto('http://127.0.0.1:4174/');
+    await mobilePage.goto(UI_BASE);
     await mobilePage.waitForTimeout(1000);
     const overflowX = await mobilePage.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth
@@ -377,7 +380,7 @@ test.describe('SpeedTwin V10 — Full new-frontend & Backend Integration Verific
         body: JSON.stringify({ success: false, error: 'Simulated 503 backend outage' })
       })
     );
-    await failPage.goto('http://127.0.0.1:4174/');
+    await failPage.goto(UI_BASE);
     await expect(failPage.getByText(/Simulated 503 backend outage|Failed to load corridors/i)).toBeVisible({
       timeout: 12000
     });

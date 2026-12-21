@@ -480,6 +480,11 @@ export default function LiveDriveView({ bundle, isFullscreen, onToggleFullscreen
   const activeAlert =
     navActive && hasActiveCorridorTelemetry ? navState?.activeHazardAlert : null;
   useEffect(() => {
+    if (!soundEnabled || !navActive) {
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
     if (!activeAlert) {
       lastAlertIdRef.current = null;
       return;
@@ -489,7 +494,19 @@ export default function LiveDriveView({ bundle, isFullscreen, onToggleFullscreen
       playHazardChime(audioCtxRef, activeAlert.riskId);
       speakNavigationWarning(activeAlert, audioLanguage);
     }
-  }, [activeAlert?.id, soundEnabled, audioLanguage]);
+  }, [activeAlert?.id, soundEnabled, audioLanguage, navActive]);
+
+  useEffect(() => {
+    return () => {
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      if (audioCtxRef.current && typeof audioCtxRef.current.close === 'function') {
+        audioCtxRef.current.close().catch(() => {});
+        audioCtxRef.current = null;
+      }
+    };
+  }, []);
 
   // Camera imperative helper
   const triggerCameraAction = useCallback((type) => {

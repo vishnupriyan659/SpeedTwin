@@ -39,8 +39,9 @@ describe('Local Network CORS & Frontend API URL Resolution', () => {
     expect(isAllowedOrigin('http://192.168.1.42:5000')).toBe(true);
     expect(isAllowedOrigin('http://10.0.0.8:5000')).toBe(true);
     expect(isAllowedOrigin('http://my-laptop.local:3000')).toBe(true);
-    expect(isAllowedOrigin('https://speedtwin-demo.vercel.app')).toBe(true);
+    expect(isAllowedOrigin('https://speed-twin.vercel.app')).toBe(true);
 
+    expect(isAllowedOrigin('https://untrusted-clone.vercel.app')).toBe(false);
     expect(isAllowedOrigin('https://evil.example.com')).toBe(false);
     expect(isAllowedOrigin('http://8.8.8.8:3000')).toBe(false);
     expect(isAllowedOrigin('ftp://192.168.1.42')).toBe(false);

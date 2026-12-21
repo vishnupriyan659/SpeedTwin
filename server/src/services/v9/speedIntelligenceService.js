@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import mongoose from 'mongoose';
 import * as turf from '@turf/turf';
 import { env } from '../../config/env.js';
 import {
@@ -261,7 +262,8 @@ export async function buildSegmentSpeedIntelligence({
   independentSampleCount = 0,
   modelMaeKmh = null,
   customConfig = null,
-  verifiedOverrideInput = null
+  verifiedOverrideInput = null,
+  skipDbLookup = false
 }) {
   const cfg = customConfig || CONTEXTUAL_SPEED_CONFIG;
   const roadKey = segment.osmWayIds?.[0] || segment.segmentCode;
@@ -269,9 +271,12 @@ export async function buildSegmentSpeedIntelligence({
   const cf = segment.contextualFeatures || {};
   const ctxs = segment.contexts || [];
 
+  const canQueryDb = !skipDbLookup && mongoose.connection.readyState === 1;
   const [verifiedOverride, verifiedSign] = verifiedOverrideInput
     ? [verifiedOverrideInput, null]
-    : await Promise.all([
+    : !canQueryDb
+      ? [null, null]
+      : await Promise.all([
         PostedSpeedLimit.findOne({
           roadKey,
           provenanceClass: { $in: ['AUTHORITY_VERIFIED_LIMIT', 'FIELD_VERIFIED_LIMIT'] }

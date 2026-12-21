@@ -62,6 +62,23 @@ export default defineConfig(() => {
         '@': path.resolve(configDir, '.'),
       },
     },
+    build: {
+      chunkSizeWarningLimit: 900,
+      rollupOptions: {
+        output: {
+          manualChunks(id: string) {
+            if (!id.includes('node_modules')) return undefined;
+            if (id.includes('maplibre-gl')) return 'vendor-maplibre';
+            if (id.includes('recharts') || id.includes('d3-')) return 'vendor-recharts';
+            if (id.includes('three') || id.includes('@react-three')) return 'vendor-three';
+            if (id.includes('jspdf') || id.includes('html2canvas')) return 'vendor-pdf';
+            if (id.includes('motion') || id.includes('framer-motion')) return 'vendor-motion';
+            if (id.includes('@turf')) return 'vendor-turf';
+            return undefined;
+          },
+        },
+      },
+    },
     server: {
       host: '0.0.0.0',
       // HMR is disabled in AI Studio via DISABLE_HMR env var.

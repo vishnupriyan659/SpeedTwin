@@ -48,7 +48,12 @@ export default function StrategyComparisonSection({ strategyData }) {
       remainingBudgetINR,
       interventionCount:
         typeof raw?.interventionCount === 'number' ? raw.interventionCount : null,
-      coveredSegments: typeof raw?.coveredSegments === 'number' ? raw.coveredSegments : null,
+      coveredSegments:
+        typeof raw?.segmentsCovered === 'number'
+          ? raw.segmentsCovered
+          : typeof raw?.coveredSegments === 'number'
+            ? raw.coveredSegments
+            : null,
       estimatedRelativeBenefit: benefit,
       benefitUncertaintyRange: raw?.benefitUncertaintyRange || null,
       benefitPerTenLakh,

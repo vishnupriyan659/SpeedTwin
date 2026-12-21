@@ -377,8 +377,10 @@ export async function calculateNavigationRoute({
   includeAlternatives = true,
   forceRefresh = false
 }) {
-  const resolvedOrigin = await resolveEndpoint(origin, 'origin');
-  const resolvedDest = await resolveEndpoint(destination, 'destination');
+  const [resolvedOrigin, resolvedDest] = await Promise.all([
+    resolveEndpoint(origin, 'origin'),
+    resolveEndpoint(destination, 'destination')
+  ]);
   const vehMode = normalizeVehicleMode(vehicleCategory);
 
   const straightKm = turf.distance(

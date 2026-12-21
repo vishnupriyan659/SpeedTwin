@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "SpeedTwin Backend API — Complete Master Collection (132 Endpoints)",
+    "name": "SpeedTwin V11 Phase 0 — Complete Master API Collection (132 Endpoints)",
     "_postman_id": "speedtwin-v10-master-collection",
     "description": "Complete importable Postman v2.1 collection covering all 132 registered Express /api endpoints in SpeedTwin (Phases 0-9: Auth, Destination Navigation Ambattur->Tiruvallur, Dynamic Route Safety, 5 PS1 Modules, Self-Learning Digital Twin, and 7-Domain Scientific Validation). Zero credentials or API keys included.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
@@ -74,7 +74,7 @@
               },
               {
                 "key": "x-speedtwin-admin-key",
-                "value": "speedtwin-local-bootstrap-dev"
+                "value": "{{adminBootstrapKey}}"
               },
               {
                 "key": "Authorization",

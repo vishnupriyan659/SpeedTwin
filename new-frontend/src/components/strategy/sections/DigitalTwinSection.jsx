@@ -109,6 +109,23 @@ export default function DigitalTwinSection({ strategyData, corridorDrafts }) {
           ? 2
           : 1;
 
+  const handleProposeCandidate = async () => {
+    if (!backendLive) return;
+    setBusyAction(true);
+    setActionNotice(null);
+    const res = await speedtwinApi.digitalTwin.proposeCandidate({ allowSimulatedDryRun: false });
+    setBusyAction(false);
+    if (!res.ok) {
+      setActionNotice({ type: 'error', text: res.error || 'Proposal failed (Engineer sign-in required).' });
+      return;
+    }
+    setActionNotice({
+      type: 'ok',
+      text: res.data?.message || (res.data?.created ? `Proposed candidate ${res.data?.candidate?.candidateCode}.` : 'Eligibility gate held: insufficient verified empirical outcomes yet.'),
+    });
+    refreshDigitalTwinBackend();
+  };
+
   const handleReviewCandidate = async (candidateId, decision) => {
     if (!isReviewer) {
       setActionNotice({ type: 'error', text: 'Sign in as an Engineer or Authorized Reviewer to approve/reject candidates.' });
@@ -335,11 +352,34 @@ export default function DigitalTwinSection({ strategyData, corridorDrafts }) {
                     </div>
                     <div>
                       <span className="text-[#8FA8AE]">Observed Outcome: </span>
-                      <span className="text-[#FFB547]">Unavailable</span>
+                      <span className="text-[#FFB547]">
+                        {item.meanSpeedDeltaKmh != null
+                          ? `${item.meanSpeedDeltaKmh > 0 ? '+' : ''}${item.meanSpeedDeltaKmh} km/h (${item.outcomeStatus})`
+                          : item.outcomeStatus || 'Unavailable'}
+                      </span>
                     </div>
                   </div>
                 </div>
               ))}
+            </div>
+          )}
+
+          {/* Live Similar-Road Evidence Matches (from GET /api/v10/self-learning/similar-roads/:segmentId) */}
+          {backendLive && similarRoads.length > 0 && (
+            <div className="rounded-xl border border-[#38BDF8]/25 bg-[#03161D]/80 p-3 space-y-1.5 text-xs">
+              <div className="text-[10.5px] font-semibold uppercase tracking-wider text-[#7DD3FC]">
+                Connected Similar-Road Matches ({similarRoads.length})
+              </div>
+              <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                {similarRoads.slice(0, 4).map((sr, i) => (
+                  <div key={sr.segmentCode || i} className="rounded-lg border border-white/8 bg-[#021218] px-2.5 py-1.5 text-[11px]">
+                    <span className="font-mono font-bold text-[#5DF2BC]">{sr.segmentCode}</span>
+                    <span className="ml-2 text-[#9BB3B9]">
+                      Sim {sr.similarityScore != null ? `${Math.round(sr.similarityScore * 100)}%` : '—'} · {sr.primaryContext || 'rural'}
+                    </span>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
 
@@ -350,22 +390,29 @@ export default function DigitalTwinSection({ strategyData, corridorDrafts }) {
                 Observed vs Expected Outcomes
               </div>
               <div className="mt-1 font-display text-sm font-bold text-[#FFB547]">
-                Not Yet Evaluated
+                {kbVerifiedCount > 0 ? `${kbVerifiedCount} Verified Outcome(s)` : 'Not Yet Evaluated'}
               </div>
               <p className="mt-1 text-[11px] text-[#9BB3B9]">
                 Requires ≥ 30 days of post-implementation independent field speed observations.
               </p>
             </div>
-            <div className="rounded-xl border border-white/8 bg-[#03161D]/70 p-3">
+            <div className="rounded-xl border border-white/8 bg-[#03161D]/70 p-3 space-y-1.5">
               <div className="text-[10.5px] font-semibold uppercase tracking-wider text-[#8FA8AE]">
                 Candidate Recommendation Updates
               </div>
               <div className="mt-1 font-display text-sm font-bold text-[#9BB3B9]">
-                0 Production Candidates
+                {backendCandidates.length} Candidate(s) · Active {activeCalVersion}
               </div>
-              <p className="mt-1 text-[11px] text-[#9BB3B9]">
-                Human reviewer approval queue populates only from verified real-world outcomes.
-              </p>
+              {backendLive && (
+                <button
+                  type="button"
+                  disabled={busyAction}
+                  onClick={handleProposeCandidate}
+                  className="rounded-lg border border-[#38BDF8]/35 bg-[#38BDF8]/12 px-2.5 py-1 text-[11px] font-semibold text-[#7DD3FC] hover:bg-[#38BDF8]/20 disabled:opacity-50 cursor-pointer"
+                >
+                  Check Eligibility &amp; Propose
+                </button>
+              )}
             </div>
           </div>
         </div>

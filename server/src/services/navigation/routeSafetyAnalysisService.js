@@ -1,4 +1,6 @@
 import axios from 'axios';
+import fs from 'fs';
+import path from 'path';
 import * as turf from '@turf/turf';
 import { env } from '../../config/env.js';
 import { NavigationRoute, RoadDataCache } from '../../models/index.js';
@@ -7,6 +9,74 @@ import { evaluateSafeSpeedBenchmark } from '../context/benchmarkService.js';
 import { buildSegmentSpeedIntelligence } from '../v9/speedIntelligenceService.js';
 import { computeSolarDaylightState, fetchRuralWeatherIntelligence, calculateStoppingSightDistance } from '../v9/nightSightService.js';
 import { roundTo, clamp } from '../../utils/stats.js';
+
+// In-flight deduplication for concurrent Overpass tile fetches
+const inFlightOverpassTiles = new Map();
+let cachedLocalOsmIndex = null;
+
+function loadLocalOsmDatasetIndex() {
+  if (cachedLocalOsmIndex) return cachedLocalOsmIndex;
+  const cacheDir = path.join(env.ROOT_DIR, 'datasets', 'cached');
+  const entries = [];
+  if (fs.existsSync(cacheDir)) {
+    for (const file of fs.readdirSync(cacheDir)) {
+      if (!file.endsWith('.osm.json')) continue;
+      try {
+        const raw = JSON.parse(fs.readFileSync(path.join(cacheDir, file), 'utf8'));
+        if (Array.isArray(raw.bbox) && raw.bbox.length === 4 && raw.features) {
+          entries.push({
+            file,
+            bbox: raw.bbox, // [west, south, east, north]
+            retrievedAt: raw.retrievedAt || null,
+            features: raw.features
+          });
+        }
+      } catch {
+        // skip unreadable cache
+      }
+    }
+  }
+  cachedLocalOsmIndex = entries;
+  return entries;
+}
+
+function queryLocalCachedOsmPoisForBbox([south, west, north, east]) {
+  const datasets = loadLocalOsmDatasetIndex();
+  const matchedElements = [];
+  let matchedTimestamp = null;
+
+  for (const ds of datasets) {
+    const [dsW, dsS, dsE, dsN] = ds.bbox;
+    const overlaps = !(east < dsW || west > dsE || north < dsS || south > dsN);
+    if (!overlaps) continue;
+    matchedTimestamp = matchedTimestamp || ds.retrievedAt;
+    const f = ds.features || {};
+    const addPts = (arr, tagObj) => {
+      for (const item of arr || []) {
+        const c = item.coordinates || item.location?.coordinates || item.center;
+        if (!Array.isArray(c) || c.length < 2) continue;
+        const [lon, lat] = c;
+        if (lat >= south && lat <= north && lon >= west && lon <= east) {
+          matchedElements.push({
+            type: 'node',
+            id: `local-${ds.file}-${item.id || `${lon.toFixed(5)}_${lat.toFixed(5)}`}`,
+            lat,
+            lon,
+            tags: { ...tagObj, name: item.name || tagObj.name }
+          });
+        }
+      }
+    };
+    addPts(f.schools, { amenity: 'school' });
+    addPts(f.hospitals, { amenity: 'hospital' });
+    addPts(f.busStops, { highway: 'bus_stop' });
+    addPts(f.crossings, { highway: 'crossing' });
+    addPts(f.speedBreakers, { traffic_calming: 'bump' });
+    addPts(f.trafficSignals, { highway: 'traffic_signals' });
+  }
+
+  return matchedElements.length > 0 ? { elements: matchedElements, retrievedAt: matchedTimestamp } : null;
+}
 
 /**
  * PHASE 2 — DYNAMIC ROUTE SEGMENTATION, TILED CORRIDOR HAZARD DISCOVERY
@@ -37,12 +107,11 @@ out center 250;
 }
 
 async function fetchTiledRouteCorridorPois(routeLine, totalDistKm) {
-  // BUG-QA-14 FIX: Bounded corridor tiles (max 3) with strict 14s total budget & fast circuit-break
-  // so slow/throttled Overpass mirrors never hang route analysis for 2+ minutes.
+  // Phase 0 Perf Optimisation: Parallel tile cache lookup + bounded concurrent Overpass fetch
+  // with a strict 6.5s overall budget so throttled mirrors never stall route creation for 15s+.
   const tileCount = Math.min(3, Math.max(1, Math.ceil(totalDistKm / 12)));
-  const OVERPASS_TOTAL_BUDGET_MS = 14000;
+  const OVERPASS_TOTAL_BUDGET_MS = 6500;
   const startedAt = Date.now();
-  let overpassCircuitOpen = false;
   const pois = {
     schools: [],
     hospitals: [],
@@ -53,72 +122,122 @@ async function fetchTiledRouteCorridorPois(routeLine, totalDistKm) {
     settlements: [],
     taggedWays: []
   };
-  let tilesQueried = 0;
+  let tilesQueried = tileCount;
   let tilesSucceeded = 0;
   let cacheHits = 0;
+  let localDatasetHits = 0;
+  let oldestCacheTimestamp = null;
   const seenIds = new Set();
 
-  for (let t = 0; t < tileCount; t++) {
+  const tileSpecs = Array.from({ length: tileCount }, (_, t) => {
     const frac = tileCount === 1 ? 0.5 : (t + 0.5) / tileCount;
     const centerPt = turf.along(routeLine, totalDistKm * frac, { units: 'kilometers' });
     const [lng, lat] = centerPt.geometry.coordinates;
-    const dLat = 0.018; // ~2.0 km half-height
-    const dLng = 0.02;  // ~2.1 km half-width
+    const dLat = 0.018;
+    const dLng = 0.02;
     const bbox = [roundTo(lat - dLat, 3), roundTo(lng - dLng, 3), roundTo(lat + dLat, 3), roundTo(lng + dLng, 3)];
-    const cacheKey = `navpoi_${bbox.join('_')}`;
-    tilesQueried += 1;
+    return { lng, lat, bbox, cacheKey: `navpoi_${bbox.join('_')}` };
+  });
 
-    let elements = null;
-    const cached = await RoadDataCache.findOne({ cacheKey, expiresAt: { $gt: new Date() } }).lean().catch(() => null);
-    if (cached?.payload?.elements) {
-      elements = cached.payload.elements;
-      cacheHits += 1;
-      tilesSucceeded += 1;
-    } else if (!overpassCircuitOpen && Date.now() - startedAt < OVERPASS_TOTAL_BUDGET_MS) {
-      const q = buildBoundedCorridorPoiQuery(bbox);
-      let tileSuccess = false;
-      for (const mirror of OVERPASS_MIRRORS.slice(0, 2)) {
-        if (Date.now() - startedAt >= OVERPASS_TOTAL_BUDGET_MS) break;
-        try {
-          const res = await axios.post(mirror, `data=${encodeURIComponent(q)}`, {
-            headers: {
-              'Content-Type': 'application/x-www-form-urlencoded',
-              'User-Agent': 'SpeedTwin-V10-RouteSafety/10.0'
-            },
-            timeout: 5500
-          });
-          if (Array.isArray(res.data?.elements)) {
-            elements = res.data.elements;
-            tilesSucceeded += 1;
-            tileSuccess = true;
-            await RoadDataCache.findOneAndUpdate(
-              { cacheKey },
-              {
-                $set: {
-                  cacheKey,
-                  center: { type: 'Point', coordinates: [lng, lat] },
-                  radiusMetres: 2000,
-                  bbox: [bbox[1], bbox[0], bbox[3], bbox[2]],
-                  sourceEndpoint: mirror,
-                  payload: { elements },
-                  retrievedAt: new Date(),
-                  expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000)
-                }
-              },
-              { upsert: true }
-            ).catch(() => {});
-            break;
-          }
-        } catch {
-          // try next mirror
+  // 1. Batch cache lookup in a single MongoDB $in query
+  const cachedDocs = await RoadDataCache.find({
+    cacheKey: { $in: tileSpecs.map((s) => s.cacheKey) },
+    expiresAt: { $gt: new Date() }
+  })
+    .lean()
+    .catch(() => []);
+  const cachedByKey = new Map(cachedDocs.map((d) => [d.cacheKey, d]));
+
+  const tileElementLists = await Promise.all(
+    tileSpecs.map(async (spec) => {
+      const cached = cachedByKey.get(spec.cacheKey);
+      if (cached?.payload?.elements) {
+        cacheHits += 1;
+        tilesSucceeded += 1;
+        if (cached.retrievedAt && !oldestCacheTimestamp) {
+          oldestCacheTimestamp = new Date(cached.retrievedAt).toISOString();
+        }
+        return cached.payload.elements;
+      }
+
+      if (inFlightOverpassTiles.has(spec.cacheKey)) {
+        const shared = await inFlightOverpassTiles.get(spec.cacheKey);
+        if (Array.isArray(shared)) {
+          tilesSucceeded += 1;
+          return shared;
         }
       }
-      if (!tileSuccess) {
-        // Circuit-break remaining uncached tiles to avoid hammering throttled Overpass & hanging API
-        overpassCircuitOpen = true;
-      }
-    }
 
+      const fetchPromise = (async () => {
+        const remainingBudget = OVERPASS_TOTAL_BUDGET_MS - (Date.now() - startedAt);
+        if (remainingBudget < 800) return null;
+
+        const q = buildBoundedCorridorPoiQuery(spec.bbox);
+        for (const mirror of OVERPASS_MIRRORS.slice(0, 2)) {
+          const left = OVERPASS_TOTAL_BUDGET_MS - (Date.now() - startedAt);
+          if (left < 600) break;
+          try {
+            const res = await axios.post(mirror, `data=${encodeURIComponent(q)}`, {
+              headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'User-Agent': 'SpeedTwin-V10-RouteSafety/10.0'
+              },
+              timeout: Math.min(3800, left)
+            });
+            if (Array.isArray(res.data?.elements)) {
+              RoadDataCache.findOneAndUpdate(
+                { cacheKey: spec.cacheKey },
+                {
+                  $set: {
+                    cacheKey: spec.cacheKey,
+                    center: { type: 'Point', coordinates: [spec.lng, spec.lat] },
+                    radiusMetres: 2000,
+                    bbox: [spec.bbox[1], spec.bbox[0], spec.bbox[3], spec.bbox[2]],
+                    sourceEndpoint: mirror,
+                    payload: { elements: res.data.elements },
+                    retrievedAt: new Date(),
+                    expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000)
+                  }
+                },
+                { upsert: true }
+              ).catch(() => {});
+              return res.data.elements;
+            }
+          } catch {
+            // try next mirror within remaining budget
+          }
+        }
+        return null;
+      })();
+
+      inFlightOverpassTiles.set(spec.cacheKey, fetchPromise);
+      let liveElements = null;
+      try {
+        liveElements = await fetchPromise;
+      } finally {
+        inFlightOverpassTiles.delete(spec.cacheKey);
+      }
+
+      if (Array.isArray(liveElements)) {
+        tilesSucceeded += 1;
+        return liveElements;
+      }
+
+      // Permitted local cached real OSM dataset fallback (zero fabrication; strict bbox match)
+      const localMatch = queryLocalCachedOsmPoisForBbox(spec.bbox);
+      if (localMatch?.elements?.length) {
+        localDatasetHits += 1;
+        tilesSucceeded += 1;
+        if (localMatch.retrievedAt && !oldestCacheTimestamp) {
+          oldestCacheTimestamp = localMatch.retrievedAt;
+        }
+        return localMatch.elements;
+      }
+      return null;
+    })
+  );
+
+  for (const elements of tileElementLists) {
     if (!Array.isArray(elements)) continue;
     for (const el of elements) {
       const uid = `${el.type}/${el.id}`;
@@ -167,7 +286,14 @@ async function fetchTiledRouteCorridorPois(routeLine, totalDistKm) {
       tilesQueried,
       tilesSucceeded,
       cacheHits,
-      poiCoverageStatus: tilesSucceeded > 0 ? 'OSM_CORRIDOR_RETRIEVED' : 'OSM_OVERPASS_UNAVAILABLE_GEOMETRY_ONLY'
+      localDatasetHits,
+      cacheTimestamp: oldestCacheTimestamp,
+      poiCoverageStatus:
+        tilesSucceeded === 0
+          ? 'OSM_OVERPASS_UNAVAILABLE_GEOMETRY_ONLY'
+          : localDatasetHits > 0 && localDatasetHits === tilesSucceeded
+            ? 'LOCAL_CACHED_OSM_CORRIDOR_FALLBACK'
+            : 'OSM_CORRIDOR_RETRIEVED'
     }
   };
 }
@@ -413,7 +539,8 @@ export async function analyseNavigationRouteSafety(routeId, { skipOverpass = fal
       daylightCondition: solar.actualCondition,
       weather,
       nightAssessment: { lightingStatus, nightAttentionScore: nightScore },
-      vehicleCategory: routeDoc.vehicleCategory
+      vehicleCategory: routeDoc.vehicleCategory,
+      skipDbLookup: true
     });
 
     const refSpeed = speedIntel.driverGuidance.driverFacingAdvisoryKmh || syntheticSegObj.benchmark.candidateBenchmarkKmh || 60;

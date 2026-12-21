@@ -8,9 +8,17 @@ let memoryServer = null;
 let dbState = {
   connected: false,
   mode: 'disconnected',
+  backendType: 'disconnected',
   uriSummary: '',
   fallbackReason: null
 };
+
+function classifyExternalBackendType(uri = '') {
+  const s = String(uri || '').toLowerCase();
+  if (s.includes('mongodb.net') || s.startsWith('mongodb+srv://')) return 'mongodb_atlas';
+  if (s.includes('127.0.0.1') || s.includes('localhost')) return 'local_mongodb';
+  return 'external_mongodb';
+}
 
 export function getDatabaseStatus() {
   return {
@@ -19,19 +27,47 @@ export function getDatabaseStatus() {
   };
 }
 
+/**
+ * Sanitized database status safe for unauthenticated /api/health responses.
+ * Never exposes connection strings, Atlas hostnames, or raw driver error messages.
+ */
+export function getPublicDatabaseStatus() {
+  const isExternalPrimary = dbState.mode === 'external_mongodb';
+  const isFallback = dbState.mode === 'embedded_mongodb_server';
+  return {
+    connected: dbState.connected,
+    mode: dbState.mode,
+    backendType: dbState.backendType,
+    readyState: mongoose.connection.readyState,
+    cloudPrimaryConnected: isExternalPrimary && dbState.backendType === 'mongodb_atlas',
+    externalPrimaryConnected: isExternalPrimary,
+    isFallbackDatabase: isFallback || !isExternalPrimary,
+    fallbackNotice: isFallback
+      ? 'Primary MongoDB unavailable; operating on embedded local MongoDB fallback.'
+      : null
+  };
+}
+
 export async function connectDatabase({ forceMemory = false } = {}) {
+  const useIsolatedMemory =
+    Boolean(forceMemory) || String(process.env.FORCE_MEMORY_DB || '').toLowerCase() === 'true';
   if (mongoose.connection.readyState === 1) {
     return getDatabaseStatus();
   }
 
-  if (!forceMemory) {
+  if (!useIsolatedMemory) {
     try {
-      await mongoose.connect(env.MONGODB_URI, {
+      const connectOpts = {
         serverSelectionTimeoutMS: env.NODE_ENV === 'production' ? 8000 : 5500
-      });
+      };
+      if (process.env.MONGODB_DB_NAME && process.env.MONGODB_DB_NAME.trim()) {
+        connectOpts.dbName = process.env.MONGODB_DB_NAME.trim();
+      }
+      await mongoose.connect(env.MONGODB_URI, connectOpts);
       dbState = {
         connected: true,
         mode: 'external_mongodb',
+        backendType: classifyExternalBackendType(env.MONGODB_URI),
         uriSummary: env.MONGODB_URI.replace(/\/\/([^:]+):([^@]+)@/, '//***:***@'),
         fallbackReason: null
       };
@@ -54,7 +90,7 @@ export async function connectDatabase({ forceMemory = false } = {}) {
 
   try {
     memoryServer = await MongoMemoryServer.create({
-      instance: forceMemory
+      instance: useIsolatedMemory
         ? { launchTimeout: 30000 }
         : {
             dbPath,
@@ -75,8 +111,9 @@ export async function connectDatabase({ forceMemory = false } = {}) {
   dbState = {
     connected: true,
     mode: 'embedded_mongodb_server',
+    backendType: 'embedded_mongodb_server',
     uriSummary: memUri,
-    fallbackReason: dbState.fallbackReason || (forceMemory ? 'Test environment requested isolated MongoDB instance.' : null)
+    fallbackReason: dbState.fallbackReason || (useIsolatedMemory ? 'Test environment requested isolated MongoDB instance.' : null)
   };
   return getDatabaseStatus();
 }
@@ -91,4 +128,5 @@ export async function disconnectDatabase() {
   }
   dbState.connected = false;
   dbState.mode = 'disconnected';
+  dbState.backendType = 'disconnected';
 }

@@ -60,7 +60,11 @@ export async function buildUnifiedSegmentAssessment(
   } = {}
 ) {
   const segment = await RoadSegment.findById(segmentId).lean();
-  if (!segment) throw new Error('RoadSegment not found.');
+  if (!segment) {
+    const err = new Error('RoadSegment not found.');
+    err.statusCode = 404;
+    throw err;
+  }
 
   const [
     corridor,

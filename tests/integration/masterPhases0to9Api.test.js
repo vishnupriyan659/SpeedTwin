@@ -152,7 +152,8 @@ describe('SpeedTwin Master Phases 0-9 — End-to-End Backend API Integration Sui
     expect(poorGps.body.gpsQualityStatus).toBe('LOW_ACCURACY_GPS');
     expect(poorGps.body.driverGuidance.guidanceStatus).toBe('SUPPRESSED_LOW_GPS_ACCURACY');
 
-    // Accurate on-route fix
+    // Accurate on-route fix (use timestamps relative to now with realistic ~35 km/h travel time across ~590m)
+    const baseFixMs = Date.now() + 60000;
     const goodFix = await request(app)
       .post(`/api/nav/sessions/${liveCode}/update`)
       .set('x-speedtwin-session', 'driver-live-1')
@@ -161,7 +162,7 @@ describe('SpeedTwin Master Phases 0-9 — End-to-End Backend API Integration Sui
         longitude: 80.1565,
         horizontalAccuracyM: 7,
         speedKmh: 52,
-        timestampIso: '2026-12-20T10:00:00Z'
+        timestampIso: new Date(baseFixMs).toISOString()
       });
     expect(goodFix.status).toBe(200);
     expect(goodFix.body.gpsQualityStatus).toBe('VALID');
@@ -177,7 +178,7 @@ describe('SpeedTwin Master Phases 0-9 — End-to-End Backend API Integration Sui
         longitude: 80.1650,
         horizontalAccuracyM: 8,
         speedKmh: 40,
-        timestampIso: '2026-12-20T10:01:00Z'
+        timestampIso: new Date(baseFixMs + 60000).toISOString()
       });
     const dev2 = await request(app)
       .post(`/api/nav/sessions/${liveCode}/update`)
@@ -187,7 +188,7 @@ describe('SpeedTwin Master Phases 0-9 — End-to-End Backend API Integration Sui
         longitude: 80.1655,
         horizontalAccuracyM: 8,
         speedKmh: 40,
-        timestampIso: '2026-12-20T10:01:10Z'
+        timestampIso: new Date(baseFixMs + 70000).toISOString()
       });
     expect(dev2.status).toBe(200);
     expect(dev2.body.navigationProgress.deviationDetected).toBe(true);

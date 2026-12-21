@@ -59,7 +59,7 @@ export async function calculateRouteController(req, res, next) {
       includeAlternatives: includeAlternatives !== false,
       forceRefresh: Boolean(forceRefresh)
     });
-    if (autoAnalyseSafety === true) {
+    if (autoAnalyseSafety === true && (!route.safetyAnalysisCompleted || forceRefresh === true)) {
       route = await analyseNavigationRouteSafety(route.routeId);
     }
     res.status(201).json({ success: true, route });

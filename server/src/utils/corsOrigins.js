@@ -1,6 +1,10 @@
 import os from 'os';
 import { env } from '../config/env.js';
 
+const PRODUCTION_APPROVED_ORIGINS = [
+  'https://speed-twin.vercel.app'
+];
+
 const LOCAL_DEFAULT_ORIGINS = [
   'http://localhost:3000',
   'http://127.0.0.1:3000',
@@ -11,23 +15,27 @@ const LOCAL_DEFAULT_ORIGINS = [
   'http://localhost:4173',
   'http://127.0.0.1:4173',
   'http://localhost:4174',
-  'http://127.0.0.1:4174'
+  'http://127.0.0.1:4174',
+  'http://localhost:4175',
+  'http://127.0.0.1:4175'
 ];
 
 const PRIVATE_IPV4_RE =
   /^(10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d{1,3}\.\d{1,3})$/;
 
 /**
- * Returns explicitly configured and default local origins.
+ * Returns explicitly configured production + default local origins.
+ * Strictly avoids unrestricted *.vercel.app / *.netlify.app wildcards.
  */
 export function getAllowedOrigins() {
-  return [
-    ...String(env.CLIENT_URL || '')
-      .split(',')
-      .map((s) => s.trim())
-      .filter(Boolean),
-    ...LOCAL_DEFAULT_ORIGINS
-  ];
+  const configured = [
+    ...String(env.CLIENT_URL || '').split(','),
+    ...String(process.env.ALLOWED_ORIGINS || '').split(',')
+  ]
+    .map((s) => s.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+
+  return [...new Set([...PRODUCTION_APPROVED_ORIGINS, ...configured, ...LOCAL_DEFAULT_ORIGINS])];
 }
 
 /**
@@ -47,21 +55,25 @@ export function isLanOrLocalHostname(hostname) {
 
 /**
  * Validates whether a request Origin is permitted for CORS (Express HTTP and Socket.IO).
+ * In production, only explicitly approved origins (and optional LAN when ALLOW_LAN_ORIGINS=true) are allowed.
  */
 export function isAllowedOrigin(origin) {
   if (!origin) return true;
 
+  const cleanOrigin = String(origin).trim().replace(/\/+$/, '');
   const allowedOrigins = getAllowedOrigins();
-  if (allowedOrigins.includes(origin) || /\.vercel\.app$|\.netlify\.app$/.test(origin)) {
+  if (allowedOrigins.includes(cleanOrigin)) {
     return true;
   }
 
   try {
-    const parsed = new URL(origin);
+    const parsed = new URL(cleanOrigin);
     if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
       return false;
     }
-    if (env.ALLOW_LAN_ORIGINS && isLanOrLocalHostname(parsed.hostname)) {
+    const isProd = (process.env.NODE_ENV || env.NODE_ENV) === 'production';
+    const lanAllowed = isProd ? process.env.ALLOW_LAN_ORIGINS === 'true' : env.ALLOW_LAN_ORIGINS;
+    if (lanAllowed && isLanOrLocalHostname(parsed.hostname)) {
       return true;
     }
   } catch {

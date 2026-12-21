@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { getDatabaseStatus } from '../config/database.js';
+import { getPublicDatabaseStatus } from '../config/database.js';
 import { env } from '../config/env.js';
 import { requireReviewerRole, uploadMiddleware, imageUploadMiddleware } from '../middleware/security.js';
 import {
@@ -178,8 +178,18 @@ import {
 const router = Router();
 
 // Health & System
+function countRegisteredRoutes(expressRouter) {
+  let count = 0;
+  for (const layer of expressRouter.stack || []) {
+    if (layer.route?.methods) {
+      count += Object.values(layer.route.methods).filter(Boolean).length;
+    }
+  }
+  return count;
+}
+
 router.get('/health', (_req, res) => {
-  const dbStatus = getDatabaseStatus();
+  const dbStatus = getPublicDatabaseStatus();
   res.json({
     success: true,
     status: 'ok',
@@ -189,16 +199,12 @@ router.get('/health', (_req, res) => {
     phase: 'V10-Phase-1',
     backendRelease: 'V10-Phases-0-9',
     pilot: 'SpeedTwin — Villupuram Rural Safety Pilot',
-    database: {
-      ...dbStatus,
-      cloudPrimaryConnected: dbStatus.mode === 'primary_mongodb',
-      isFallbackDatabase: dbStatus.mode !== 'primary_mongodb'
-    },
+    database: dbStatus,
     services: {
       tomtomConfigured: Boolean(env.TOMTOM_API_KEY),
       overpassEnabled: true,
       openMeteoWeatherAndElevationEnabled: true,
-      registeredEndpointsCount: 132
+      registeredEndpointsCount: countRegisteredRoutes(router)
     },
     demoMode: env.DEMO_MODE,
     allowSyntheticDemo: env.ALLOW_SYNTHETIC_DEMO
