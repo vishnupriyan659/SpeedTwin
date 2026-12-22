@@ -131,7 +131,9 @@ export async function getRouteUpcomingHazardsController(req, res, next) {
 
 export async function getOfflineRoutePackController(req, res, next) {
   try {
-    const offlinePack = await buildOfflineRouteSafetyPack(req.params.routeId);
+    const offlinePack = await buildOfflineRouteSafetyPack(req.params.routeId, {
+      estimateOnly: req.query.estimateOnly === 'true'
+    });
     res.json({ success: true, offlinePack });
   } catch (err) {
     next(err);

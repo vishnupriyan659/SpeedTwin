@@ -220,6 +220,15 @@ import {
   getPhase2AcademicDemoController
 } from '../controllers/v11Phase2Controller.js';
 
+import {
+  getOfflineCorridorPackageController,
+  estimateOfflineRoutePackageController,
+  verifyOfflinePackageController,
+  getOfflineLicensingMatrixController,
+  syncOfflineObservationsController,
+  getOfflineNavigationBenchmarkController
+} from '../controllers/v11OfflineController.js';
+
 const router = Router();
 
 // Health & System
@@ -530,5 +539,13 @@ router.get('/v11/phase2/academic-demo', getPhase2AcademicDemoController);
 router.get('/v11/navigation/demo-scenarios', listNavigationDemoScenariosController);
 router.post('/v11/navigation/demo-scenarios/replay', controlNavigationDemoReplayController);
 router.get('/v11/navigation/benchmark', getNavigationBenchmarkController);
+
+// SpeedTwin V11 Phase 4 — Offline Rural Safety Navigation Packages, Licensing, Secure Sync & Benchmarks
+router.get('/v11/offline/packages/corridor/:corridorIdOrSlug', getOfflineCorridorPackageController);
+router.get('/v11/offline/packages/route/:routeId/estimate', estimateOfflineRoutePackageController);
+router.post('/v11/offline/packages/verify', verifyOfflinePackageController);
+router.get('/v11/offline/licensing-matrix', getOfflineLicensingMatrixController);
+router.post('/v11/offline/sync/observations', syncOfflineObservationsController);
+router.get('/v11/offline/benchmark', getOfflineNavigationBenchmarkController);
 
 export default router;

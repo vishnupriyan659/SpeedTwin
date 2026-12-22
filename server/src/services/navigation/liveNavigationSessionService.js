@@ -13,6 +13,7 @@ import {
   buildUnifiedDriverGuidance
 } from '../v11/navigation/predictiveHazardAndGuidanceService.js';
 import { evaluateLocationAwareTraffic } from '../v11/navigation/trafficFreshnessService.js';
+import { buildEnhancedOfflineRoutePack } from '../v11/navigation/offlinePackageService.js';
 import { roundTo } from '../../utils/stats.js';
 
 /**
@@ -887,7 +888,7 @@ export async function getRouteUpcomingHazards(routeId, { distanceAlongRouteM = 0
  * OSM ODbL 1.0 hazards, verified speed limits, experimental benchmarks) and EXCLUDES
  * proprietary third-party live traffic tiles/feeds.
  */
-export async function buildOfflineRouteSafetyPack(routeId) {
+export async function buildOfflineRouteSafetyPack(routeId, { estimateOnly = false } = {}) {
   let route = await getCachedNavigationRoute(routeId);
   if (!route) {
     const err = new Error(`NavigationRoute "${routeId}" not found.`);
@@ -897,57 +898,5 @@ export async function buildOfflineRouteSafetyPack(routeId) {
   if (!route.safetyAnalysisCompleted) {
     route = await analyseNavigationRouteSafety(routeId);
   }
-  const generatedAt = new Date();
-  const expiresAt = new Date(generatedAt.getTime() + 7 * 24 * 60 * 60 * 1000);
-
-  return {
-    packageVersion: 'SpeedTwin-V11-OfflinePack-1.0',
-    schemaContract: 'v11.phase4.offline_pack_prep',
-    downloadedAt: generatedAt.toISOString(),
-    expiresAt: expiresAt.toISOString(),
-    attribution: [
-      '© OpenStreetMap contributors (ODbL 1.0)',
-      'SpeedTwin Experimental Safe System Benchmarks (CC-BY 4.0 / Research Prototype)'
-    ],
-    licenceNotice:
-      'Contains licence-clean route geometry, ordered safety segments, OSM ODbL 1.0 mapped hazards, verified posted speed limits, and SpeedTwin advisory benchmarks ONLY. Strictly excludes prohibited third-party live traffic tiles, proprietary probe speeds, and commercial map tiles.',
-    excludedThirdPartyData: ['TOMTOM_TRAFFIC_FLOW_TILES', 'TOMTOM_LIVE_PROBE_SPEEDS', 'PROPRIETARY_MAP_TILES'],
-    routeId: route.routeId,
-    routeVersion: route.routeVersion || 1,
-    origin: route.origin,
-    destination: route.destination,
-    totalDistanceKm: route.totalDistanceKm,
-    estimatedDurationMinutes: route.estimatedDurationMinutes,
-    geometry: route.geometry,
-    instructions: (route.instructions || []).map((ins) => ({
-      index: ins.index,
-      text: ins.text,
-      maneuverType: ins.maneuverType,
-      routeOffsetMetres: ins.routeOffsetMetres,
-      distanceToNextMetres: ins.distanceToNextMetres,
-      roadName: ins.roadName,
-      location: ins.location
-    })),
-    continuousZones: route.continuousZones,
-    // Exclude any live third-party provider incidents from offline pack
-    hazards: (route.hazards || []).filter((h) => h.verificationStatus !== 'LIVE_PROVIDER_INCIDENT'),
-    safetySegments: (route.safetySegments || []).map((s) => ({
-      stableSegmentId: s.stableSegmentId,
-      segmentCode: s.segmentCode,
-      cumulativeStartM: s.cumulativeStartM ?? s.distanceFromStartM,
-      cumulativeEndM: s.cumulativeEndM ?? (s.distanceFromStartM + s.lengthMetres),
-      distanceFromStartM: s.distanceFromStartM,
-      lengthMetres: s.lengthMetres,
-      bearingDeg: s.bearingDeg,
-      roadName: s.roadName,
-      roadClassification: s.roadClassification,
-      primaryContext: s.primaryContext,
-      verifiedPostedLimitKmh: s.modules?.speedIntelligence?.categories?.verifiedLegalPostedSpeedLimit?.valueKmh ?? null,
-      mappedSpeedLimitKmh: s.modules?.speedIntelligence?.categories?.mapRecordedSpeedLimit?.valueKmh ?? null,
-      experimentalBenchmarkKmh: s.modules?.speedIntelligence?.categories?.candidateSafetyBenchmark?.valueKmh ?? null,
-      driverGuidance: s.modules?.speedIntelligence?.driverGuidance,
-      lightingStatus: s.modules?.nightSight?.lightingStatus || 'LIGHTING_UNKNOWN',
-      evidenceCompleteness: s.evidenceCompleteness ?? null
-    }))
-  };
+  return buildEnhancedOfflineRoutePack(route, { estimateOnly });
 }

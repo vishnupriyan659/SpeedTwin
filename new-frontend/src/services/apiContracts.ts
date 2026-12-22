@@ -315,4 +315,14 @@ export const API_ENDPOINTS = {
     csvTemplate: (domainKey: string) => `/api/v10/field/templates/${encodeURIComponent(domainKey)}.csv`,
     exportCorridor: (corridorId: string, format: string) => `/api/corridors/${corridorId}/export/${format}`,
   },
+  // SpeedTwin V11 Phase 4 — Offline Rural Navigation, Package Verification, Licensing & Secure Sync
+  offline: {
+    corridorPackage: (corridorIdOrSlug: string) =>
+      `/api/v11/offline/packages/corridor/${encodeURIComponent(corridorIdOrSlug)}`,
+    routeEstimate: (routeId: string) => `/api/v11/offline/packages/route/${encodeURIComponent(routeId)}/estimate`,
+    verifyPackage: '/api/v11/offline/packages/verify',
+    licensingMatrix: '/api/v11/offline/licensing-matrix',
+    syncObservations: '/api/v11/offline/sync/observations',
+    benchmark: '/api/v11/offline/benchmark',
+  },
 };

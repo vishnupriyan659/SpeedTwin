@@ -1,0 +1,24 @@
+# SpeedTwin V11 — Phase 4 Offline Data Licensing & Provider Capability Matrix
+
+**Audit Date:** 2026-12-22  
+**Live Machine-Readable Endpoint:** `GET /api/v11/offline/licensing-matrix`
+
+## 1. Provider Licensing & Offline Capability Matrix
+
+| Provider | Data Type | Offline Use Permitted | Maximum Storage Duration | Attribution Requirements | Redistribution Restrictions | Required Account / Licence | Current Implementation Status |
+|---|---|---|---|---|---|---|---|
+| **OpenStreetMap Raw Data** (Overpass / Geofabrik extracts) | Road geometry, highway classes, junctions, schools, villages, crossings, `maxspeed` tags | **Yes** | Permitted with periodic refresh (`30d` geometry / `14d` mapped infrastructure policy) | `© OpenStreetMap contributors` (ODbL 1.0 — `openstreetmap.org/copyright`) | Share-Alike (ODbL 1.0) applies to Derivative Databases; visible attribution mandatory | ODbL 1.0 open database licence (no paid key) | `IMPLEMENTED_IN_OFFLINE_PACKAGE` |
+| **OpenStreetMap Official Raster Tiles** (`tile.openstreetmap.org`) | Pre-rendered raster map tiles | **No (Bulk/Pre-cache Prohibited)** | Standard browser HTTP cache only; bulk downloading/prefetching banned | `© OpenStreetMap contributors` + valid Referer/User-Agent | Bulk downloading, scraping, and offline tile packs explicitly banned by OSMF Tile Usage Policy | Donor-funded shared infrastructure — NOT for offline packs | `STRICTLY_EXCLUDED_FROM_OFFLINE_PACK` |
+| **OpenFreeMap** (`tiles.openfreemap.org`) | Vector basemap tiles (Liberty style) | **Limited User-Initiated Only** | Max 3,000 tiles & 50 MB per user-initiated download, max 4 parallel requests | `© OpenFreeMap © OpenMapTiles © OpenStreetMap contributors` | No bulk scraping or whole-region archival; SpeedTwin offline mode does NOT depend on third-party tiles | OpenFreeMap public service ToS | `ONLINE_DISPLAY_ONLY_LOCAL_VECTOR_CANVAS_FALLBACK_OFFLINE` |
+| **TomTom Routing, Traffic Flow & Incidents APIs** | Live probe speeds, incidents, traffic tiles, commercial routing payloads | **No** | Live traffic/incidents: transient display only (`0` offline storage); no permanent derivative DB | `© TomTom` (online display only) | Prohibits offline archival of live traffic/incidents, scraping, or building standalone offline databases | TomTom Developer API key (server-side only; never bundled in offline pack) | `STRICTLY_EXCLUDED_FROM_OFFLINE_PACK` |
+| **OSRM Public Demo Server** (`router.project-osrm.org`) | Online turn-by-turn routing fallback | **No** | Online fair-use fallback only; no offline routing graph | `OSRM / © OpenStreetMap contributors` | Public demo server has no SLA; self-hosted OSRM/Valhalla required for production offline routing | Public fair-use demo | `ONLINE_FALLBACK_ONLY_NO_OFFLINE_REROUTING` |
+| **Esri World Imagery** (ArcGIS Online Public Raster) | Satellite raster imagery tiles | **No** | Online viewing only; offline export prohibited without Esri export licence | `Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community` | No bulk export or offline tile archives without explicit ArcGIS export authorization | Commercial ArcGIS `World Imagery for Export` licence required | `STRICTLY_EXCLUDED_FROM_OFFLINE_PACK` |
+| **MapTiler Satellite** (`VITE_SATELLITE_TILE_URL`) | Satellite raster tiles | **No** | Online viewing only unless holding MapTiler offline/self-hosted Data licence | `© MapTiler © OpenStreetMap contributors` | Offline caching prohibited on standard free/cloud tile plans | Paid MapTiler offline licence required | `STRICTLY_EXCLUDED_FROM_OFFLINE_PACK` |
+| **Open-Meteo Weather & Elevation API** | Atmospheric forecasts & DEM elevation | **Short TTL Forecast Only** | Max 1–3 hours for weather; suppressed as `WEATHER_UNAVAILABLE` after 3 h offline | `Weather data by Open-Meteo.com (CC-BY 4.0)` | Free tier is non-commercial; commercial deployment requires paid Open-Meteo plan | CC-BY 4.0 (non-commercial) / Paid API key (commercial) | `TTL_GATED_SUPPRESSED_WHEN_EXPIRED_OFFLINE` |
+
+## 2. Offline Map Fallback Policy
+Because standard OSM raster tiles and commercial satellite tiles cannot legally be bulk-archived into offline packs, SpeedTwin renders a **zero-tile local vector route display** (`OfflineRouteCanvasFallback.tsx`) using ONLY permitted downloaded OSM ODbL 1.0 route LineString coordinates, ordered safety segments, and saved local hazard coordinates. The offline demonstration has **zero dependency on prohibited third-party tile downloads**.
+
+## 3. Automated Compliance Guardrails
+- `verifyOfflinePackageIntegrity()` rejects any offline package containing `LIVE_PROVIDER_INCIDENT` or secret/token strings (`TOMTOM_API_KEY`, `MONGODB_URI`, `JWT_SECRET`, `Bearer ...`).
+- `public/sw.js` strictly ignores all cross-origin requests (`url.origin !== self.location.origin`), preventing accidental Service Worker caching of third-party map tiles or provider responses.

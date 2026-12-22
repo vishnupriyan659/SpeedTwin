@@ -778,19 +778,30 @@ export function evaluatePrioritisedAlertsAndVoice({
 
     if (prev && prev.state !== 'CANCELLED') {
       const elapsed = nowMs - Number(prev.lastEmittedMs || 0);
-      // BUG-P3-AUDIT-01 FIX: Only allow imminent re-alert bypass for critical regulatory/closure/railway hazards;
-      // normal hazards/clusters must respect cooldown so passing 1 cluster member never triggers duplicate voice spam.
+      // BUG-P3-AUDIT-01 + Phase 4 Slow-Approach Re-Alert Reduction:
+      // 1) Critical regulatory/closure/railway hazards may emit one imminent transition alert (>140m -> <=90m).
+      // 2) For any hazard already announced during the SAME continuous approach (vehicle steadily closing in
+      //    without retreating >120m and re-approaching), suppress redundant reminders for up to 120 s so slow
+      //    rural approaches (35-45 km/h over 300-450 m lookahead) do not cause duplicate alert fatigue.
       const isCriticalImminentType =
         cand.category === 'VERIFIED_REGULATORY_REMINDER' ||
         cand.hazardCategory === 'ROAD_CLOSURE' ||
         cand.hazardCategory === 'RAILWAY_CROSSING';
       const imminentTransition =
         isCriticalImminentType && prev.lastDistanceAheadM > 140 && cand.distanceAheadM <= 90 && elapsed > 8000;
-      if (elapsed < cand.cooldown && !imminentTransition) {
+      const isSameContinuousApproach =
+        cand.distanceAheadM > 0 &&
+        prev.lastDistanceAheadM != null &&
+        cand.distanceAheadM <= prev.lastDistanceAheadM + 120 &&
+        elapsed < 120000;
+      if ((elapsed < cand.cooldown || isSameContinuousApproach) && !imminentTransition) {
         alertDecisions.push({
           alertId: cand.alertId,
           action: 'SUPPRESSED',
-          reason: `COOLDOWN_ACTIVE (${Math.round(elapsed / 1000)}s < ${Math.round(cand.cooldown / 1000)}s)`
+          reason:
+            elapsed < cand.cooldown
+              ? `COOLDOWN_ACTIVE (${Math.round(elapsed / 1000)}s < ${Math.round(cand.cooldown / 1000)}s)`
+              : `SAME_APPROACH_ALREADY_ANNOUNCED (${Math.round(elapsed / 1000)}s < 120s, dist ${cand.distanceAheadM}m <= ${prev.lastDistanceAheadM}m)`
         });
         continue;
       }

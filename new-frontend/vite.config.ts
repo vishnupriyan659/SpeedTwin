@@ -29,6 +29,40 @@ export default defineConfig(() => {
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
           }
+          // Generate sw-precache-manifest.json listing approved static JS/CSS/icon shell assets
+          // (strictly excluding sourcemaps or large demo media) so the PWA Service Worker
+          // precaches all lazy-loaded navigation chunks for genuine offline startup & reload.
+          if (fs.existsSync(distDir)) {
+            const assetsDir = path.resolve(distDir, 'assets');
+            const precacheList: string[] = [
+              '/',
+              '/index.html',
+              '/offline-fallback.html',
+              '/manifest.webmanifest',
+              '/icons/icon-192.svg',
+              '/icons/icon-512.svg',
+            ];
+            if (fs.existsSync(assetsDir)) {
+              for (const file of fs.readdirSync(assetsDir)) {
+                if (/\.(js|mjs|css)$/i.test(file) && !file.endsWith('.map')) {
+                  precacheList.push(`/assets/${file}`);
+                }
+              }
+            }
+            fs.writeFileSync(
+              path.resolve(distDir, 'sw-precache-manifest.json'),
+              JSON.stringify(
+                {
+                  version: 'v11.4.0',
+                  generatedAt: new Date().toISOString(),
+                  assetsCount: precacheList.length,
+                  assets: precacheList,
+                },
+                null,
+                2
+              )
+            );
+          }
         },
       },
     ],
