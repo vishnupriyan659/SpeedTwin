@@ -26,6 +26,7 @@ import {
   runDeterministicScenarioReplay,
   runNavigationScientificBenchmark
 } from '../services/v11/navigation/navigationReplayAndBenchmarkService.js';
+import { runPhase35StressBenchmark } from '../services/v11/navigation/phase35StressBenchmarkService.js';
 
 export async function geocodeController(req, res, next) {
   try {
@@ -356,6 +357,14 @@ export async function controlNavigationDemoReplayController(req, res, next) {
 
 export async function getNavigationBenchmarkController(req, res, next) {
   try {
+    const suite = String(req.query.suite || 'phase3').toLowerCase();
+    if (suite === 'phase35' || suite === 'stress') {
+      const devCount = Math.min(60, Math.max(5, Number(req.query.devCount) || 20));
+      const regCount = Math.min(20, Math.max(4, Number(req.query.regCount) || 10));
+      const holdoutCount = Math.min(40, Math.max(5, Number(req.query.holdoutCount) || 15));
+      const stressBenchmark = runPhase35StressBenchmark({ devCount, regCount, holdoutCount });
+      return res.json({ success: true, benchmark: stressBenchmark });
+    }
     const lang = req.query.lang || 'en-IN';
     const benchmark = runNavigationScientificBenchmark({ language: lang });
     res.json({ success: true, benchmark });

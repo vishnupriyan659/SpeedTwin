@@ -408,7 +408,12 @@ export async function calculateNavigationRoute({
     .digest('hex');
 
   if (!forceRefresh) {
-    const cached = await NavigationRoute.findOne({ cacheKey, expiresAt: { $gt: new Date() } }).lean().catch(() => null);
+    const cached = await NavigationRoute.findOne({
+      cacheKey,
+      $or: [{ cacheExpiresAt: { $gt: new Date() } }, { cacheExpiresAt: { $exists: false }, expiresAt: { $gt: new Date() } }]
+    })
+      .lean()
+      .catch(() => null);
     if (cached) {
       return { ...cached, cacheHit: true, dataClassification: 'CACHED_REAL_DATA' };
     }
@@ -598,7 +603,9 @@ export async function calculateNavigationRoute({
     routeVersion: 1,
     calculationLatencyMs: Date.now() - startedAtMs,
     calculatedAt: new Date(),
-    expiresAt: new Date(Date.now() + 20 * 60 * 1000)
+    // Unused route cache expires in 20 minutes; active navigation route validity extends 6 hours
+    cacheExpiresAt: new Date(Date.now() + 20 * 60 * 1000),
+    expiresAt: new Date(Date.now() + 6 * 60 * 60 * 1000)
   });
 
   return { ...doc.toObject(), cacheHit: false };

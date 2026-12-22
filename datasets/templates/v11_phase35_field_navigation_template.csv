@@ -1,0 +1,6 @@
+test_journey_id,route_name,device_category,gps_accuracy_m,timestamp_iso,reference_road,matched_road,expected_hazard,observed_warning,warning_timestamp_iso,warning_distance_m,missed_warning_flag,duplicate_warning_flag,language,voice_playback_outcome,reviewer_comments
+# SpeedTwin V11 Phase 3.5 Voluntary Passenger-Operated Field Observation Template
+# SAFETY RULE: NEVER operate a smartphone while driving. Collect observations ONLY as a seated passenger or stationary roadside observer.
+# PRIVACY RULE: Do NOT enter personal names, phone numbers, home addresses, or vehicle registration numbers.
+# Example schema guidance row (delete before import):
+# FLD-NH332-001,NH-332 Koliyanur-Valavanur,Android_Passenger_Phone,9,2026-12-28T09:15:00+05:30,NH-332,NH-332,SCHOOL_PROXIMITY,School area ahead. Watch for pedestrians.,2026-12-28T09:14:48+05:30,260,false,false,ta-IN,PLAYED_TAMIL_OR_FALLBACK_CAPTION,Passenger verified school signboard visible on left

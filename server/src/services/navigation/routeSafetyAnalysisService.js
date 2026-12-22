@@ -9,6 +9,7 @@ import { evaluateSafeSpeedBenchmark } from '../context/benchmarkService.js';
 import { buildSegmentSpeedIntelligence } from '../v9/speedIntelligenceService.js';
 import { computeSolarDaylightState, fetchRuralWeatherIntelligence, calculateStoppingSightDistance } from '../v9/nightSightService.js';
 import { fetchChennaiIncidents, fetchTrafficFlowForPoint, getTrafficProviderStatus } from '../chennai/trafficProviderService.js';
+import { buildTaggedTrafficProbe } from '../v11/navigation/trafficFreshnessService.js';
 import {
   extractPhase2EnrichmentForRouteBbox,
   matchSliceToEnrichedRoad,
@@ -377,7 +378,16 @@ export async function analyseNavigationRouteSafety(routeId, { skipOverpass = fal
       new Promise((resolve) => setTimeout(() => resolve(fallback), ms))
     ]);
 
-  const [weather, poiBundle, incidentsBundle, trafficFlowSnapshot, verifiedLimits] = await Promise.all([
+  // Phase 3.5: Sample 1 probe for short routes (<= 12 km), up to 3 spatially spaced probes for long inter-city routes
+  const probeFractions = totalKm > 12 ? [0.2, 0.5, 0.8] : [0.5];
+  const probePoints = probeFractions.map((frac) => {
+    const p = turf.along(routeLine, totalKm * frac, { units: 'kilometers' }).geometry.coordinates;
+    const pAhead = turf.along(routeLine, Math.min(totalKm, totalKm * frac + 0.05), { units: 'kilometers' }).geometry.coordinates;
+    const dirDeg = roundTo((turf.bearing(turf.point(p), turf.point(pAhead)) + 360) % 360, 1);
+    return { frac, coord: p, dirDeg };
+  });
+
+  const [weather, poiBundle, incidentsBundle, trafficFlowSnapshots, verifiedLimits] = await Promise.all([
     skipWeather
       ? Promise.resolve({ available: false, status: 'SKIPPED' })
       : withBudget(fetchRuralWeatherIntelligence({ latitude: midPt[1], longitude: midPt[0] }), 3500, { available: false, status: 'TIMEOUT_SKIPPED' }),
@@ -398,18 +408,36 @@ export async function analyseNavigationRouteSafety(routeId, { skipOverpass = fal
       ? withBudget(fetchChennaiIncidents({ bbox: routeBbox }), 3500, { incidents: [], providerRefreshStatus: 'TIMEOUT_FALLBACK' })
       : Promise.resolve({ incidents: [], providerRefreshStatus: skipIncidents || skipOverpass ? 'SKIPPED' : 'API_KEY_NOT_CONFIGURED' }),
     !skipTraffic && !skipOverpass && trafficStatus.configured
-      ? withBudget(
-          fetchTrafficFlowForPoint({ lat: midPt[1], lng: midPt[0], roadName: routeDoc.origin?.label || 'Route Midpoint' }),
-          3000,
-          { available: false, status: 'TIMEOUT_UNAVAILABLE', currentSpeedKmh: null }
+      ? Promise.all(
+          probePoints.map(async (pp) => {
+            const rawFlow = await withBudget(
+              fetchTrafficFlowForPoint({ lat: pp.coord[1], lng: pp.coord[0], roadName: routeDoc.origin?.label || 'Route Probe' }),
+              3000,
+              { available: false, status: 'TIMEOUT_UNAVAILABLE', currentSpeedKmh: null }
+            );
+            return buildTaggedTrafficProbe({
+              flow: rawFlow,
+              probeCoordinate: pp.coord,
+              roadName: routeDoc.origin?.label || null,
+              directionDeg: pp.dirDeg
+            });
+          })
         )
-      : Promise.resolve({ available: false, status: skipTraffic || skipOverpass ? 'SKIPPED' : 'API_KEY_NOT_CONFIGURED', currentSpeedKmh: null }),
+      : Promise.resolve([
+          buildTaggedTrafficProbe({
+            flow: { available: false, status: skipTraffic || skipOverpass ? 'SKIPPED' : 'API_KEY_NOT_CONFIGURED', currentSpeedKmh: null },
+            probeCoordinate: midPt
+          })
+        ]),
     PostedSpeedLimit.find({
       provenanceClass: { $in: ['AUTHORITY_VERIFIED_LIMIT', 'FIELD_VERIFIED_LIMIT'] }
     })
       .lean()
       .catch(() => [])
   ]);
+
+  const trafficFlowSnapshot =
+    trafficFlowSnapshots.find((s) => s.available) || trafficFlowSnapshots[0] || null;
 
   const { pois, telemetry: poiTelemetry } = poiBundle;
   const countryPack = loadCountryPack('india');
@@ -1034,6 +1062,7 @@ export async function analyseNavigationRouteSafety(routeId, { skipOverpass = fal
   routeDoc.solarSnapshot = solar;
   routeDoc.safetySummary = safetySummary;
   routeDoc.trafficFlowSnapshot = trafficFlowSnapshot;
+  routeDoc.trafficFlowSnapshots = trafficFlowSnapshots;
   routeDoc.trafficIncidents = routeIncidents;
   routeDoc.enrichmentSources = phase2Enrichment.matchedDatasets;
   routeDoc.alternativeComparison = alternativeComparison;

@@ -204,6 +204,13 @@
             "method": "GET",
             "url": "{{baseUrl}}/v11/navigation/benchmark"
           }
+        },
+        {
+          "name": "Run Phase 3.5 Multi-Baseline Stress Benchmark (Dev / Regression / Frozen Holdout)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/v11/navigation/benchmark?suite=phase35"
+          }
         }
       ]
     }

@@ -1,0 +1,30 @@
+# SpeedTwin V11 — Phase 3.5 Event-by-Event Warning Failure Root-Cause Analysis
+
+Generated from exact step-by-step trace inspection of immutable checkpoint `e18ba17` across all 10 Phase 3 scenarios (`A`–`J`).
+
+## 1. Summary of the `60%` (`3 / 5`) Kinematic Lead-Time Adequacy Result
+
+| Scenario | Hazard & Speed | Required Min Lead (Centre) | Actual First Warning (Centre / Entry) | Outcome | Failure Category | Root Cause |
+|---|---|---:|---:|---|---|---|
+| **A** | NH-332 Village Entrance (`66–68 km/h`, `entry=620m`, `centre=720m`) | `>= 200 m` | `300 m` centre / `200 m` entry (`step 2`) | **PASS** | — | Warned at `lookAhead=300m` floor (`predictiveLeadM` was actually only `160m` due to open-road `65 km/h` target!). |
+| **B** | NH-332 School Proximity (`62–64 km/h`, `entry=765m`, `centre=850m`) | `>= 220 m` | `230 m` centre / `145 m` entry (`step 2`) | **PASS (Borderline — Step 1 MISSED!)** | `BENCHMARK_ERROR` + `INSUFFICIENT_LOOKAHEAD` | **Step 1 (`430m`, `335m` before entry) jumped `230m` in `4s` (`207 km/h`) -> rejected by `>180 km/h` jump filter!** And even if accepted, `lookAheadUsedM` was `300m < 335m` entry distance, delaying warning until `145m` before school entry! |
+| **C** | SH-58 Sharp Curve (`66 km/h`, `entry=710m`, `centre=780m`) | `>= 200 m` | `360 m` centre / `290 m` entry (`step 1`) | **PASS** | — | Entry `290m <= 300m` lookahead floor. |
+| **D** | SH-58 Night + Rain Pedestrian Crossing (`60–62 km/h`, `4.2mm rain`, `entry=720m`, `centre=760m`) | `>= 250 m` | **`180 m` centre / `140 m` entry (`step 2`)** | **FAIL (LATE)** | **`INSUFFICIENT_LOOKAHEAD` + `GPS_SAMPLING_DELAY`** | **GENUINE SOFTWARE DEFECT!** At `step 1` (`360m`, `60 km/h`, night + rain), `activeSegment` had `benchmark = 65 km/h` (`v0=60 < vt=65`), so `computePredictiveSpeedTransition()` did NOT compute deceleration to the upcoming pedestrian crossing! It returned `predictiveLeadM = 182m` -> floor `300m < 360m` entry distance. With no intermediate GPS sample before `580m`, the crossing alert fired late at `140m` entry (`180m` centre < `250m` required). |
+| **E** | NH-332 High-Speed Junction (`88 km/h`, `entry=910m`, `centre=960m`) | `>= 300 m` | **`240 m` centre / `190 m` entry (`step 2`)** | **FAIL (LATE)** | **`INSUFFICIENT_LOOKAHEAD` + `BENCHMARK_ERROR`** | **TWO COMPOUNDED DEFECTS:** (1) `step 0->1` jumped `300m` in `4s` (`270 km/h`) triggering impossible-jump rejection -> `speed=null` -> `250m` qualitative fallback (`lookAhead=300m < 390m` entry). (2) Even at `step 0` (`88 km/h`), `predictiveLeadM` was only **`182 m`** because `activeSegment` had `benchmark=65 km/h` (`88->65` needs small decel) instead of computing full deceleration/caution horizon for the **upcoming** major junction (`+` GPS interval travel distance `v * dt` + voice/processing latency)! |
+
+## 2. Diagnostic of Remaining Scenarios (`F`–`J`, Non-Kinematic Checks)
+- **Scenario F (`LOW_GPS_ACCURACY`, ±82–95m):** Correctly returned `LOW_CONFIDENCE`, suppressed numeric advisory, emitted `MSG_LOW_GPS_QUALITY` data-quality warning.
+- **Scenario G (`PARALLEL_SERVICE_ROAD`):** Correctly returned `AMBIGUOUS` when `9–11m` from parallel service road; suppressed false snap & numeric advisory.
+- **Scenario H (`DEVIATION_REROUTE`):** Correctly detected 2 consecutive `OFF_ROUTE` fixes (`112m`, `128m`), incremented `routeVersion: 1 -> 2`, and cancelled superseded alerts.
+- **Scenario I (`MISSING_EVIDENCE`):** Correctly returned `CAUTION_ONLY`, `verifiedPostedLimitKmh: null`, `lightingStatus: 'LIGHTING_UNKNOWN'`, explicit `missingEvidence`.
+- **Scenario J (`COMBINED_CLUSTER`):** After Phase 3 audit fix (`BUG-P3-AUDIT-01b`), grouped all 3 hazards (`650m, 685m, 715m`) into `1` single alert (`MSG_GROUPED_HAZARDS`, `0` duplicates).
+
+## 3. Root-Cause Classification Summary
+
+| Root Cause Category | Software Defect vs Input/Benchmark | Impact Observed | Required Phase 3.5 Fix |
+|---|---|---|---|
+| **`INSUFFICIENT_LOOKAHEAD`** | **Genuine Software Defect** | Scenarios D & E (and borderline B) computed lookahead against the *current* open-highway segment's `65 km/h` benchmark instead of evaluating each **upcoming hazard's** deceleration/stop requirement, GPS sampling gap ($v_0 \cdot \Delta t_{\text{GPS}}$), and TTS/processing latency ($v_0 \cdot \Delta t_{\text{proc}}$). | Build **Phase 3.5 Adaptive Hazard Lookahead Engine** with per-hazard-category kinematic target/caution horizon, GPS interval compensation, and latency buffer stored in versioned config. |
+| **`GPS_SAMPLING_DELAY`** | **Genuine Software + Sensor Reality** | At `60–90 km/h` (`16.7–25 m/s`), a `3–5 s` GPS interval moves the vehicle `50–125 m` between fixes; static lookahead misses the optimal trigger window. | Incorporate observed/configured `gpsSamplingIntervalSec` and bounded latency compensation (`GPS_RELIABLE`, `GPS_DEGRADED`, `GPS_STALE`, `GPS_UNAVAILABLE`, `POSITION_UNCERTAIN`). |
+| **`BENCHMARK_ERROR`** | **Benchmark Fixture Defect** | Phase 3's 10-scenario fixture hardcoded `dtMs = 4000` over `230–300 m` hops (`207–270 km/h`), inadvertently tripping the `>180 km/h` teleport filter. | Preserve `e18ba17` baseline untouched for historical comparison AND build an independent, physically consistent **100+ journey / 10,000+ GPS fix / 200+ hazard encounter** simulation benchmark with frozen unseen holdout! |
+| **`STALE_OR_DISPLACED_TRAFFIC`** | **Genuine Software Defect (Section 10)** | A single midpoint TomTom flow snapshot was reused across `30+ km` and `60 min` without spatial radius or age expiry checks. | Build **Location-Aware & Time-Aware Traffic Freshness Policy** (`LIVE`, `CACHED_FRESH`, `CACHED_STALE`, `UNAVAILABLE`, `PROVIDER_ERROR`) suppressing distant (`>2.5 km`) or stale (`>15 min`) traffic observations. |
+| **`ROUTE_CACHE_VS_SESSION_EXPIRY`** | **Genuine Software Defect (Section 11)** | 20-minute `NavigationRoute.expiresAt` conflicted with active journeys lasting 30–240 minutes (e.g., Ambattur→Tiruvallur `59.2 min`). | Separate unused route-cache expiry (`20 min`) from active navigation session route validity (extends cleanly for active sessions up to `6 hours` / configurable, with safe refresh & restart recovery). |

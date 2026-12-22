@@ -68,6 +68,7 @@ const navigationRouteSchema = new mongoose.Schema(
     alternatives: [{ type: mongoose.Schema.Types.Mixed }],
     alternativeComparison: { type: mongoose.Schema.Types.Mixed, default: null },
     trafficFlowSnapshot: { type: mongoose.Schema.Types.Mixed, default: null },
+    trafficFlowSnapshots: [{ type: mongoose.Schema.Types.Mixed }],
     trafficIncidents: [{ type: mongoose.Schema.Types.Mixed }],
     enrichmentSources: [{ type: mongoose.Schema.Types.Mixed }],
     calculationLatencyMs: { type: Number, default: null },
@@ -82,6 +83,8 @@ const navigationRouteSchema = new mongoose.Schema(
     solarSnapshot: { type: mongoose.Schema.Types.Mixed, default: null },
     safetySummary: { type: mongoose.Schema.Types.Mixed, default: null },
     calculatedAt: { type: Date, default: Date.now },
+    // Phase 3.5: Unused route cache expires in 20m; active journey route validity persists 6h
+    cacheExpiresAt: { type: Date, default: () => new Date(Date.now() + 20 * 60 * 1000) },
     expiresAt: { type: Date, required: true }
   },
   { timestamps: true }
@@ -139,8 +142,10 @@ const navigationSessionSchema = new mongoose.Schema(
     lastRerouteAt: { type: Date, default: null },
     rerouteInProgress: { type: Boolean, default: false },
     startedAt: { type: Date, default: Date.now },
+    lastActivityAt: { type: Date, default: Date.now },
     pausedAt: { type: Date, default: null },
     endedAt: { type: Date, default: null },
+    inactivityTimeoutMinutes: { type: Number, default: 90 },
     expiresAt: { type: Date, default: () => new Date(Date.now() + 12 * 60 * 60 * 1000) }
   },
   { timestamps: true }

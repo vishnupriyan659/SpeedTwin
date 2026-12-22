@@ -1,21 +1,71 @@
 import { clamp, roundTo } from '../../../utils/stats.js';
 import { calculateStoppingSightDistance } from '../../v9/nightSightService.js';
-import { MATCH_STATUS } from './predictiveMapMatchingService.js';
+import { MATCH_STATUS, GPS_QUALITY_STATE } from './predictiveMapMatchingService.js';
+import { TRAFFIC_FRESHNESS_STATE } from './trafficFreshnessService.js';
 
 /**
- * SpeedTwin V11 — Phase 3:
- *  - Predictive Hazard Anticipation Engine (19 categories, route-relative distance & ETA)
- *  - Predictive Speed Transition Engine (Kinematic perception-reaction + deceleration + SSD)
- *  - Unified Explainable `driverGuidance` Response Builder (strict 6-category speed separation)
- *  - Alert Prioritisation & Fatigue Prevention Engine (cooldown, hysteresis, grouping, audit)
+ * SpeedTwin V11 — Phase 3.5:
+ *  - Versioned Adaptive Hazard Lookahead Engine (IRC:73-1980, IRC:67-2022, AASHTO Green Book 2018)
+ *  - Predictive Hazard Anticipation Engine (19 categories, per-hazard adaptive horizon, direction-aware)
+ *  - Multi-Hazard Prioritisation, Critical Precedence & Alert Fatigue Metrics
+ *  - Separate 7-Concept Safety Data Quality & Uncalibrated Heuristic Confidence Model
  *  - Bilingual English & Tamil Structured Voice Guidance Events
- *
- * SCIENTIFIC INTEGRITY GUARANTEES:
- *  - Zero hardcoded universal speed rules (e.g. never "school always = 30 km/h").
- *  - Never treats mapped proximity as proof of active crossing / physical hazard presence.
- *  - Never converts experimental safety benchmarks into legally enforceable speed limits.
- *  - Emits qualitative CAUTION_ONLY when evidence or GPS matching is insufficient.
  */
+
+export const ADAPTIVE_WARNING_CONFIG = {
+  configVersion: 'speedtwin-v11-phase35-adaptive-1.0.0',
+  references: [
+    'IRC:73-1980 (Geometric Design Standards for Rural Highways — Stopping Sight Distance & Reaction Time 2.5 s)',
+    'IRC:67-2022 (Code of Practice for Road Signs — Advance Warning Sign Placement)',
+    'AASHTO Policy on Geometric Design of Highways and Streets (2018 — Comfortable Deceleration & SSD)'
+  ],
+  reactionTimeSec: {
+    DAYTIME: 2.5,
+    TWILIGHT: 2.7,
+    NIGHTTIME: 2.7
+  },
+  processingAndVoiceLatencySec: 2.0,
+  gpsSamplingCoverageFactor: 0.75,
+  defaultGpsSamplingIntervalSec: 1.5,
+  comfortableDecelMs2: {
+    car: 1.8,
+    motorcycle: 1.7,
+    bus: 1.35,
+    truck: 1.25
+  },
+  wetDecelMultiplier: 0.78,
+  maxAdvanceWarningDistanceM: 750,
+  minAdvanceWarningDistanceM: 160,
+  maxAdvanceTimeToHazardSec: {
+    CRITICAL: 28,
+    HIGH: 25,
+    MEDIUM: 22,
+    INFO: 16
+  },
+  // Relative target speed fractions used ONLY for advance-warning deceleration distance computation
+  // (NEVER emitted to drivers as legal speed limits or hardcoded speed rules!)
+  hazardDecelProfile: {
+    RAILWAY_CROSSING: { mode: 'FULL_STOP_SSD', extraBufferM: 55, tier: 'CRITICAL' },
+    ROAD_CLOSURE: { mode: 'FULL_STOP_SSD', extraBufferM: 60, tier: 'CRITICAL' },
+    PEDESTRIAN_CROSSING: { mode: 'FULL_STOP_SSD', extraBufferM: 45, tier: 'HIGH' },
+    SCHOOL_CROSSING: { mode: 'FULL_STOP_SSD', extraBufferM: 50, tier: 'CRITICAL' },
+    VERIFIED_SPEED_LIMIT_TRANSITION: { mode: 'TARGET_LIMIT_DECEL', extraBufferM: 40, tier: 'CRITICAL' },
+    SCHOOL_PROXIMITY: { mode: 'RELATIVE_REDUCTION', speedRetentionRatio: 0.55, extraBufferM: 45, tier: 'HIGH' },
+    HOSPITAL_ENTRANCE: { mode: 'RELATIVE_REDUCTION', speedRetentionRatio: 0.60, extraBufferM: 40, tier: 'HIGH' },
+    SHARP_CURVE_CANDIDATE: { mode: 'RELATIVE_REDUCTION', speedRetentionRatio: 0.55, extraBufferM: 45, tier: 'HIGH' },
+    MAJOR_JUNCTION: { mode: 'RELATIVE_REDUCTION', speedRetentionRatio: 0.50, extraBufferM: 50, tier: 'HIGH' },
+    ROADWORKS: { mode: 'RELATIVE_REDUCTION', speedRetentionRatio: 0.50, extraBufferM: 50, tier: 'HIGH' },
+    REPORTED_TRAFFIC_INCIDENT: { mode: 'RELATIVE_REDUCTION', speedRetentionRatio: 0.50, extraBufferM: 50, tier: 'HIGH' },
+    ROUNDABOUT: { mode: 'RELATIVE_REDUCTION', speedRetentionRatio: 0.55, extraBufferM: 40, tier: 'MEDIUM' },
+    VILLAGE_ENTRANCE: { mode: 'RELATIVE_REDUCTION', speedRetentionRatio: 0.60, extraBufferM: 45, tier: 'MEDIUM' },
+    RESIDENTIAL_AREA: { mode: 'RELATIVE_REDUCTION', speedRetentionRatio: 0.65, extraBufferM: 35, tier: 'MEDIUM' },
+    SPEED_BREAKER: { mode: 'RELATIVE_REDUCTION', speedRetentionRatio: 0.50, extraBufferM: 35, tier: 'MEDIUM' },
+    NARROW_ROAD: { mode: 'RELATIVE_REDUCTION', speedRetentionRatio: 0.65, extraBufferM: 35, tier: 'MEDIUM' },
+    BRIDGE: { mode: 'RELATIVE_REDUCTION', speedRetentionRatio: 0.70, extraBufferM: 30, tier: 'MEDIUM' },
+    BUS_STOP: { mode: 'RELATIVE_REDUCTION', speedRetentionRatio: 0.70, extraBufferM: 25, tier: 'INFO' },
+    POOR_VISIBILITY_CONDITION: { mode: 'FULL_STOP_SSD', extraBufferM: 40, tier: 'HIGH' }
+  }
+};
 
 export const HAZARD_PROVENANCE = {
   MAPPED_HAZARD: 'MAPPED_HAZARD',
@@ -188,40 +238,46 @@ const WARNING_CATEGORY_PRIORITY = {
 };
 
 /**
- * Predicts required advance warning lead distance using documented transportation engineering
- * kinematics (IRC:73 / AASHTO perception-reaction + comfortable deceleration + SSD).
- *
- * Uses NO hardcoded universal speed values (e.g., never forces school = 30 km/h).
+ * Phase 3.5 Adaptive Hazard Lookahead & Kinematic Transition Calculator.
+ * Explicitly separates:
+ *  - perceptionReactionDistanceM (v0 * t_r)
+ *  - decelerationDistanceM (comfortable deceleration or full-stop braking)
+ *  - stoppingSightDistanceM (IRC:73 / AASHTO level or verified-gradient SSD)
+ *  - availableSightDistanceM (null unless independently surveyed — never equated to atmospheric visibility!)
+ *  - gpsSamplingCompensationM (0.75 * v0 * dt_gps)
+ *  - processingLatencyDistanceM (v0 * t_proc)
+ *  - recommendedAdvanceWarningM (capped by upper distance AND upper time-to-hazard to avoid premature spam)
  */
 export function computePredictiveSpeedTransition({
   currentSpeedKmh = null,
   targetReferenceSpeedKmh = null,
   targetReferenceSource = null,
+  hazardCategory = null,
   vehicleCategory = 'car',
   surfaceCondition = 'DRY_ASPHALT',
   verifiedGradientPct = null,
+  verifiedAvailableSightDistanceM = null,
   gpsAccuracyMetres = 12,
+  gpsSamplingIntervalSec = ADAPTIVE_WARNING_CONFIG.defaultGpsSamplingIntervalSec,
+  processingLatencySec = ADAPTIVE_WARNING_CONFIG.processingAndVoiceLatencySec,
   daylightCondition = 'DAYTIME',
-  weather = null
+  weather = null,
+  config = ADAPTIVE_WARNING_CONFIG
 } = {}) {
+  const cfg = { ...ADAPTIVE_WARNING_CONFIG, ...(config || {}) };
   const vKmh = currentSpeedKmh != null && Number.isFinite(Number(currentSpeedKmh)) ? Number(currentSpeedKmh) : null;
   const vTarget = targetReferenceSpeedKmh != null && Number.isFinite(Number(targetReferenceSpeedKmh)) ? Number(targetReferenceSpeedKmh) : null;
 
-  // Vehicle-adjusted comfortable deceleration rate (m/s^2) — conservative for buses & trucks
-  const baseComfDecelByVehicle = {
-    car: 1.8,
-    motorcycle: 1.7,
-    bus: 1.35,
-    truck: 1.25
-  };
   const vehKey = String(vehicleCategory || 'car').toLowerCase();
-  const wetFactor = surfaceCondition === 'WET_ASPHALT' || weather?.rainMm > 0.3 ? 0.78 : 1.0;
-  const comfDecelMs2 = roundTo((baseComfDecelByVehicle[vehKey] || 1.8) * wetFactor, 2);
-  const reactionTimeSec = daylightCondition === 'NIGHTTIME' || daylightCondition === 'TWILIGHT' ? 2.7 : 2.5;
+  const wetFactor = surfaceCondition === 'WET_ASPHALT' || weather?.rainMm > 0.3 ? cfg.wetDecelMultiplier : 1.0;
+  const comfDecelMs2 = roundTo((cfg.comfortableDecelMs2[vehKey] || 1.8) * wetFactor, 2);
+  const reactionTimeSec = cfg.reactionTimeSec[daylightCondition] ?? 2.5;
+  const dtGps = clamp(Number(gpsSamplingIntervalSec) || cfg.defaultGpsSamplingIntervalSec, 0.5, 10.0);
+  const tProc = clamp(Number(processingLatencySec) || cfg.processingAndVoiceLatencySec, 0, 5.0);
 
-  // Fallback qualitative preview look-ahead when speed is unavailable
   if (vKmh == null || vKmh < 5) {
     return {
+      configVersion: cfg.configVersion,
       calculationMethod: 'QUALITATIVE_MIN_PREVIEW_SPEED_UNAVAILABLE',
       numericTransitionComputed: false,
       recommendedAdvanceWarningM: 250,
@@ -229,11 +285,16 @@ export function computePredictiveSpeedTransition({
       perceptionReactionDistanceM: null,
       decelerationDistanceM: null,
       stoppingSightDistanceM: null,
+      availableSightDistanceM: verifiedAvailableSightDistanceM ?? null,
+      gpsSamplingCompensationM: 0,
+      processingLatencyDistanceM: 0,
       gpsUncertaintyBufferM: Math.round(clamp((Number(gpsAccuracyMetres) || 15) * 1.5, 15, 80)),
       speedDeltaKmh: null,
       assumptions: {
         reactionTimeSec,
         comfortableDecelMs2: comfDecelMs2,
+        gpsSamplingIntervalSec: dtGps,
+        processingLatencySec: tProc,
         vehicleCategory: vehKey,
         surfaceCondition,
         verifiedGradientPct: verifiedGradientPct ?? null,
@@ -247,7 +308,6 @@ export function computePredictiveSpeedTransition({
   const v0 = vKmh / 3.6;
   const reactionM = roundTo(v0 * reactionTimeSec, 1);
 
-  // Stopping sight distance (IRC:73 / AASHTO level or verified-gradient formula)
   const ssd = calculateStoppingSightDistance({
     speedKmh: vKmh,
     reactionTimeSec,
@@ -260,27 +320,70 @@ export function computePredictiveSpeedTransition({
     ssdAdjustedM = roundTo(reactionM + (v0 * v0) / (2 * 9.81 * gTerm), 1);
   }
 
+  const canonicalCat = hazardCategory ? canonicaliseHazardCategory(hazardCategory) : null;
+  const profile = (canonicalCat && cfg.hazardDecelProfile[canonicalCat]) || {
+    mode: 'RELATIVE_REDUCTION',
+    speedRetentionRatio: 0.60,
+    extraBufferM: 35,
+    tier: 'MEDIUM'
+  };
+
+  // Compute physical deceleration distance based on hazard profile OR explicit verified lower target speed
   let decelM = 0;
   let speedDeltaKmh = null;
-  if (vTarget != null && vKmh > vTarget) {
+  let decelBasis = 'COMFORTABLE_DECELERATION';
+
+  if (profile.mode === 'FULL_STOP_SSD') {
+    // Stop-capable hazard (pedestrian crossing, railway crossing, road closure): comfortable deceleration to rest
+    decelM = roundTo((v0 * v0) / (2 * comfDecelMs2), 1);
+    decelBasis = 'FULL_STOP_COMFORTABLE_DECELERATION';
+    speedDeltaKmh = roundTo(vKmh, 1);
+  } else if (vTarget != null && vKmh > vTarget) {
     const vt = vTarget / 3.6;
-    decelM = roundTo((v0 * v0 - vt * vt) / (2 * comfDecelMs2), 1);
+    const explicitDecelM = (v0 * v0 - vt * vt) / (2 * comfDecelMs2);
+    // If hazard category requires stronger relative caution than the open-road segment benchmark, honour the conservative need
+    const relVt = v0 * (profile.speedRetentionRatio ?? 0.6);
+    const relDecelM = (v0 * v0 - relVt * relVt) / (2 * comfDecelMs2);
+    decelM = roundTo(profile.mode === 'TARGET_LIMIT_DECEL' ? explicitDecelM : Math.max(explicitDecelM, relDecelM), 1);
     speedDeltaKmh = roundTo(vKmh - vTarget, 1);
   } else {
-    // No verified lower speed target -> use SSD as conservative caution horizon
-    decelM = roundTo(ssd.brakingDistanceM, 1);
+    // Open highway where current speed <= open-road benchmark, OR missing speed reference:
+    // use relative speed-reduction deceleration for the upcoming hazard class (NO hardcoded universal km/h rule!)
+    const relVt = v0 * (profile.speedRetentionRatio ?? 0.6);
+    const relDecelM = (v0 * v0 - relVt * relVt) / (2 * comfDecelMs2);
+    decelM = roundTo(Math.max(ssd.brakingDistanceM, relDecelM), 1);
+    decelBasis = 'HAZARD_CLASS_RELATIVE_DECELERATION';
   }
 
-  const gpsBufferM = Math.round(clamp((Number(gpsAccuracyMetres) || 15) * 1.5, 20, 90));
+  const gpsSamplingCompensationM = roundTo(cfg.gpsSamplingCoverageFactor * v0 * dtGps, 1);
+  const processingLatencyDistanceM = roundTo(v0 * tProc, 1);
+  const gpsBufferM = Math.round(clamp((Number(gpsAccuracyMetres) || 15) * 1.5, 18, 90));
   const nightWeatherMarginM =
-    daylightCondition === 'NIGHTTIME' || weather?.fogIndicator || weather?.rainMm > 0.5 ? 60 : 25;
-  const recommendedAdvanceWarningM = Math.round(
-    clamp(reactionM + decelM + gpsBufferM + nightWeatherMarginM, 160, 750)
-  );
+    daylightCondition === 'NIGHTTIME' || weather?.fogIndicator || weather?.rainMm > 0.5 ? 55 : 20;
+  const hazardExtraM = profile.extraBufferM ?? 30;
+
+  const rawAdvanceM =
+    reactionM +
+    decelM +
+    gpsSamplingCompensationM +
+    processingLatencyDistanceM +
+    gpsBufferM +
+    nightWeatherMarginM +
+    hazardExtraM;
+
+  // Cap by upper time-to-hazard to prevent excessively early / premature alerts
+  const maxTimeSec = cfg.maxAdvanceTimeToHazardSec[profile.tier] ?? 22;
+  const maxTimeDistM = Math.round(v0 * maxTimeSec);
+  const effectiveUpperM = Math.max(cfg.minAdvanceWarningDistanceM, Math.min(cfg.maxAdvanceWarningDistanceM, maxTimeDistM));
+
+  const recommendedAdvanceWarningM = Math.round(clamp(rawAdvanceM, cfg.minAdvanceWarningDistanceM, effectiveUpperM));
   const estimatedLeadTimeSec = roundTo(recommendedAdvanceWarningM / Math.max(1, v0), 1);
 
   return {
-    calculationMethod: 'IRC73_AASHTO_KINEMATIC_PERCEPTION_REACTION_DECELERATION',
+    configVersion: cfg.configVersion,
+    calculationMethod: 'IRC73_AASHTO_ADAPTIVE_KINEMATIC_LATENCY_COMPENSATED',
+    decelBasis,
+    hazardCategory: canonicalCat,
     numericTransitionComputed: vTarget != null,
     targetReferenceSpeedKmh: vTarget,
     targetReferenceSource: targetReferenceSource || null,
@@ -289,15 +392,21 @@ export function computePredictiveSpeedTransition({
     perceptionReactionDistanceM: reactionM,
     decelerationDistanceM: decelM,
     stoppingSightDistanceM: ssdAdjustedM,
+    availableSightDistanceM: verifiedAvailableSightDistanceM ?? null,
     exceedsLowBeamHeadlightReach65m: ssdAdjustedM > 65,
+    gpsSamplingCompensationM,
+    processingLatencyDistanceM,
     gpsUncertaintyBufferM: gpsBufferM,
     nightWeatherMarginM,
+    hazardClassBufferM: hazardExtraM,
     speedDeltaKmh,
     assumptions: {
       currentSpeedKmh: vKmh,
       reactionTimeSec,
       comfortableDecelMs2: comfDecelMs2,
       frictionCoefficient: ssd.assumptions.frictionCoefficient,
+      gpsSamplingIntervalSec: dtGps,
+      processingLatencySec: tProc,
       vehicleCategory: vehKey,
       surfaceCondition: wetFactor < 1 ? 'WET_ASPHALT' : surfaceCondition,
       verifiedGradientPct: verifiedGradientPct ?? null,
@@ -305,21 +414,27 @@ export function computePredictiveSpeedTransition({
     },
     validationStatus: 'EXPERIMENTAL_ENGINEERING_ESTIMATE_UNVALIDATED',
     reason:
-      speedDeltaKmh != null && speedDeltaKmh > 0
-        ? `At ${vKmh} km/h approaching ${vTarget} km/h reference (${targetReferenceSource || 'model benchmark'}), kinematic transition requires ${reactionM}m reaction + ${decelM}m comfortable deceleration + ${gpsBufferM + nightWeatherMarginM}m buffer = ${recommendedAdvanceWarningM}m (~${estimatedLeadTimeSec}s).`
-        : `At ${vKmh} km/h, kinematic stopping-sight preview horizon is ${recommendedAdvanceWarningM}m (SSD ${ssdAdjustedM}m, ~${estimatedLeadTimeSec}s).`
+      `At ${vKmh} km/h (${vehKey}, ${wetFactor < 1 ? 'wet' : 'dry'}, ${daylightCondition}, Δt_GPS=${dtGps}s), adaptive advance warning requires ${reactionM}m reaction + ${decelM}m deceleration + ${gpsSamplingCompensationM}m sampling + ${processingLatencyDistanceM}m latency + ${gpsBufferM + nightWeatherMarginM + hazardExtraM}m safety margins -> ${recommendedAdvanceWarningM}m (~${estimatedLeadTimeSec}s).`
   };
 }
 
 /**
  * Anticipates upcoming route-relative hazards strictly ahead of the vehicle's matched chainage.
- * Excludes passed hazards, opposite carriageways, and unverified far-lateral parallel features.
+ * Phase 3.5: Computes per-hazard-category adaptive advance warning distance when
+ * `useAdaptivePerHazardLookahead: true` (preventing open-road benchmarks from hiding hazards!).
  */
 export function anticipateUpcomingRouteHazards({
   hazards = [],
   distanceAlongRouteM = 0,
   currentSpeedKmh = null,
-  lookAheadMetres = 500,
+  lookAheadMetres = null,
+  useAdaptivePerHazardLookahead = true,
+  vehicleCategory = 'car',
+  surfaceCondition = 'DRY_ASPHALT',
+  gpsAccuracyMetres = 12,
+  gpsSamplingIntervalSec = ADAPTIVE_WARNING_CONFIG.defaultGpsSamplingIntervalSec,
+  daylightCondition = 'DAYTIME',
+  weather = null,
   travelDirection = 'FORWARD',
   isSimulatedRoute = false
 }) {
@@ -332,19 +447,44 @@ export function anticipateUpcomingRouteHazards({
   const results = [];
 
   for (const raw of hazards || []) {
+    // Direction filter: strictly ignore opposite-carriageway hazards
+    if (raw.relevantDirection === 'OPPOSITE' || raw.direction === 'OPPOSITE') continue;
+
     const category = canonicaliseHazardCategory(raw.hazardType || raw.category);
     const entryM = Number(raw.entryDistanceM ?? raw.distanceAlongRouteM ?? 0);
     const exitM = Number(raw.exitDistanceM ?? entryM + 40);
 
-    // Passed-hazard suppression (strictly ignore hazards already behind vehicle exit boundary)
+    // Passed-hazard suppression
     if (exitM < curM - 10) continue;
 
-    // Parallel-road / far-offset filtering (>130m off route except settlements)
+    // Parallel-road / far-offset filtering
     const latM = Number(raw.lateralOffsetM ?? 0);
     if (latM > 130 && category !== 'VILLAGE_ENTRANCE' && category !== 'RESIDENTIAL_AREA') continue;
 
     const distAheadM = Math.max(0, Math.round(entryM - curM));
-    if (distAheadM > lookAheadMetres) continue;
+
+    // Per-hazard adaptive horizon vs explicit global lookAheadMetres
+    let effectiveHorizonM = lookAheadMetres != null ? Number(lookAheadMetres) : 450;
+    let hazardKinematics = null;
+    if (useAdaptivePerHazardLookahead) {
+      hazardKinematics = computePredictiveSpeedTransition({
+        currentSpeedKmh,
+        targetReferenceSpeedKmh: raw.targetSpeedLimitKmh ?? null,
+        targetReferenceSource: raw.targetSpeedLimitKmh != null ? 'VERIFIED_POSTED_SPEED_LIMIT' : null,
+        hazardCategory: category,
+        vehicleCategory,
+        surfaceCondition,
+        gpsAccuracyMetres,
+        gpsSamplingIntervalSec,
+        daylightCondition,
+        weather
+      });
+      effectiveHorizonM = lookAheadMetres != null
+        ? Math.max(Number(lookAheadMetres), hazardKinematics.recommendedAdvanceWarningM)
+        : hazardKinematics.recommendedAdvanceWarningM;
+    }
+
+    if (distAheadM > effectiveHorizonM) continue;
 
     const etaSec = vMs != null ? roundTo(distAheadM / vMs, 1) : null;
     const verificationStatus = isSimulatedRoute
@@ -360,11 +500,12 @@ export function anticipateUpcomingRouteHazards({
                 ? HAZARD_PROVENANCE.FIELD_VERIFIED_HAZARD
                 : HAZARD_PROVENANCE.MAPPED_HAZARD);
 
-    const severity = raw.severity || (['SCHOOL_PROXIMITY', 'SCHOOL_CROSSING', 'ROAD_CLOSURE', 'RAILWAY_CROSSING'].includes(category) ? 'HIGH' : 'MEDIUM');
+    const isCriticalCategory = ['RAILWAY_CROSSING', 'ROAD_CLOSURE', 'VERIFIED_SPEED_LIMIT_TRANSITION', 'SCHOOL_CROSSING'].includes(category);
+    const severity = raw.severity || (isCriticalCategory || ['SCHOOL_PROXIMITY', 'HOSPITAL_ENTRANCE'].includes(category) ? 'HIGH' : 'MEDIUM');
     const recommendedWarningCategory =
-      category === 'VERIFIED_SPEED_LIMIT_TRANSITION'
+      category === 'VERIFIED_SPEED_LIMIT_TRANSITION' || isCriticalCategory
         ? 'VERIFIED_REGULATORY_REMINDER'
-        : distAheadM <= 220 || severity === 'HIGH'
+        : distAheadM <= 240 || severity === 'HIGH'
           ? 'APPROACHING_HAZARD'
           : severity === 'INFO'
             ? 'INFORMATIONAL'
@@ -383,10 +524,12 @@ export function anticipateUpcomingRouteHazards({
       hazardId: raw.hazardId || `HZ-${category}-${Math.round(entryM)}`,
       hazardCategory: category,
       hazardType: raw.hazardType || category,
+      isCriticalHazard: isCriticalCategory,
       name: raw.name || category.replace(/_/g, ' '),
       distanceAlongRouteM: Math.round(entryM),
       distanceAheadM: distAheadM,
       distanceAheadAlongRouteM: distAheadM,
+      adaptiveHorizonM: effectiveHorizonM,
       estimatedTimeAheadSec: etaSec,
       relevantDirection: 'FORWARD',
       entryDistanceM: Math.round(entryM),
@@ -402,7 +545,7 @@ export function anticipateUpcomingRouteHazards({
       reasonForWarning:
         raw.accessConnectivityStatus === 'SEPARATE_ROAD_ACCESS_UNCERTAIN'
           ? `Mapped ${category.toLowerCase().replace(/_/g, ' ')} located ${latM}m off road centreline; direct highway frontage unverified (proximity caution only).`
-          : `${raw.titleEn || category.replace(/_/g, ' ')} located ${distAheadM}m ahead along route (${verificationStatus}).`,
+          : `${raw.titleEn || category.replace(/_/g, ' ')} located ${distAheadM}m ahead along route (${verificationStatus}, adaptive horizon ${effectiveHorizonM}m).`,
       coordinates: raw.coordinates || null
     });
   }
@@ -503,9 +646,15 @@ export function evaluatePrioritisedAlertsAndVoice({
         continue;
       }
       const prevGroup = groups[groups.length - 1];
+      // Critical hazards (railway, road closure, verified speed-limit transition, school crossing)
+      // must NEVER be hidden behind a lower-priority group!
+      const isCrit = Boolean(hz.isCriticalHazard || hz.recommendedWarningCategory === 'VERIFIED_REGULATORY_REMINDER');
+      const prevHasCrit = Boolean(prevGroup?.items?.some((x) => x.isCriticalHazard || x.recommendedWarningCategory === 'VERIFIED_REGULATORY_REMINDER'));
       // Single-linkage clustering within groupingWindowM (capped at 2*groupingWindowM total span)
       if (
         prevGroup &&
+        !isCrit &&
+        !prevHasCrit &&
         Math.abs(hz.distanceAheadM - prevGroup.lastDistM) <= groupingWindowM &&
         Math.abs(hz.distanceAheadM - prevGroup.anchorDistM) <= groupingWindowM * 2
       ) {
@@ -894,6 +1043,144 @@ export function buildUnifiedDriverGuidance({
         : mode,
     cautionMessage: messageEn,
     cautionMessageTa: messageTa,
-    doesNotGuaranteeSafeDriving: true
+    doesNotGuaranteeSafeDriving: true,
+    // Phase 3.5 Separate 7-Concept Safety Data Quality & Uncalibrated Heuristic Confidence Profile
+    safetyDataQualityProfile: buildSafetyDataQualityProfile({
+      matchResult,
+      nearestHazard: nearestHz,
+      liveTraffic,
+      verifiedPostedLimitKmh,
+      mappedSpeedLimitKmh,
+      activeSegment,
+      mode
+    })
+  };
+}
+
+/**
+ * Phase 3.5 Section 12: Strictly separates the 7 independent safety data quality concepts
+ * and explicitly labels heuristic confidence scores as UNCALIBRATED_HEURISTIC (never calibrated probabilities).
+ */
+export function buildSafetyDataQualityProfile({
+  matchResult = null,
+  nearestHazard = null,
+  liveTraffic = null,
+  verifiedPostedLimitKmh = null,
+  mappedSpeedLimitKmh = null,
+  activeSegment = null,
+  mode = 'CAUTION_ONLY'
+} = {}) {
+  const gpsState =
+    matchResult?.gpsQualityState ||
+    (matchResult?.matchStatus === MATCH_STATUS.GPS_UNAVAILABLE
+      ? GPS_QUALITY_STATE.GPS_UNAVAILABLE
+      : matchResult?.matchStatus === MATCH_STATUS.STALE_LOCATION
+        ? GPS_QUALITY_STATE.GPS_STALE
+        : matchResult?.matchStatus === MATCH_STATUS.LOW_CONFIDENCE || matchResult?.matchStatus === MATCH_STATUS.AMBIGUOUS
+          ? GPS_QUALITY_STATE.POSITION_UNCERTAIN
+          : GPS_QUALITY_STATE.GPS_RELIABLE);
+
+  const trafficState =
+    liveTraffic?.freshnessState ||
+    (liveTraffic?.available ? TRAFFIC_FRESHNESS_STATE.LIVE : TRAFFIC_FRESHNESS_STATE.UNAVAILABLE);
+
+  const speedLimitVerification =
+    verifiedPostedLimitKmh != null
+      ? 'VERIFIED_AUTHORITATIVE_OR_FIELD'
+      : mappedSpeedLimitKmh != null
+        ? 'OSM_UNVERIFIED_TAG_ONLY'
+        : 'UNKNOWN_UNVERIFIED';
+
+  const overallGuidanceEligibility =
+    matchResult?.matchStatus !== MATCH_STATUS.MATCHED
+      ? 'GUIDANCE_SUPPRESSED'
+      : mode === 'VERIFIED_POSTED_LIMIT'
+        ? 'FULL_VERIFIED_GUIDANCE'
+        : mode.startsWith('EXPERIMENTAL_BENCHMARK')
+          ? 'EXPERIMENTAL_GUIDANCE_WITH_CAVEATS'
+          : 'QUALITATIVE_CAUTION_ONLY';
+
+  return {
+    profileVersion: 'speedtwin-v11-phase35-dataquality-1.0.0',
+    roadMatchingConfidence: {
+      score: matchResult?.confidence ?? null,
+      type: 'UNCALIBRATED_HEURISTIC',
+      matchStatus: matchResult?.matchStatus || MATCH_STATUS.GPS_UNAVAILABLE,
+      formula: '0.48*exp(-(d/sigma)^1.7) + 0.22*headingScore + 0.30*transitionScore',
+      limitation: 'Heuristic continuity score — not an empirically calibrated probability.'
+    },
+    hazardEvidenceReliability: {
+      provenance: nearestHazard?.verificationStatus || 'NO_UPCOMING_HAZARD',
+      source: nearestHazard?.dataSource || null,
+      heuristicScore: nearestHazard?.confidence ?? null
+    },
+    trafficFreshness: {
+      state: trafficState,
+      ageSeconds: liveTraffic?.ageSeconds ?? null,
+      distanceFromProbeM: liveTraffic?.distanceFromProbeM ?? null,
+      suppressedReason: liveTraffic?.suppressedReason || null
+    },
+    speedLimitVerification: {
+      status: speedLimitVerification,
+      verifiedLimitKmh: verifiedPostedLimitKmh,
+      osmUnverifiedLimitKmh: mappedSpeedLimitKmh
+    },
+    predictionUncertainty: {
+      class: activeSegment?.uncertaintyLevel || activeSegment?.modules?.speedIntelligence?.uncertaintyAssessment?.confidenceClass || 'UNASSESSED',
+      evidenceCompleteness: activeSegment?.evidenceCompleteness ?? null
+    },
+    gpsAccuracy: {
+      state: gpsState,
+      accuracyMetres: matchResult?.diagnostics?.accuracyMetres ?? null,
+      samplingIntervalSec: matchResult?.gpsSamplingIntervalSec ?? null,
+      latencyCompensatedM: matchResult?.latencyCompensatedM ?? 0
+    },
+    overallGuidanceEligibility
+  };
+}
+
+/**
+ * Computes objective driver alert fatigue metrics across a journey timeline (Section 9).
+ */
+export function computeAlertFatigueMetrics(timeline = [], { totalDistanceKm = 1, totalDurationMin = 1 } = {}) {
+  const distKm = Math.max(0.1, Number(totalDistanceKm) || 1);
+  const durMin = Math.max(0.1, Number(totalDurationMin) || 1);
+  let totalEmitted = 0;
+  let duplicateAlerts = 0;
+  let repeatedMessages = 0;
+  let criticalWarningsSuppressed = 0;
+  const seenAlertIds = new Set();
+  let lastMsgId = null;
+
+  for (const step of timeline || []) {
+    const emitted = step.emittedAlerts || step.activeVoiceAlerts || [];
+    const voices = step.voiceGuidanceEvents || [];
+    const decisions = step.alertDecisions || [];
+
+    for (const a of emitted) {
+      totalEmitted += 1;
+      if (seenAlertIds.has(a.alertId)) duplicateAlerts += 1;
+      seenAlertIds.add(a.alertId);
+    }
+    for (const v of voices) {
+      if (lastMsgId && v.messageId === lastMsgId) repeatedMessages += 1;
+      lastMsgId = v.messageId;
+    }
+    for (const d of decisions) {
+      if (d.action === 'SUPPRESSED' && (String(d.alertId).includes('RAILWAY') || String(d.alertId).includes('CLOSURE') || String(d.alertId).includes('VSL'))) {
+        if (!String(d.reason || '').startsWith('COOLDOWN_ACTIVE')) {
+          criticalWarningsSuppressed += 1;
+        }
+      }
+    }
+  }
+
+  return {
+    totalAlertsEmitted: totalEmitted,
+    alertsPerKm: roundTo(totalEmitted / distKm, 2),
+    alertsPerMinute: roundTo(totalEmitted / durMin, 2),
+    duplicateAlertCount: duplicateAlerts,
+    repeatedMessageCount: repeatedMessages,
+    criticalWarningsSuppressed
   };
 }

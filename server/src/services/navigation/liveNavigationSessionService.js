@@ -12,6 +12,7 @@ import {
   evaluatePrioritisedAlertsAndVoice,
   buildUnifiedDriverGuidance
 } from '../v11/navigation/predictiveHazardAndGuidanceService.js';
+import { evaluateLocationAwareTraffic } from '../v11/navigation/trafficFreshnessService.js';
 import { roundTo } from '../../utils/stats.js';
 
 /**
@@ -255,6 +256,8 @@ export async function processNavigationGpsUpdate({
   longitude = null,
   timestamp = null,
   timestampIso = null,
+  receivedAtMs = null,
+  nowMs = null,
   accuracyMetres = null,
   horizontalAccuracyM = null,
   speedMs = null,
@@ -269,15 +272,16 @@ export async function processNavigationGpsUpdate({
   overrideWeather = null
 }) {
   assertDatabaseReady();
+  const evalNowMs = nowMs != null && Number.isFinite(Number(nowMs)) ? Number(nowMs) : Date.now();
   const session = await NavigationSession.findOne({ sessionCode, anonymousSessionId });
   if (!session) {
     const err = new Error('Navigation session not found for this caller session.');
     err.statusCode = 404;
     throw err;
   }
-  if (session.expiresAt && new Date(session.expiresAt).getTime() < Date.now()) {
+  if (session.expiresAt && new Date(session.expiresAt).getTime() < evalNowMs) {
     session.status = 'ENDED';
-    session.endedAt = new Date();
+    session.endedAt = new Date(evalNowMs);
     await session.save().catch(() => {});
     const err = new Error('Navigation session has expired. Start a new navigation session.');
     err.statusCode = 410;
@@ -289,6 +293,7 @@ export async function processNavigationGpsUpdate({
     throw err;
   }
 
+  // Active journeys reload route cleanly even after backend restarts or >20m unused cache expiry!
   const route = await getCachedNavigationRoute(session.routeId);
   if (!route) {
     const err = new Error('Associated NavigationRoute expired or missing.');
@@ -296,18 +301,19 @@ export async function processNavigationGpsUpdate({
     throw err;
   }
 
-  const rawTs = timestamp ?? timestampIso ?? Date.now();
+  const rawTs = timestamp ?? timestampIso ?? evalNowMs;
   const tsMs = typeof rawTs === 'number' ? rawTs : new Date(rawTs).getTime();
   const acc = accuracyMetres ?? horizontalAccuracyM ?? null;
   const isReplay = session.mode !== 'LIVE_GPS_MODE';
 
-  // 1. Robust HMM/Continuity Real-Time Map Matching (ZERO external calls!)
+  // 1. Strengthened HMM/Continuity Real-Time Map Matching with Bounded Latency Compensation (ZERO external calls!)
   const matchResult = matchGpsUpdateToRoute({
     latitude,
     longitude,
     accuracyMetres: acc,
     timestampMs: tsMs,
-    nowMs: isReplay ? null : Date.now(),
+    receivedAtMs,
+    nowMs: isReplay ? null : evalNowMs,
     speedKmh,
     speedMs,
     headingDeg,
@@ -395,7 +401,7 @@ export async function processNavigationGpsUpdate({
       });
   const weather = overrideWeather || route.weatherSnapshot || { available: false, conditionLabel: 'UNAVAILABLE' };
 
-  // 8. Predictive Kinematic Speed Transition Engine
+  // 8. Phase 3.5 Adaptive Kinematic Speed Transition Engine (with GPS interval & latency compensation)
   const upcomingRefLimit =
     upcomingSegment?.modules?.speedIntelligence?.categories?.verifiedLegalPostedSpeedLimit?.valueKmh ?? null;
   const upcomingRefBench =
@@ -412,17 +418,25 @@ export async function processNavigationGpsUpdate({
     vehicleCategory: session.vehicleCategory,
     surfaceCondition: weather?.rainMm > 0.3 ? 'WET_ASPHALT' : 'DRY_ASPHALT',
     gpsAccuracyMetres: acc ?? 15,
+    gpsSamplingIntervalSec: matchResult.gpsSamplingIntervalSec ?? 1.5,
     daylightCondition: solar.actualCondition,
     weather
   });
   const lookAheadM = Math.max(300, speedTransition.recommendedAdvanceWarningM || 450);
 
-  // 9. Predictive Route-Relative Hazard Anticipation
+  // 9. Phase 3.5 Per-Hazard Adaptive Route-Relative Hazard Anticipation
   const upcomingHazards = anticipateUpcomingRouteHazards({
     hazards: route.hazards || [],
     distanceAlongRouteM: distAlongRouteM,
     currentSpeedKmh: matchResult.computedSpeedKmh,
     lookAheadMetres: lookAheadM,
+    useAdaptivePerHazardLookahead: true,
+    vehicleCategory: session.vehicleCategory,
+    surfaceCondition: weather?.rainMm > 0.3 ? 'WET_ASPHALT' : 'DRY_ASPHALT',
+    gpsAccuracyMetres: acc ?? 15,
+    gpsSamplingIntervalSec: matchResult.gpsSamplingIntervalSec ?? 1.5,
+    daylightCondition: solar.actualCondition,
+    weather,
     travelDirection: matchResult.travelDirection || 'FORWARD',
     isSimulatedRoute: session.journeySourceType === 'SIMULATED_JOURNEY'
   });
@@ -443,13 +457,23 @@ export async function processNavigationGpsUpdate({
     cooldownMs: ALERT_COOLDOWN_MS
   });
 
-  // 11. Unified Explainable Driver Guidance (strict 6-category speed separation + cached live traffic snapshot)
+  // 10b. Phase 3.5 Location-Aware & Time-Aware Traffic Freshness Gate (never displays stale or wrong-road traffic!)
+  const locationAwareTraffic = evaluateLocationAwareTraffic({
+    trafficSnapshots: route.trafficFlowSnapshots || [],
+    singleFallbackSnapshot: route.trafficFlowSnapshot || null,
+    currentCoordinate: matchResult.snappedCoordinate || (latitude != null && longitude != null ? [Number(longitude), Number(latitude)] : null),
+    currentRoadName: activeSegment?.roadName || matchResult.matchedRoad || null,
+    currentHeadingDeg: matchResult.headingDeg ?? null,
+    nowMs: evalNowMs
+  });
+
+  // 11. Unified Explainable Driver Guidance (strict 6-category speed separation + fresh location-aware traffic)
   const driverGuidance = buildUnifiedDriverGuidance({
     matchResult,
     activeSegment,
     upcomingHazards,
     speedTransition,
-    liveTraffic: route.trafficFlowSnapshot || null,
+    liveTraffic: locationAwareTraffic,
     daylightCondition: solar.actualCondition,
     weather
   });
@@ -489,10 +513,13 @@ export async function processNavigationGpsUpdate({
       matchedSegmentIndex: activeSegIdx,
       matchedSegmentCode: activeSegment?.segmentCode || null,
       matchedRoad: matchResult.matchedRoad,
+      gpsSamplingIntervalSec: matchResult.gpsSamplingIntervalSec,
+      gpsQualityState: matchResult.gpsQualityState,
       headingDeg: matchResult.headingDeg ?? null,
       travelDirection: matchResult.travelDirection
     };
   }
+  session.lastActivityAt = new Date(evalNowMs);
 
   if (session.persistHistoryConsented && latitude != null && longitude != null) {
     session.consentedHistory.push({
@@ -541,7 +568,11 @@ export async function processNavigationGpsUpdate({
     matchConfidence: matchResult.confidence,
     matchReason: matchResult.reason,
     matchDiagnostics: matchResult.diagnostics,
+    gpsQualityState: matchResult.gpsQualityState,
     gpsQualityStatus: matchResult.gpsQualityStatus,
+    gpsSamplingIntervalSec: matchResult.gpsSamplingIntervalSec,
+    latencyCompensatedM: matchResult.latencyCompensatedM,
+    trafficFreshness: locationAwareTraffic,
     isStationary: matchResult.isStationary,
     wrongDirectionDetected: matchResult.wrongDirectionDetected,
     currentVehicleSpeed: {
