@@ -8,11 +8,24 @@ import {
 import { analyseNavigationRouteSafety } from '../services/navigation/routeSafetyAnalysisService.js';
 import {
   startNavigationSession,
+  getNavigationSessionState,
+  pauseNavigationSession,
+  resumeNavigationSession,
+  completeNavigationSession,
+  stopNavigationSession,
+  deleteNavigationSession,
   processNavigationGpsUpdate,
   rerouteNavigationSession,
   stepNavigationReplay,
+  getRouteSafetyProfile,
+  getRouteUpcomingHazards,
   buildOfflineRouteSafetyPack
 } from '../services/navigation/liveNavigationSessionService.js';
+import {
+  buildAllPhase3DemoScenarios,
+  runDeterministicScenarioReplay,
+  runNavigationScientificBenchmark
+} from '../services/v11/navigation/navigationReplayAndBenchmarkService.js';
 
 export async function geocodeController(req, res, next) {
   try {
@@ -81,9 +94,35 @@ export async function getNavigationRouteController(req, res, next) {
 export async function analyseRouteSafetyController(req, res, next) {
   try {
     const route = await analyseNavigationRouteSafety(req.params.routeId, {
-      skipOverpass: req.query.skipOverpass === 'true'
+      skipOverpass: req.query.skipOverpass === 'true',
+      skipWeather: req.query.skipWeather === 'true',
+      skipIncidents: req.query.skipIncidents === 'true'
     });
     res.json({ success: true, route });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function getRouteSafetyProfileController(req, res, next) {
+  try {
+    const profile = await getRouteSafetyProfile(req.params.routeId);
+    res.json({ success: true, ...profile });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function getRouteUpcomingHazardsController(req, res, next) {
+  try {
+    const data = await getRouteUpcomingHazards(req.params.routeId, {
+      distanceAlongRouteM: req.query.distanceAlongRouteM,
+      latitude: req.query.lat ?? req.query.latitude,
+      longitude: req.query.lng ?? req.query.longitude,
+      lookAheadM: req.query.lookAheadM,
+      currentSpeedKmh: req.query.speedKmh
+    });
+    res.json({ success: true, ...data });
   } catch (err) {
     next(err);
   }
@@ -106,9 +145,90 @@ export async function startNavigationSessionController(req, res, next) {
       anonymousSessionId: anonId,
       mode: req.body?.mode || 'LIVE_GPS_MODE',
       vehicleCategory: req.body?.vehicleCategory || 'car',
-      consentGranted: req.body?.consentGranted === true
+      preferredLanguage: req.body?.preferredLanguage || 'en-IN',
+      consentGranted: req.body?.consentGranted === true,
+      persistHistoryConsented: req.body?.persistHistoryConsented === true
     });
     res.status(201).json({ success: true, ...data });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function getNavigationSessionController(req, res, next) {
+  try {
+    const anonId = req.headers['x-speedtwin-session'] || req.query?.anonymousSessionId || 'anon-driver';
+    const data = await getNavigationSessionState({
+      sessionCode: req.params.sessionCode,
+      anonymousSessionId: anonId,
+      includeHistory: req.query.includeHistory === 'true'
+    });
+    res.json({ success: true, ...data });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function pauseNavigationSessionController(req, res, next) {
+  try {
+    const anonId = req.headers['x-speedtwin-session'] || req.body?.anonymousSessionId || 'anon-driver';
+    const data = await pauseNavigationSession({
+      sessionCode: req.params.sessionCode,
+      anonymousSessionId: anonId
+    });
+    res.json({ success: true, ...data });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function resumeNavigationSessionController(req, res, next) {
+  try {
+    const anonId = req.headers['x-speedtwin-session'] || req.body?.anonymousSessionId || 'anon-driver';
+    const data = await resumeNavigationSession({
+      sessionCode: req.params.sessionCode,
+      anonymousSessionId: anonId
+    });
+    res.json({ success: true, ...data });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function completeNavigationSessionController(req, res, next) {
+  try {
+    const anonId = req.headers['x-speedtwin-session'] || req.body?.anonymousSessionId || 'anon-driver';
+    const data = await completeNavigationSession({
+      sessionCode: req.params.sessionCode,
+      anonymousSessionId: anonId
+    });
+    res.json({ success: true, ...data });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function stopNavigationSessionController(req, res, next) {
+  try {
+    const anonId = req.headers['x-speedtwin-session'] || req.body?.anonymousSessionId || 'anon-driver';
+    const data = await stopNavigationSession({
+      sessionCode: req.params.sessionCode,
+      anonymousSessionId: anonId
+    });
+    res.json({ success: true, ...data });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function deleteNavigationSessionController(req, res, next) {
+  try {
+    const anonId = req.headers['x-speedtwin-session'] || req.query?.anonymousSessionId || 'anon-driver';
+    const data = await deleteNavigationSession({
+      sessionCode: req.params.sessionCode,
+      anonymousSessionId: anonId
+    });
+    res.json({ success: true, ...data });
   } catch (err) {
     next(err);
   }
@@ -135,7 +255,9 @@ export async function rerouteNavigationSessionController(req, res, next) {
       sessionCode: req.params.sessionCode,
       anonymousSessionId: anonId,
       latitude: req.body?.latitude,
-      longitude: req.body?.longitude
+      longitude: req.body?.longitude,
+      forceReroute: req.body?.forceReroute === true,
+      skipOverpass: req.body?.skipOverpass === true
     });
     res.json({ success: true, ...data });
   } catch (err) {
@@ -150,7 +272,8 @@ export async function replayNavigationStepController(req, res, next) {
       sessionCode: req.params.sessionCode,
       anonymousSessionId: anonId,
       stepMeters: req.body?.stepMeters ?? 500,
-      simulatedSpeedKmh: req.body?.simulatedSpeedKmh ?? 54
+      simulatedSpeedKmh: req.body?.simulatedSpeedKmh ?? 54,
+      preferredLanguage: req.body?.preferredLanguage || null
     });
     res.json({ success: true, ...data });
   } catch (err) {
@@ -168,6 +291,74 @@ export async function endNavigationSessionController(req, res, next) {
     ).lean();
     if (!doc) return res.status(404).json({ success: false, error: 'Navigation session not found.' });
     res.json({ success: true, session: doc });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function listNavigationDemoScenariosController(req, res, next) {
+  try {
+    const scenarios = buildAllPhase3DemoScenarios();
+    const code = req.query.scenario ? String(req.query.scenario).toUpperCase() : null;
+    const lang = req.query.lang || 'en-IN';
+
+    if (code) {
+      const target = scenarios.find((s) => s.code === code || s.scenarioId === req.query.scenario);
+      if (!target) return res.status(404).json({ success: false, error: `Demo scenario "${code}" not found (valid: A-J).` });
+      const replay = runDeterministicScenarioReplay(target, { action: 'play', language: lang });
+      return res.json({ success: true, replay });
+    }
+
+    res.json({
+      success: true,
+      journeySourceType: 'SIMULATED_JOURNEY',
+      isEmpiricalEligible: false,
+      totalScenarios: scenarios.length,
+      scenarios: scenarios.map((s) => ({
+        code: s.code,
+        scenarioId: s.scenarioId,
+        title: s.title,
+        corridor: s.corridor,
+        description: s.description,
+        totalSteps: s.trace.length,
+        hazardsCount: s.bundle.hazards.length,
+        journeySourceType: s.journeySourceType,
+        isEmpiricalEligible: s.isEmpiricalEligible
+      }))
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function controlNavigationDemoReplayController(req, res, next) {
+  try {
+    const { scenarioId, code, action = 'play', seekStepIndex = null, seekDistanceM = null, speedMultiplier = 1, language = 'en-IN' } = req.body || {};
+    const scenarios = buildAllPhase3DemoScenarios();
+    const target = scenarios.find(
+      (s) => (code && s.code === String(code).toUpperCase()) || (scenarioId && s.scenarioId === scenarioId)
+    );
+    if (!target) {
+      return res.status(404).json({ success: false, error: 'Requested demo scenario not found (provide code A-J or scenarioId).' });
+    }
+    const replay = runDeterministicScenarioReplay(target, {
+      action,
+      seekStepIndex,
+      seekDistanceM,
+      speedMultiplier,
+      language
+    });
+    res.json({ success: true, replay });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function getNavigationBenchmarkController(req, res, next) {
+  try {
+    const lang = req.query.lang || 'en-IN';
+    const benchmark = runNavigationScientificBenchmark({ language: lang });
+    res.json({ success: true, benchmark });
   } catch (err) {
     next(err);
   }

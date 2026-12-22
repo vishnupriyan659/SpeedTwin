@@ -144,12 +144,23 @@ import {
   calculateRouteController,
   getNavigationRouteController,
   analyseRouteSafetyController,
+  getRouteSafetyProfileController,
+  getRouteUpcomingHazardsController,
   getOfflineRoutePackController,
   startNavigationSessionController,
+  getNavigationSessionController,
+  pauseNavigationSessionController,
+  resumeNavigationSessionController,
+  completeNavigationSessionController,
+  stopNavigationSessionController,
+  deleteNavigationSessionController,
   updateNavigationPositionController,
   rerouteNavigationSessionController,
   replayNavigationStepController,
-  endNavigationSessionController
+  endNavigationSessionController,
+  listNavigationDemoScenariosController,
+  controlNavigationDemoReplayController,
+  getNavigationBenchmarkController
 } from '../controllers/navigationController.js';
 import {
   listRoadDesignAssessmentsController,
@@ -420,19 +431,29 @@ router.post('/auth/login', loginUserController);
 router.get('/auth/me', getCurrentUserController);
 router.post('/auth/logout', logoutUserController);
 
-// Phases 1-3 — Destination-Based Navigation, Dynamic Route Safety Analysis & Live Drive Sessions
+// Phases 1-3 & V11 Phase 3 — Destination-Based Predictive Navigation, Dynamic Route Safety & Live Sessions
 router.get('/nav/geocode', geocodeController);
 router.get('/nav/autocomplete', autocompleteController);
 router.get('/nav/reverse', reverseGeocodeController);
 router.post('/nav/routes', calculateRouteController);
 router.get('/nav/routes/:routeId', getNavigationRouteController);
 router.post('/nav/routes/:routeId/analyse', analyseRouteSafetyController);
+router.get('/nav/routes/:routeId/safety-profile', getRouteSafetyProfileController);
+router.get('/nav/routes/:routeId/upcoming-hazards', getRouteUpcomingHazardsController);
 router.get('/nav/routes/:routeId/offline-pack', getOfflineRoutePackController);
+router.post('/nav/sessions', startNavigationSessionController);
 router.post('/nav/sessions/start', startNavigationSessionController);
+router.get('/nav/sessions/:sessionCode', getNavigationSessionController);
+router.post('/nav/sessions/:sessionCode/location', updateNavigationPositionController);
 router.post('/nav/sessions/:sessionCode/update', updateNavigationPositionController);
+router.post('/nav/sessions/:sessionCode/pause', pauseNavigationSessionController);
+router.post('/nav/sessions/:sessionCode/resume', resumeNavigationSessionController);
 router.post('/nav/sessions/:sessionCode/reroute', rerouteNavigationSessionController);
 router.post('/nav/sessions/:sessionCode/replay-step', replayNavigationStepController);
+router.post('/nav/sessions/:sessionCode/complete', completeNavigationSessionController);
+router.post('/nav/sessions/:sessionCode/stop', stopNavigationSessionController);
 router.post('/nav/sessions/:sessionCode/end', endNavigationSessionController);
+router.delete('/nav/sessions/:sessionCode', deleteNavigationSessionController);
 
 // Phases 4-7 — RoadAudit Persistence/Elevation, SpeedGuard Heatmap, SignAudit Conflicts, NightSight Comparison
 router.get('/v9/roadaudit/assessments', listRoadDesignAssessmentsController);
@@ -504,5 +525,10 @@ router.get('/v11/phase2/field/cit-template.csv', downloadCitStudentCsvTemplateCo
 router.post('/v11/phase2/field/offline-sync', syncOfflineFieldQueueController);
 router.get('/v11/phase2/experiments', getPhase2ExperimentsController);
 router.get('/v11/phase2/academic-demo', getPhase2AcademicDemoController);
+
+// SpeedTwin V11 Phase 3 — Predictive Navigation Benchmarks & Deterministic Demo Scenarios
+router.get('/v11/navigation/demo-scenarios', listNavigationDemoScenariosController);
+router.post('/v11/navigation/demo-scenarios/replay', controlNavigationDemoReplayController);
+router.get('/v11/navigation/benchmark', getNavigationBenchmarkController);
 
 export default router;
