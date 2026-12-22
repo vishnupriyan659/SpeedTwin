@@ -22,10 +22,10 @@ describe('SpeedTwin V11 Phase 0 — Stability Audit Regression Suite', () => {
     await disconnectDatabase();
   });
 
-  it('BUG-P0-01: /api/health dynamically counts 151 routes, reports fallback honestly, and never leaks connection URIs or raw error strings', async () => {
+  it('BUG-P0-01: /api/health dynamically counts 162 routes, reports fallback honestly, and never leaks connection URIs or raw error strings', async () => {
     const res = await request(app).get('/api/health');
     expect(res.status).toBe(200);
-    expect(res.body.services.registeredEndpointsCount).toBe(151);
+    expect(res.body.services.registeredEndpointsCount).toBe(162);
     expect(res.body.database.mode).toBe('embedded_mongodb_server');
     expect(res.body.database.cloudPrimaryConnected).toBe(false);
     expect(res.body.database.isFallbackDatabase).toBe(true);

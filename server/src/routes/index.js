@@ -195,6 +195,19 @@ import {
   evaluateV11ValidationController,
   exportV11ValidationController
 } from '../controllers/v11ValidationController.js';
+import {
+  getPhase2DatasetRegistryController,
+  importPhase2DatasetController,
+  rollbackPhase2DatasetImportController,
+  getPhase2EnrichmentCoverageController,
+  getPhase2CrashIntelligenceController,
+  getPhase2HistoricalWeatherController,
+  getPhase2InspectionPlannerController,
+  downloadCitStudentCsvTemplateController,
+  syncOfflineFieldQueueController,
+  getPhase2ExperimentsController,
+  getPhase2AcademicDemoController
+} from '../controllers/v11Phase2Controller.js';
 
 const router = Router();
 
@@ -478,5 +491,18 @@ router.patch('/v11/validation/observations/:id/review', requireReviewerRole, rev
 router.post('/v11/validation/import', requireReviewerRole, uploadMiddleware.single('file'), importV11ObservationsController);
 router.post('/v11/validation/evaluate', requireReviewerRole, evaluateV11ValidationController);
 router.get('/v11/validation/export', exportV11ValidationController);
+
+// SpeedTwin V11 Phase 2 — Real-World Dataset Registry, Enrichment, Crashes, Weather, Inspection Planner & Experiments
+router.get('/v11/phase2/datasets', getPhase2DatasetRegistryController);
+router.post('/v11/phase2/datasets/import', requireReviewerRole, importPhase2DatasetController);
+router.post('/v11/phase2/datasets/rollback/:importToken', requireReviewerRole, rollbackPhase2DatasetImportController);
+router.get('/v11/phase2/enrichment/coverage', getPhase2EnrichmentCoverageController);
+router.get('/v11/phase2/crashes/intelligence', getPhase2CrashIntelligenceController);
+router.get('/v11/phase2/weather/historical', getPhase2HistoricalWeatherController);
+router.get('/v11/phase2/inspection-planner', getPhase2InspectionPlannerController);
+router.get('/v11/phase2/field/cit-template.csv', downloadCitStudentCsvTemplateController);
+router.post('/v11/phase2/field/offline-sync', syncOfflineFieldQueueController);
+router.get('/v11/phase2/experiments', getPhase2ExperimentsController);
+router.get('/v11/phase2/academic-demo', getPhase2AcademicDemoController);
 
 export default router;

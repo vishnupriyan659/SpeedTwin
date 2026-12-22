@@ -66,3 +66,4 @@ export {
   AdaptiveModelCandidate
 } from './v10/SelfLearningModels.js';
 export { ScientificEvidenceObservation } from './v11/ScientificEvidenceObservation.js';
+export { DatasetRegistryRecord } from './v11/DatasetRegistryRecord.js';

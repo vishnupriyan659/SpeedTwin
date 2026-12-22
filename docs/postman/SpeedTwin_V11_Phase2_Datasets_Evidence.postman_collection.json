@@ -1,0 +1,80 @@
+{
+  "info": {
+    "name": "SpeedTwin V11 Phase 2 — Real-World Datasets, Enrichment, Planner & Experiments",
+    "description": "Postman collection for all 11 SpeedTwin V11 Phase 2 API endpoints covering dataset registry, dry-run/rollback imports, 182-segment rural enrichment, crash intelligence, ERA5 weather, field inspection planner, CIT student template, offline mobile sync, 8 scientific experiments, and academic demo mode. Zero hardcoded secrets.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Real-World Dataset Registry & SHA-256 Integrity",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v11/phase2/datasets" }
+    },
+    {
+      "name": "2. Safe Dataset Import (Dry-Run Mode — Reviewer JWT)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{authToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"datasetId\": \"DS-OSM-V06-ENRICH-NH332\",\n  \"dryRun\": true,\n  \"records\": [\n    {\n      \"domain\": \"ROAD_AUDIT\",\n      \"observationType\": \"ROAD_GEOMETRY_SURVEY\",\n      \"corridorCode\": \"NH-332\",\n      \"stableSegmentCode\": \"NH332K-S001\",\n      \"latitude\": 11.9292,\n      \"longitude\": 79.5418,\n      \"observedAt\": \"2026-12-20T10:00:00Z\",\n      \"measurementValue\": 7.2,\n      \"measurementUnit\": \"m\",\n      \"evidenceCategory\": \"UNVERIFIED_FIELD_OBSERVATION\"\n    }\n  ]\n}"
+        },
+        "url": "{{baseUrl}}/api/v11/phase2/datasets/import"
+      }
+    },
+    {
+      "name": "3. Rollback Dataset Import by Token (Reviewer JWT)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+        "url": "{{baseUrl}}/api/v11/phase2/datasets/rollback/{{importToken}}"
+      }
+    },
+    {
+      "name": "4. Rural Road Evidence Enrichment Coverage (182 Segments)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v11/phase2/enrichment/coverage" }
+    },
+    {
+      "name": "5. Historical Crash Intelligence & MoRTH TN Context",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v11/phase2/crashes/intelligence" }
+    },
+    {
+      "name": "6. Historical Open-Meteo ERA5 Weather & Night Checklist",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v11/phase2/weather/historical" }
+    },
+    {
+      "name": "7a. Field Inspection Prioritisation Planner (JSON)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v11/phase2/inspection-planner?budgetMinutes=240&maxSites=25" }
+    },
+    {
+      "name": "7b. Field Inspection Itinerary Download (CSV)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v11/phase2/inspection-planner?format=csv" }
+    },
+    {
+      "name": "8. Download CIT Kundrathur Student Field CSV Template",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v11/phase2/field/cit-template.csv" }
+    },
+    {
+      "name": "9. Mobile Offline Field Observation Queue Sync",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"deviceQueueId\": \"mobile-student-01\",\n  \"pilotScope\": \"CIT_KUNDRATHUR_STUDENT_PILOT\",\n  \"observations\": [\n    {\n      \"clientLocalId\": \"local-cit-001\",\n      \"domain\": \"ROAD_AUDIT\",\n      \"observationType\": \"SCHOOL_ZONE_VERIFICATION\",\n      \"corridorCode\": \"CIT-KUNDRATHUR\",\n      \"latitude\": 12.9715,\n      \"longitude\": 80.0431,\n      \"observedAt\": \"2026-12-20T11:00:00Z\",\n      \"measurementValue\": 1,\n      \"measurementUnit\": \"count\",\n      \"consentGranted\": true\n    }\n  ]\n}"
+        },
+        "url": "{{baseUrl}}/api/v11/phase2/field/offline-sync"
+      }
+    },
+    {
+      "name": "10. Run All 8 Reproducible Scientific Experiments",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v11/phase2/experiments?seed=2027" }
+    },
+    {
+      "name": "11. Self-Contained Academic Demonstration Mode",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v11/phase2/academic-demo" }
+    }
+  ]
+}
