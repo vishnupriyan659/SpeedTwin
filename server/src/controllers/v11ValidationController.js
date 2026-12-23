@@ -246,8 +246,11 @@ export async function listV11ObservationsController(req, res, next) {
 
 export async function createV11ObservationController(req, res, next) {
   try {
-    const actor = req.authUser?.name || req.body?.actor || 'Field Collector';
-    const result = await createScientificObservation(req.body || {}, { actor });
+    const actor = req.user?.name || req.user?.email || req.actorName || req.body?.actor || 'Field Collector';
+    const result = await createScientificObservation(
+      { ...(req.body || {}), ownerUserId: req.user?.id || req.user?.email || req.body?.ownerUserId || null },
+      { actor }
+    );
     if (!result.accepted) {
       const status = result.errors?.includes('DUPLICATE_OBSERVATION') ? 409 : 400;
       return res.status(status).json({
@@ -268,7 +271,7 @@ export async function createV11ObservationController(req, res, next) {
 
 export async function reviewV11ObservationController(req, res, next) {
   try {
-    const reviewerIdentity = req.authUser?.name || req.body?.reviewerIdentity || 'Authorised Safety Reviewer';
+    const reviewerIdentity = req.user?.name || req.user?.email || req.actorName || req.body?.reviewerIdentity || 'Authorised Safety Reviewer';
     const updated = await reviewScientificObservation(req.params.id, {
       decision: req.body?.decision,
       reviewerIdentity,
@@ -285,7 +288,7 @@ export async function reviewV11ObservationController(req, res, next) {
 
 export async function importV11ObservationsController(req, res, next) {
   try {
-    const actor = req.authUser?.name || req.body?.actor || 'Field Data Importer';
+    const actor = req.user?.name || req.user?.email || req.actorName || req.body?.actor || 'Field Data Importer';
     let csvText = req.body?.csvText || '';
     if (req.file?.buffer) {
       csvText = req.file.buffer.toString('utf8');
@@ -312,7 +315,7 @@ export async function evaluateV11ValidationController(req, res, next) {
   try {
     const parsed = parseCorridorId(req, res);
     if (!parsed.ok) return;
-    const actor = req.authUser?.name || req.body?.actor || 'Safety Research Engineer';
+    const actor = req.user?.name || req.user?.email || req.actorName || req.body?.actor || 'Safety Research Engineer';
     const result = await triggerV11ValidationEvaluationRun({
       corridorId: parsed.corridorId,
       seed: parseSeed(req),

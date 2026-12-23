@@ -1,0 +1,545 @@
+{
+  "ablation": {
+    "ablationVersion": "speedtwin-v11-phase5-ablation-1.0.0",
+    "resultCategory": "CONTROLLED_BENCHMARK_RESULTS",
+    "isEmpiricalFieldValidation": false,
+    "seed": 2027,
+    "datasetVersion": "tn-rural-corridors-osm-2026-12+phase35-stress-sim",
+    "sampleSegmentIdsPreview": [
+      "NH332K-S001",
+      "SH58CH-S001",
+      "NH332K-S002",
+      "SH58CH-S002",
+      "NH332K-S003",
+      "SH58CH-S003",
+      "NH332K-S004",
+      "SH58CH-S004",
+      "NH332K-S005",
+      "SH58CH-S005",
+      "NH332K-S006",
+      "SH58CH-S006",
+      "NH332K-S007",
+      "SH58CH-S007",
+      "NH332K-S008",
+      "SH58CH-S008",
+      "NH332K-S009",
+      "SH58CH-S009",
+      "NH332K-S010",
+      "SH58CH-S010"
+    ],
+    "totalRuntimeMs": 133640.6,
+    "configurations": [
+      {
+        "configuration": "1_ROAD_CATEGORY_ONLY",
+        "enabledFeatures": {
+          "roadCategory": true,
+          "geometry": false,
+          "ruralPoi": false,
+          "weather": false,
+          "observedTraffic": false,
+          "uncertaintyGate": true
+        },
+        "evaluatedSegmentsCount": 182,
+        "meanPriorityScore": 11.16,
+        "decisionDistribution": {
+          "PRIORITY_REVIEW": 0,
+          "VERIFY_FIRST": 105,
+          "MONITOR": 77,
+          "CANNOT_ASSESS": 0
+        },
+        "processingTimeMs": 47.6
+      },
+      {
+        "configuration": "2_ROAD_CATEGORY_AND_GEOMETRY",
+        "enabledFeatures": {
+          "roadCategory": true,
+          "geometry": true,
+          "ruralPoi": false,
+          "weather": false,
+          "observedTraffic": false,
+          "uncertaintyGate": true
+        },
+        "evaluatedSegmentsCount": 182,
+        "meanPriorityScore": 11.57,
+        "decisionDistribution": {
+          "PRIORITY_REVIEW": 0,
+          "VERIFY_FIRST": 105,
+          "MONITOR": 77,
+          "CANNOT_ASSESS": 0
+        },
+        "processingTimeMs": 35.62
+      },
+      {
+        "configuration": "3_GEOMETRY_AND_RURAL_POIS",
+        "enabledFeatures": {
+          "roadCategory": true,
+          "geometry": true,
+          "ruralPoi": true,
+          "weather": false,
+          "observedTraffic": false,
+          "uncertaintyGate": true
+        },
+        "evaluatedSegmentsCount": 182,
+        "meanPriorityScore": 12.21,
+        "decisionDistribution": {
+          "PRIORITY_REVIEW": 0,
+          "VERIFY_FIRST": 105,
+          "MONITOR": 77,
+          "CANNOT_ASSESS": 0
+        },
+        "processingTimeMs": 34.93
+      },
+      {
+        "configuration": "4_GEOMETRY_POIS_AND_WEATHER",
+        "enabledFeatures": {
+          "roadCategory": true,
+          "geometry": true,
+          "ruralPoi": true,
+          "weather": true,
+          "observedTraffic": false,
+          "uncertaintyGate": true
+        },
+        "evaluatedSegmentsCount": 182,
+        "meanPriorityScore": 12.21,
+        "decisionDistribution": {
+          "PRIORITY_REVIEW": 0,
+          "VERIFY_FIRST": 105,
+          "MONITOR": 77,
+          "CANNOT_ASSESS": 0
+        },
+        "processingTimeMs": 32.97
+      },
+      {
+        "configuration": "5_GEOMETRY_RURAL_CONTEXT_AND_TRAFFIC",
+        "enabledFeatures": {
+          "roadCategory": true,
+          "geometry": true,
+          "ruralPoi": true,
+          "weather": true,
+          "observedTraffic": true,
+          "uncertaintyGate": true
+        },
+        "evaluatedSegmentsCount": 182,
+        "meanPriorityScore": 12.21,
+        "decisionDistribution": {
+          "PRIORITY_REVIEW": 0,
+          "VERIFY_FIRST": 105,
+          "MONITOR": 77,
+          "CANNOT_ASSESS": 0
+        },
+        "processingTimeMs": 28.71
+      },
+      {
+        "configuration": "6_COMPLETE_SPEEDTWIN_MODEL",
+        "enabledFeatures": {
+          "roadCategory": true,
+          "geometry": true,
+          "ruralPoi": true,
+          "weather": true,
+          "observedTraffic": true,
+          "uncertaintyGate": true
+        },
+        "evaluatedSegmentsCount": 182,
+        "meanPriorityScore": 12.21,
+        "decisionDistribution": {
+          "PRIORITY_REVIEW": 0,
+          "VERIFY_FIRST": 105,
+          "MONITOR": 77,
+          "CANNOT_ASSESS": 0
+        },
+        "processingTimeMs": 75.71
+      },
+      {
+        "configuration": "7_COMPLETE_MODEL_WITHOUT_UNCERTAINTY_GATE",
+        "enabledFeatures": {
+          "roadCategory": true,
+          "geometry": true,
+          "ruralPoi": true,
+          "weather": true,
+          "observedTraffic": true,
+          "uncertaintyGate": false
+        },
+        "evaluatedSegmentsCount": 182,
+        "meanPriorityScore": 12.21,
+        "decisionDistribution": {
+          "PRIORITY_REVIEW": 0,
+          "VERIFY_FIRST": 2,
+          "MONITOR": 180,
+          "CANNOT_ASSESS": 0
+        },
+        "processingTimeMs": 16.64
+      },
+      {
+        "configuration": "8_WITHOUT_ADAPTIVE_PREDICTIVE_WARNING_PHASE3_LEGACY",
+        "enabledFeatures": {
+          "adaptivePerHazardLookahead": false,
+          "gpsIntervalCompensation": false
+        },
+        "eligibleHazards": 95,
+        "warningLeadTimeAdequacyRate": 0.9895,
+        "adequacyClusterBootstrap95CI": [
+          0.9681,
+          1
+        ],
+        "lateWarningRate": 0.0105,
+        "alertsPerKm": 0.76,
+        "medianLatencyMs": 0.04
+      },
+      {
+        "configuration": "9_FIXED_DISTANCE_WARNING_BASELINES_100M_150M_200M",
+        "enabledFeatures": {
+          "fixedDistanceOnly": true,
+          "directionAwareFiltering": false
+        },
+        "eligibleHazards": 95,
+        "fixed150mMeasured": {
+          "warningLeadTimeAdequacyRate": 0.4737,
+          "adequacyClusterBootstrap95CI": [
+            0.3401,
+            0.6154
+          ],
+          "lateWarningRate": 0.5263,
+          "falseWarningsOppositeCarriageway": 94,
+          "medianLatencyMs": 0.005
+        },
+        "fixed100mReferenceRate": 0.2937,
+        "fixed200mReferenceRate": 0.559,
+        "timeToHazard12sMeasured": {
+          "warningLeadTimeAdequacyRate": 0.9789,
+          "lateWarningRate": 0.0211,
+          "falseWarningsOppositeCarriageway": 132
+        },
+        "proposedAdaptiveMeasured": {
+          "warningLeadTimeAdequacyRate": 1,
+          "adequacyClusterBootstrap95CI": [
+            1,
+            1
+          ],
+          "lateWarningRate": 0,
+          "falseWarningsOppositeCarriageway": 0,
+          "alertsPerKm": 0.75,
+          "medianLatencyMs": 1.585
+        }
+      },
+      {
+        "configuration": "10_ONLINE_VS_OFFLINE_NAVIGATION_PARITY",
+        "enabledFeatures": {
+          "offlineIndexedDbEngine": true,
+          "zeroTileVectorFallback": true
+        },
+        "comparableFixes": 40,
+        "exactMatchParityPct": 100,
+        "offlineMedianLatencyMs": 0.532,
+        "offlineP95LatencyMs": 2.198,
+        "expectedOfflineDifferences": [
+          "Live traffic speeds strictly marked UNAVAILABLE offline",
+          "Live third-party incidents excluded from offline packages",
+          "Current weather suppressed as UNAVAILABLE once forecast TTL (>3h) expires",
+          "Offline route deviation halts obsolete guidance and prompts online rerouting (no fabricated offline route)"
+        ]
+      }
+    ],
+    "negativeOrNuancedResults": [
+      {
+        "finding": "Observed traffic ablation (Config 5 vs Config 4) shows minimal score shift on un-instrumented rural segments because live TomTom rural flow coverage is sparse and independent speed observations are not yet collected.",
+        "honestExplanation": "Adding a traffic feature cannot improve accuracy where empirical rural traffic observations are absent."
+      },
+      {
+        "finding": "Simpler fixed-150m baseline has lower raw CPU latency per fix (~0.01 ms vs ~0.58 ms) and zero imminent re-alerts, at the cost of a substantially higher late warning rate and opposite-carriageway false warnings.",
+        "honestExplanation": "Latency and alert-count tradeoffs are reported transparently alongside lead-time adequacy."
+      },
+      {
+        "finding": "Removing uncertainty gating (Config 7 vs Config 6) converts unverified segments into direct MONITOR/PRIORITY_REVIEW calls, inflating apparent decisiveness while masking missing road-width/lighting evidence.",
+        "honestExplanation": "Uncertainty gating increases VERIFY_FIRST counts on sparse rural roads (e.g., SH-58) precisely to prevent overconfident recommendations."
+      }
+    ],
+    "limitations": [
+      "Screening ablations (Configs 1-7) evaluate structural sensitivity on genuine OSM NH-332 & SH-58 segments; empirical predictive accuracy still requires physical ground-truth field observations.",
+      "Navigation ablations (Configs 8-10) execute on deterministic simulated stress journeys and are NOT physical Tamil Nadu highway trials."
+    ]
+  },
+  "dashboard": {
+    "generatedAt": "2026-12-22T17:31:20.401Z",
+    "phase": "V11_PHASE_5_REAL_WORLD_VALIDATION",
+    "noFakeOverallAccuracyNotice": "No composite \"overall accuracy %\" is computed because averaging unrelated metrics across speed, geometry, signage, visibility, and navigation is scientifically invalid.",
+    "counts": {
+      "totalIndependentExperiments": 0,
+      "totalGenuineFieldJourneys": 0,
+      "totalSimulatedExperiments": 0,
+      "totalFieldObservations": 0,
+      "totalVerifiedFieldObservations": 0,
+      "totalSimulatedOrDemoObservations": 0,
+      "independentLocationsCount": 0,
+      "independentFieldHazardEncounters": 0,
+      "corridorsTracked": 2
+    },
+    "separatedEvidenceBuckets": {
+      "REAL_FIELD_RESULTS": {
+        "speedPrediction": {
+          "resultCategory": "REAL_FIELD_RESULTS",
+          "evaluationStatus": "REQUIRES_FIELD_OBSERVATIONS",
+          "sampleSize": 0,
+          "independentJourneys": 0,
+          "excludedObservations": 0,
+          "exclusionReasons": {},
+          "v85EvaluationEligible": false,
+          "v85EligibilityNote": "A single journey cannot represent traffic operating speed distribution; V85 requires independently sampled free-flow vehicles across multiple sessions.",
+          "sampleSizePlan": {
+            "mode": "MEAN_CI_WIDTH",
+            "designEffect": 1.75,
+            "unadjustedIndependentSamples": 45,
+            "clusterAdjustedObservations": 78,
+            "requiredIndependentClusters": 20,
+            "assumptions": {
+              "stdDev": 8.5,
+              "targetHalfWidth": 2.5,
+              "proportion": 0.5,
+              "icc": 0.25,
+              "avgClusterSize": 4,
+              "confidenceLevel": "95%"
+            }
+          },
+          "baselines": null,
+          "pairedComparisonVsRoadClassMedian": null,
+          "subgroups": null
+        },
+        "hazardEncounters": {
+          "resultCategory": "NOT_YET_EVALUATED",
+          "status": "REQUIRES_FIELD_OBSERVATIONS",
+          "encounterCount": 0,
+          "note": "No physical field hazard encounters recorded yet; simulated 252-encounter benchmark is reported strictly under SIMULATED_RESULTS."
+        },
+        "verifiedObservationsCount": 0
+      },
+      "INDEPENDENT_PUBLIC_DATASET_RESULTS": {
+        "auditedDatasetsCount": 6,
+        "independentDatasetsCount": 5,
+        "datasets": [
+          {
+            "datasetId": "morth-road-accidents-india-2022",
+            "name": "Road Accidents in India — Annual Statistical Report (MoRTH)",
+            "publisher": "Ministry of Road Transport and Highways (MoRTH), Government of India",
+            "sourceUrl": "https://morth.nic.in/road-accident-in-india",
+            "geographicCoverage": "National & State/UT level (includes Tamil Nadu & NH/SH breakdown)",
+            "temporalCoverage": "Annual series (latest full official PDF published covering 2022; later state summaries where released)",
+            "licenceAndReuse": "Government of India public statistical publication (attribution required)",
+            "updateFrequency": "Annual",
+            "isIndependentOfModelInput": true,
+            "suitability": "CONTEXTUAL_EVIDENCE_ONLY",
+            "limitations": "State and district aggregates only; does NOT provide 100 m road-segment crash coordinates and MUST NOT be dis-aggregated to individual NH-332 or SH-58 segments."
+          },
+          {
+            "datasetId": "data-gov-in-tn-accidents",
+            "name": "Open Government Data Platform India (data.gov.in) — Road Accident Statistics",
+            "publisher": "National Informatics Centre / MoRTH via data.gov.in",
+            "sourceUrl": "https://data.gov.in/",
+            "geographicCoverage": "India / Tamil Nadu state & district summary tables",
+            "temporalCoverage": "Multi-year tabular CSV releases",
+            "licenceAndReuse": "Government Open Data License — India (GODL-India)",
+            "updateFrequency": "Irregular / Annual",
+            "isIndependentOfModelInput": true,
+            "suitability": "CONTEXTUAL_EVIDENCE_ONLY",
+            "limitations": "Macro-level accident counts; lacks segment-level GPS coordinates, time-of-day exposure, and road geometry attributes needed for segment-level causal validation."
+          },
+          {
+            "datasetId": "tn-highways-sta-blackspots",
+            "name": "Tamil Nadu Highways Department & State Transport Authority Public Road Safety Releases",
+            "publisher": "Government of Tamil Nadu (Highways & Minor Ports / TN Police)",
+            "sourceUrl": "https://tnhighways.tn.gov.in/",
+            "geographicCoverage": "Tamil Nadu National & State Highways",
+            "temporalCoverage": "Periodic public circulars & annual safety summaries",
+            "licenceAndReuse": "Public government reference; segment-level iRAD/eDAR feeds require formal institutional MoU/login",
+            "updateFrequency": "Periodic",
+            "isIndependentOfModelInput": true,
+            "suitability": "REQUIRES_INSTITUTIONAL_ACCESS_FOR_MICRODATA",
+            "limitations": "Granular iRAD/eDAR crash coordinates are access-controlled and NOT publicly downloadable without official agency approval; never bypassed or fabricated."
+          },
+          {
+            "datasetId": "osm-tn-corridors-odbl",
+            "name": "OpenStreetMap Tamil Nadu Road Network & Rural Infrastructure (Overpass / Geofabrik)",
+            "publisher": "OpenStreetMap Contributors",
+            "sourceUrl": "https://www.openstreetmap.org/",
+            "geographicCoverage": "NH-332 (76 segments), SH-58 (106 segments), Ambattur–Tiruvallur, CIT Kundrathur–Sriperumbudur",
+            "temporalCoverage": "Live / Snapshot 2026-12",
+            "licenceAndReuse": "Open Database License (ODbL 1.0)",
+            "updateFrequency": "Continuous crowd-maintained",
+            "isIndependentOfModelInput": false,
+            "suitability": "MODEL_INPUT_NOT_INDEPENDENT_GROUND_TRUTH",
+            "limitations": "Used directly as SpeedTwin geospatial input; therefore STRICTLY PROHIBITED from serving as independent ground truth for the same attributes (circular validation blocked)."
+          },
+          {
+            "datasetId": "open-meteo-era5-tn",
+            "name": "Open-Meteo Historical Weather Reanalysis (ERA5) for Villupuram & Chengalpattu",
+            "publisher": "Open-Meteo / Copernicus ECMWF ERA5",
+            "sourceUrl": "https://open-meteo.com/",
+            "geographicCoverage": "NH-332 & SH-58 corridor coordinates (~9–25 km grid)",
+            "temporalCoverage": "Cached 2025–2026 hourly archive + live API",
+            "licenceAndReuse": "CC-BY 4.0 (non-commercial free tier)",
+            "updateFrequency": "Hourly",
+            "isIndependentOfModelInput": true,
+            "suitability": "WEATHER_CONTEXT_ONLY_NOT_GEOMETRIC_SSD",
+            "limitations": "Regional meteorological visibility is NOT measured roadway stopping sight distance and does not indicate streetlight presence."
+          },
+          {
+            "datasetId": "gtsrb-mapillary-idd-transfer",
+            "name": "Public Computer Vision Benchmarks (GTSRB / Mapillary Traffic Signs / Indian Driving Dataset)",
+            "publisher": "INI Ruhr-Universität Bochum / Mapillary / IIIT Hyderabad",
+            "sourceUrl": "https://benchmark.ini.rub.de/",
+            "geographicCoverage": "Germany / Global / Indian Urban-Rural Driving Scenes",
+            "temporalCoverage": "Static research benchmarks",
+            "licenceAndReuse": "Academic/Research licences (IDD requires researcher registration)",
+            "updateFrequency": "Static",
+            "isIndependentOfModelInput": true,
+            "suitability": "TRANSFERABLE_CV_BENCHMARK_ONLY_NOT_TN_FIELD_VALIDATION",
+            "limitations": "Cannot substitute for Tamil Nadu IRC:67 field signage inspection; SpeedTwin currently uses generic COCO-SSD + Tesseract OCR (NOT a dedicated IRC:67 Indian sign classifier)."
+          }
+        ]
+      },
+      "CONTROLLED_BENCHMARK_RESULTS": {
+        "onlineVsOfflineParityPct": 100,
+        "offlineMedianLatencyMs": 0.462,
+        "offlineP95LatencyMs": 1.978,
+        "playwrightOfflineSuiteStatus": "VERIFIED_BROWSER_EMULATION_NOT_PHYSICAL_PHONE"
+      },
+      "SIMULATED_RESULTS": {
+        "phase35StressJourneys": 120,
+        "phase35StressGpsFixes": 11952,
+        "phase35StressHazards": 252,
+        "frozenHoldoutHazards": 84,
+        "proposedHoldoutAdequacyPct": 100,
+        "note": "Engineering verification under controlled simulation — strictly excluded from empirical field counts."
+      },
+      "NOT_YET_EVALUATED": [
+        "Physical smartphone multi-corridor NH-332 & SH-58 passenger trials",
+        "In-vehicle Tamil TTS intelligibility on physical Android/iOS handsets",
+        "Level 3 driver behaviour change, Level 4 post-construction outcomes, and Level 5 longitudinal crash/injury outcomes"
+      ]
+    },
+    "fivePs1Domains": {
+      "DOMAIN_A_SPEED_MANAGEMENT": {
+        "name": "Domain A — Speed Management",
+        "resultCategory": "REAL_FIELD_RESULTS",
+        "evaluationStatus": "REQUIRES_FIELD_OBSERVATIONS",
+        "empiricalSamples": 0,
+        "sixSpeedCategoriesSeparated": true,
+        "limitations": "Operating speed MAE/RMSE requires independent multi-journey observations; single journeys cannot validate V85."
+      },
+      "DOMAIN_B_ROAD_DESIGN_ROADAUDIT": {
+        "name": "Domain B — Road Design & RoadAudit",
+        "resultCategory": "NOT_YET_EVALUATED",
+        "evaluationStatus": "NOT_EVALUATED",
+        "empiricalSamples": 0,
+        "limitations": "Map-derived OSM curvature and junctions are screening indicators, NOT a certified engineering survey."
+      },
+      "DOMAIN_C_LOW_COST_ENFORCEMENT_SPEEDGUARD": {
+        "name": "Domain C — Low-Cost Enforcement & SpeedGuard",
+        "resultCategory": "NOT_YET_EVALUATED",
+        "evaluationStatus": "NOT_EVALUATED",
+        "empiricalSamples": 0,
+        "enforcementGuardrails": "Violation calculation blocked unless verified legal posted limit exists; zero automated fines; zero driver/plate PII stored."
+      },
+      "DOMAIN_D_SIGNAGE_SIGNAUDIT": {
+        "name": "Domain D — Road Signage & SignAudit AI",
+        "resultCategory": "NOT_YET_EVALUATED",
+        "evaluationStatus": "NOT_EVALUATED",
+        "empiricalSamples": 0,
+        "limitations": "Uses generic COCO-SSD + Tesseract OCR; NO dedicated Indian IRC:67 sign classifier is claimed."
+      },
+      "DOMAIN_E_NIGHT_VISIBILITY_NIGHTSIGHT": {
+        "name": "Domain E — Night Visibility & NightSight",
+        "resultCategory": "NOT_YET_EVALUATED",
+        "evaluationStatus": "NOT_EVALUATED",
+        "empiricalSamples": 0,
+        "limitations": "Image brightness is never treated as calibrated lux; regional weather visibility is never treated as geometric roadway SSD."
+      }
+    },
+    "impactFramework": {
+      "frameworkVersion": "speedtwin-v11-phase5-impact-1.0.0",
+      "strictCausalDisclaimer": "Level 1 (technical) and Level 2 (surrogate safety) results MUST NEVER be converted into claims of actual crash, injury, or fatality reduction.",
+      "automaticProductionWeightUpdatesEnabled": false,
+      "levels": [
+        {
+          "level": "LEVEL_1_TECHNICAL_PERFORMANCE",
+          "label": "Level 1 — Technical Performance (GPS matching, latency, offline reliability)",
+          "status": "CONTROLLED_BENCHMARK_ONLY",
+          "evidenceSource": "CONTROLLED_BENCHMARK_RESULTS",
+          "measuredSummary": {
+            "offlineParityPct": 100,
+            "offlineMedianLatencyMs": 0.462,
+            "stressMapMatchingConfidentAccuracyPct": 99.78,
+            "realFieldExperimentsRecorded": 0,
+            "simulatedExperimentsRecorded": 0
+          }
+        },
+        {
+          "level": "LEVEL_2_SAFETY_SURROGATES",
+          "label": "Level 2 — Safety-Related Surrogate Outcomes (warning lead time, hazard detection, compliance)",
+          "status": "SIMULATED_ONLY_REQUIRES_FIELD_OBSERVATIONS",
+          "evidenceSource": "SIMULATED_RESULTS",
+          "measuredSummary": {
+            "simulatedStressLeadTimeAdequacyPct": 100,
+            "simulatedHoldoutHazardsEvaluated": 84,
+            "realFieldHazardEncountersRecorded": 0,
+            "verifiedFieldObservationsCount": 0
+          }
+        },
+        {
+          "level": "LEVEL_3_BEHAVIOURAL_OUTCOMES",
+          "label": "Level 3 — Driver Speed Behaviour & Response (ethically & independently measured)",
+          "status": "NOT_EVALUATED",
+          "evidenceSource": "NOT_YET_EVALUATED",
+          "requirements": "Requires ethics-approved multi-driver longitudinal field trials with independent before/after speed telemetry."
+        },
+        {
+          "level": "LEVEL_4_INFRASTRUCTURE_OUTCOMES",
+          "label": "Level 4 — Verified Post-Implementation Infrastructure Outcomes",
+          "status": "NOT_EVALUATED",
+          "evidenceSource": "NOT_YET_EVALUATED",
+          "trackedInterventionsCount": 0,
+          "requirements": "Requires actual NHAI/PWD construction date, pre/post speed surveys, and untreated comparison segment."
+        },
+        {
+          "level": "LEVEL_5_CRASH_AND_INJURY_OUTCOMES",
+          "label": "Level 5 — Actual Crash & Injury Outcomes",
+          "status": "NOT_EVALUATED",
+          "evidenceSource": "NOT_YET_EVALUATED",
+          "requirements": "Requires multi-year longitudinal official crash records (iRAD/eDAR) and Empirical Bayes / Difference-in-Differences quasi-experimental design."
+        }
+      ],
+      "phase6InterventionPreparation": {
+        "readyForPrePostBaselineCapture": true,
+        "supportedFields": [
+          "preInterventionBaseline",
+          "interventionType",
+          "actualImplementationDate",
+          "postObservationPeriod",
+          "exposureVehiclesPerHour",
+          "controlSegmentCode",
+          "confounders",
+          "dataSufficiencyCheck"
+        ],
+        "trackedInterventions": 0,
+        "preInterventionExperimentsCaptured": 0,
+        "postInterventionExperimentsCaptured": 0
+      }
+    },
+    "qcThresholds": {
+      "configVersion": "speedtwin-v11-phase5-qc-1.0.0",
+      "reliableGpsAccuracyMaxM": 25,
+      "hardExcludeGpsAccuracyM": 55,
+      "maxPlausibleSpeedKmh": 160,
+      "impossibleJumpSpeedKmh": 180,
+      "impossibleJumpMinDistM": 80,
+      "staleSensorAgeSec": 20,
+      "maxCorridorLateralDistanceM": 350,
+      "defaultHazardMatchToleranceM": 75,
+      "justifications": {
+        "gpsAccuracy": "Standard smartphone GNSS 95% CEP is 5-15m in open rural highways; >25m degrades lane/parallel separation and >55m cannot reliably resolve 100m segments.",
+        "maxSpeed": "Rural Tamil Nadu NH/SH physical vehicle speeds above 160 km/h indicate GNSS multipath spike or unit error.",
+        "staleSensor": "Readings older than 20 s cannot reflect current vehicle kinematics at 50-80 km/h (>270 m travel).",
+        "hazardMatchTolerance": "75 m one-to-one spatial tolerance accounts for rural school/junction footprint extent plus ±15 m smartphone GPS uncertainty without cross-matching separate hazards."
+      }
+    },
+    "experimentsSummary": []
+  }
+}

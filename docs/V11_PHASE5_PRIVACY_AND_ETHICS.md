@@ -1,0 +1,11 @@
+# SpeedTwin V11 — Phase 5 Privacy-by-Design & Research Ethics Governance
+
+## 1. Mandatory Privacy & Ethical Controls Implemented in Code
+1. **Explicit Informed Consent Gate:** Both `POST /api/v11/field-validation/experiments` and `captureOfflineFieldObservation()` reject capture with HTTP `400 EXPLICIT_CONSENT_REQUIRED` unless `consentGranted === true`.
+2. **Passenger / Off-Carriageway Safety Gate:** `POST /api/v11/field-validation/experiments` requires `passengerSafetyConfirmed === true`; drivers are NEVER asked to operate, tap, or photograph with the app while driving.
+3. **Pseudonymous Participant Separation:** Every experiment hashes the user identifier with a server-side salt into a pseudonymous token (`PART-XXXXXXXXXXXX`), separating personal identity from scientific experiment summaries.
+4. **Location Minimisation & Retention Expiry:** Stored trajectory summaries round coordinates to `4` decimal places (`~11 m`) to avoid exposing exact residential/home coordinates, list endpoints omit `gpsSamples` via `.select('-gpsSamples')`, anonymised CSV/JSON exports omit raw GPS coordinates completely, and every experiment carries a configurable `retentionDays` (`default 30`, `retentionExpiresAt` indexed).
+5. **User-Owned Deletion Right:** `DELETE /api/v11/field-validation/observations/:id` verifies ownership (`403 OWNER_MISMATCH` for other accounts) and allows users to erase their own observations locally (IndexedDB) and on the server.
+6. **Shared-Device Offline Isolation:** IndexedDB queries (`OfflineFieldObservations`, `PendingSynchronisation`, `SyncHistory`) filter strictly by `byOwner` index (`ownerUserId`), and the server sync endpoint rejects cross-user records (`OWNER_MISMATCH_CROSS_USER_BLOCKED`).
+7. **Independent Second-Reviewer Rule:** `reviewScientificObservation()` blocks collectors from self-approving their own records (`403 SELF_APPROVAL_PROHIBITED`).
+8. **Image Redaction Guidance & PII Prohibition:** Optional road-evidence photo uploads enforce `5 MB` max JPEG/PNG/WebP and instruct researchers to avoid capturing identifiable human faces or vehicle licence plates (and strip EXIF metadata prior to public sharing). Raw private observations are excluded from Git.

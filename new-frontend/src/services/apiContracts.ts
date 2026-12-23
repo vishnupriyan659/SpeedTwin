@@ -325,4 +325,22 @@ export const API_ENDPOINTS = {
     syncObservations: '/api/v11/offline/sync/observations',
     benchmark: '/api/v11/offline/benchmark',
   },
+  // SpeedTwin V11 Phase 5 — Real-World Field Validation, Experiments, Ablation, Impact & Anonymised Export
+  fieldValidation: {
+    experiments: '/api/v11/field-validation/experiments',
+    transitionExperiment: (experimentId: string, action: 'start' | 'pause' | 'resume' | 'stop') =>
+      `/api/v11/field-validation/experiments/${encodeURIComponent(experimentId)}/${action}`,
+    uploadGpsBatch: (experimentId: string) =>
+      `/api/v11/field-validation/experiments/${encodeURIComponent(experimentId)}/gps-batch`,
+    recordHazard: (experimentId: string) =>
+      `/api/v11/field-validation/experiments/${encodeURIComponent(experimentId)}/hazards`,
+    deleteObservation: (id: string) => `/api/v11/field-validation/observations/${encodeURIComponent(id)}`,
+    dashboard: '/api/v11/field-validation/dashboard',
+    speed: '/api/v11/field-validation/speed',
+    ablation: '/api/v11/field-validation/ablation',
+    impact: '/api/v11/field-validation/impact',
+    evaluateHazards: '/api/v11/field-validation/hazards/evaluate',
+    interReviewerAgreement: '/api/v11/field-validation/inter-reviewer-agreement',
+    exportReport: (format: 'json' | 'csv' = 'json') => `/api/v11/field-validation/export?format=${format}`,
+  },
 };

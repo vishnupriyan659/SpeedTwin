@@ -32,7 +32,7 @@ test.describe('SpeedTwin V10 — Full new-frontend & Backend Integration Verific
     const health = await healthRes.json();
     expect(health.success).toBe(true);
     expect(health.database.connected).toBe(true);
-    expect(health.services.registeredEndpointsCount).toBe(181);
+    expect(health.services.registeredEndpointsCount).toBe(194);
 
     // Wait for real /api/corridors and /map-bundle network responses on page boot
     const corridorsPromise = page.waitForResponse(

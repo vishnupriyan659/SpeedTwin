@@ -121,10 +121,10 @@ describe('SpeedTwin V11 Phase 3.5 — Long-Running Session Reliability (15m..4h)
     }
   });
 
-  it('GET /api/v11/navigation/benchmark?suite=phase35 serves stress benchmark cleanly while keeping 181 total endpoints', async () => {
+  it('GET /api/v11/navigation/benchmark?suite=phase35 serves stress benchmark cleanly while keeping 194 total endpoints', async () => {
     const h = await request(app).get('/api/health');
     expect(h.status).toBe(200);
-    expect(h.body.services.registeredEndpointsCount).toBe(181);
+    expect(h.body.services.registeredEndpointsCount).toBe(194);
 
     const res = await request(app).get('/api/v11/navigation/benchmark?suite=phase35&devCount=6&regCount=4&holdoutCount=5');
     expect(res.status).toBe(200);

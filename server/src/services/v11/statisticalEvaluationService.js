@@ -314,6 +314,7 @@ export function computeRegressionMetrics(
   const absErrors = signedErrors.map((e) => Math.abs(e));
   const sortedAbs = [...absErrors].sort((a, b) => a - b);
   const observedVals = valid.map((x) => x.obs);
+  const predictedVals = valid.map((x) => x.pred);
 
   const mae = absErrors.reduce((s, e) => s + e, 0) / n;
   const mse = signedErrors.reduce((s, e) => s + e * e, 0) / n;
@@ -322,6 +323,13 @@ export function computeRegressionMetrics(
   const meanSignedErrorBias = signedErrors.reduce((s, e) => s + e, 0) / n;
   const p90AbsoluteError = quantileSorted(sortedAbs, 0.9);
   const p95AbsoluteError = quantileSorted(sortedAbs, 0.95);
+  const within5Count = absErrors.filter((e) => e <= 5).length;
+  const within10Count = absErrors.filter((e) => e <= 10).length;
+  const within5KmhPct = roundTo((within5Count / n) * 100, 2);
+  const within10KmhPct = roundTo((within10Count / n) * 100, 2);
+  const nearZeroReferenceCount = observedVals.filter((v) => Math.abs(v) < 5).length;
+  const pearsonR = computePearsonCorrelation(predictedVals, observedVals);
+  const spearmanRho = computeSpearmanRankCorrelation(predictedVals, observedVals);
 
   const reasons = {};
   const meanObs = observedVals.reduce((s, v) => s + v, 0) / n;
@@ -376,6 +384,15 @@ export function computeRegressionMetrics(
     medianAbsoluteError: roundTo(medianAbsoluteError, decimals),
     meanSignedErrorBias: roundTo(meanSignedErrorBias, decimals),
     rSquared,
+    pearsonR,
+    spearmanRho,
+    within5KmhPct,
+    within10KmhPct,
+    within5WilsonCi95: computeWilsonCI(within5Count, n, { decimals: 4 }).ci,
+    within10WilsonCi95: computeWilsonCI(within10Count, n, { decimals: 4 }).ci,
+    nearZeroReferenceCount,
+    mape: null,
+    mapeOmittedReason: 'MAPE_OMITTED_ZERO_NEAR_ZERO_UNSTABLE',
     p90AbsoluteError: roundTo(p90AbsoluteError, decimals),
     p95AbsoluteError: roundTo(p95AbsoluteError, decimals),
     maeCi95,
@@ -990,4 +1007,231 @@ export function computeSpearmanRankCorrelation(a = [], b = []) {
   }
   if (da <= 1e-12 || db <= 1e-12) return null;
   return roundTo(num / Math.sqrt(da * db), 4);
+}
+
+/**
+ * Pearson linear correlation coefficient (returns null when n < 3 or zero variance).
+ */
+export function computePearsonCorrelation(a = [], b = []) {
+  const n = Math.min(a.length, b.length);
+  if (n < 3) return null;
+  let ma = 0;
+  let mb = 0;
+  for (let i = 0; i < n; i++) {
+    ma += a[i];
+    mb += b[i];
+  }
+  ma /= n;
+  mb /= n;
+  let num = 0;
+  let da = 0;
+  let db = 0;
+  for (let i = 0; i < n; i++) {
+    const xa = a[i] - ma;
+    const xb = b[i] - mb;
+    num += xa * xb;
+    da += xa * xa;
+    db += xb * xb;
+  }
+  if (da <= 1e-12 || db <= 1e-12) return null;
+  return roundTo(num / Math.sqrt(da * db), 4);
+}
+
+/**
+ * Wilson score 95% confidence interval for binomial proportions (safe near 0 and 1).
+ */
+export function computeWilsonCI(successes, total, { z = 1.959964, decimals = 4 } = {}) {
+  const n = Number(total);
+  const k = Number(successes);
+  if (!Number.isFinite(n) || n <= 0 || !Number.isFinite(k) || k < 0 || k > n) {
+    return { proportion: null, ci: null, method: 'WILSON_SCORE_95', reason: 'INVALID_OR_EMPTY_DENOMINATOR' };
+  }
+  const p = k / n;
+  const z2 = z * z;
+  const denom = 1 + z2 / n;
+  const center = (p + z2 / (2 * n)) / denom;
+  const half = (z * Math.sqrt((p * (1 - p)) / n + z2 / (4 * n * n))) / denom;
+  return {
+    proportion: roundTo(p, decimals),
+    ci: [roundTo(Math.max(0, center - half), decimals), roundTo(Math.min(1, center + half), decimals)],
+    sampleSize: n,
+    successes: k,
+    method: 'WILSON_SCORE_95',
+    reason: null
+  };
+}
+
+/**
+ * Paired non-parametric algorithm comparison on identical evaluation units:
+ * computes paired differences (modelA - modelB), Wilcoxon signed-rank normal approximation,
+ * sign-test win/tie/loss counts, paired Cohen's dz effect size, and paired bootstrap 95% CI.
+ * Negative meanDifference means modelA has lower error (better) than modelB.
+ */
+export function computePairedComparison(
+  valuesA = [],
+  valuesB = [],
+  { groupIds = null, seed = 2027, resamples = 500, decimals = 4 } = {}
+) {
+  const diffs = [];
+  const validGroups = [];
+  const len = Math.min(valuesA.length, valuesB.length);
+  for (let i = 0; i < len; i++) {
+    const a = Number(valuesA[i]);
+    const b = Number(valuesB[i]);
+    if (Number.isFinite(a) && Number.isFinite(b)) {
+      diffs.push(a - b);
+      if (Array.isArray(groupIds)) validGroups.push(groupIds[i]);
+    }
+  }
+  const n = diffs.length;
+  if (n < 2) {
+    return {
+      sampleSize: n,
+      meanDifference: null,
+      medianDifference: null,
+      pairedBootstrapCi95: null,
+      cohensDz: null,
+      wilcoxonZ: null,
+      wilcoxonTwoSidedP: null,
+      winsA: 0,
+      winsB: 0,
+      ties: 0,
+      reason: 'INSUFFICIENT_PAIRED_SAMPLES_LT_2'
+    };
+  }
+
+  const meanDiff = diffs.reduce((s, d) => s + d, 0) / n;
+  const sortedDiffs = [...diffs].sort((x, y) => x - y);
+  const medianDiff = quantileSorted(sortedDiffs, 0.5);
+  const varDiff = diffs.reduce((s, d) => s + (d - meanDiff) ** 2, 0) / (n - 1);
+  const sdDiff = Math.sqrt(varDiff);
+  const cohensDz = sdDiff > 1e-12 ? roundTo(meanDiff / sdDiff, decimals) : null;
+
+  // Wilcoxon signed-rank test on non-zero differences
+  const nonZero = diffs.filter((d) => Math.abs(d) > 1e-12);
+  const winsA = nonZero.filter((d) => d < 0).length; // lower error for A
+  const winsB = nonZero.filter((d) => d > 0).length;
+  const ties = n - nonZero.length;
+
+  let wilcoxonZ = null;
+  let wilcoxonTwoSidedP = null;
+  const nr = nonZero.length;
+  if (nr >= 5) {
+    const absRanked = nonZero
+      .map((d) => ({ sign: d > 0 ? 1 : -1, abs: Math.abs(d) }))
+      .sort((x, y) => x.abs - y.abs);
+    let i = 0;
+    while (i < nr) {
+      let j = i;
+      while (j + 1 < nr && Math.abs(absRanked[j + 1].abs - absRanked[i].abs) < 1e-12) j += 1;
+      const avgRank = (i + j) / 2 + 1;
+      for (let k = i; k <= j; k++) absRanked[k].rank = avgRank;
+      i = j + 1;
+    }
+    const wPlus = absRanked.filter((x) => x.sign > 0).reduce((s, x) => s + x.rank, 0);
+    const expectedW = (nr * (nr + 1)) / 4;
+    const sigmaW = Math.sqrt((nr * (nr + 1) * (2 * nr + 1)) / 24);
+    if (sigmaW > 1e-12) {
+      const z = (wPlus - expectedW) / sigmaW;
+      wilcoxonZ = roundTo(z, decimals);
+      // Two-sided normal p-value via error function approximation (jStat.normal.cdf)
+      const pTwo = 2 * (1 - jStat.normal.cdf(Math.abs(z), 0, 1));
+      wilcoxonTwoSidedP = roundTo(Math.max(0, Math.min(1, pTwo)), 6);
+    }
+  }
+
+  const boot = computeBootstrapCI(diffs, {
+    groupIds: Array.isArray(groupIds) ? validGroups : null,
+    resamples,
+    seed,
+    decimals
+  });
+
+  return {
+    sampleSize: n,
+    nonZeroPairs: nr,
+    meanDifference: roundTo(meanDiff, decimals),
+    medianDifference: roundTo(medianDiff, decimals),
+    pairedBootstrapCi95: boot.ci,
+    cohensDz,
+    wilcoxonZ,
+    wilcoxonTwoSidedP,
+    winsALowerError: winsA,
+    winsBLowerError: winsB,
+    ties,
+    reason: nr < 5 ? 'WILCOXON_REQUIRES_AT_LEAST_5_NONZERO_PAIRS' : null
+  };
+}
+
+/**
+ * Inter-reviewer agreement (Cohen's kappa) for categorical annotations.
+ */
+export function computeCohensKappa(raterA = [], raterB = [], { decimals = 4 } = {}) {
+  const n = Math.min(raterA.length, raterB.length);
+  if (n < 2) {
+    return { sampleSize: n, observedAgreement: null, expectedChanceAgreement: null, kappa: null, interpretation: 'INSUFFICIENT_SAMPLES' };
+  }
+  const countsA = new Map();
+  const countsB = new Map();
+  let agree = 0;
+  for (let i = 0; i < n; i++) {
+    const a = String(raterA[i]);
+    const b = String(raterB[i]);
+    if (a === b) agree += 1;
+    countsA.set(a, (countsA.get(a) || 0) + 1);
+    countsB.set(b, (countsB.get(b) || 0) + 1);
+  }
+  const labels = new Set([...countsA.keys(), ...countsB.keys()]);
+  const p0 = agree / n;
+  let pe = 0;
+  for (const lbl of labels) {
+    pe += ((countsA.get(lbl) || 0) / n) * ((countsB.get(lbl) || 0) / n);
+  }
+  const kappa = 1 - pe > 1e-12 ? (p0 - pe) / (1 - pe) : null;
+  let interpretation = 'UNDEFINED_ZERO_VARIANCE';
+  if (kappa != null) {
+    if (kappa >= 0.81) interpretation = 'ALMOST_PERFECT';
+    else if (kappa >= 0.61) interpretation = 'SUBSTANTIAL';
+    else if (kappa >= 0.41) interpretation = 'MODERATE';
+    else if (kappa >= 0.21) interpretation = 'FAIR';
+    else interpretation = 'SLIGHT_OR_POOR';
+  }
+  return {
+    sampleSize: n,
+    observedAgreement: roundTo(p0, decimals),
+    expectedChanceAgreement: roundTo(pe, decimals),
+    kappa: kappa != null ? roundTo(kappa, decimals) : null,
+    interpretation
+  };
+}
+
+/**
+ * Statistical sample-size & cluster-design-effect planner (never uses arbitrary universal n=10).
+ */
+export function computeSampleSizePlan({
+  mode = 'MEAN_CI_WIDTH',
+  stdDev = 8.0,
+  targetHalfWidth = 2.5,
+  proportion = 0.5,
+  icc = 0.25,
+  avgClusterSize = 4,
+  z = 1.959964
+} = {}) {
+  const deff = 1 + Math.max(0, avgClusterSize - 1) * Math.max(0, Math.min(1, icc));
+  let baseN = 0;
+  if (mode === 'PROPORTION_CI_WIDTH') {
+    baseN = (z * z * proportion * (1 - proportion)) / Math.max(1e-6, targetHalfWidth * targetHalfWidth);
+  } else {
+    baseN = (z * z * stdDev * stdDev) / Math.max(1e-6, targetHalfWidth * targetHalfWidth);
+  }
+  const adjustedObservations = Math.ceil(baseN * deff);
+  const requiredIndependentClusters = Math.ceil(adjustedObservations / Math.max(1, avgClusterSize));
+  return {
+    mode,
+    designEffect: roundTo(deff, 3),
+    unadjustedIndependentSamples: Math.ceil(baseN),
+    clusterAdjustedObservations: adjustedObservations,
+    requiredIndependentClusters,
+    assumptions: { stdDev, targetHalfWidth, proportion, icc, avgClusterSize, confidenceLevel: '95%' }
+  };
 }

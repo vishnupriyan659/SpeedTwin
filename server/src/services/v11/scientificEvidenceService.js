@@ -627,7 +627,11 @@ export async function createScientificObservation(input = {}, { actor = 'Field R
     measurementUnit: norm.measurementUnit,
     originalMeasurementValue: norm.originalMeasurementValue,
     originalMeasurementUnit: norm.originalMeasurementUnit,
-    structuredPayload,
+    structuredPayload: {
+      ...structuredPayload,
+      submittedBy: actor,
+      submittedByUserId: input.ownerUserId || input.anonymizedCollectorId || actor
+    },
     evidenceCategory: norm.evidenceCategory,
     isSyntheticExample: norm.isSyntheticExample,
     usedAsModelInput: Boolean(input.usedAsModelInput),
@@ -731,6 +735,27 @@ export async function reviewScientificObservation(
     );
     err.statusCode = 400;
     throw err;
+  }
+
+  // DEFECT-P5-AUDIT-01 FIX: Prevent collectors from approving their own observations as independently VERIFIED.
+  if (decision === 'VERIFIED') {
+    const normId = (s) => String(s || '').trim().toLowerCase();
+    const reviewerNorm = normId(reviewerIdentity);
+    const submitterCandidates = [
+      doc.structuredPayload?.submittedBy,
+      doc.structuredPayload?.submittedByUserId,
+      doc.privacyAndConsent?.anonymizedCollectorId
+    ]
+      .map(normId)
+      .filter((x) => x && x !== 'anon-collector' && x !== 'field collector');
+    if (reviewerNorm && submitterCandidates.includes(reviewerNorm)) {
+      const err = new Error(
+        'SELF_APPROVAL_PROHIBITED: A collector cannot approve their own field observation as independently VERIFIED. An independent second reviewer is required.'
+      );
+      err.statusCode = 403;
+      err.code = 'SELF_APPROVAL_PROHIBITED';
+      throw err;
+    }
   }
 
   if (correctedMeasurementValue !== undefined || correctedStructuredPayload !== undefined) {

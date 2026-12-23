@@ -18,6 +18,7 @@
     "test:e2e": "playwright test",
     "test:e2e:new": "playwright test tests/e2e/newFrontendIntegration.spec.js --config=playwright.new-frontend.config.js",
     "test:offline": "playwright test tests/e2e/offlineRuralNavigation.spec.js --config=playwright.offline.config.js",
+    "test:field-validation": "playwright test tests/e2e/fieldValidationWorkspace.spec.js --config=playwright.field-validation.config.js",
     "test:visual": "playwright test tests/e2e/visualLayoutRegression.spec.js --config=playwright.visual.config.js",
     "fetch:osm": "node scripts/fetchOsmCorridor.mjs",
     "seed": "node scripts/seedDemoCorridors.mjs",

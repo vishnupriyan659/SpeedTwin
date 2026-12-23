@@ -229,6 +229,22 @@ import {
   getOfflineNavigationBenchmarkController
 } from '../controllers/v11OfflineController.js';
 
+import {
+  listFieldExperimentsController,
+  createFieldExperimentController,
+  transitionFieldExperimentController,
+  uploadFieldExperimentGpsBatchController,
+  recordFieldHazardEncounterController,
+  deleteUserOwnedObservationController,
+  getPhase5DashboardController,
+  getPhase5AblationStudyController,
+  getPhase5ImpactFrameworkController,
+  evaluateHazardMatchingController,
+  computeInterReviewerAgreementController,
+  exportAnonymisedPhase5ReportController,
+  getPhase5SpeedValidationController
+} from '../controllers/v11Phase5Controller.js';
+
 const router = Router();
 
 // Health & System
@@ -547,5 +563,20 @@ router.post('/v11/offline/packages/verify', verifyOfflinePackageController);
 router.get('/v11/offline/licensing-matrix', getOfflineLicensingMatrixController);
 router.post('/v11/offline/sync/observations', syncOfflineObservationsController);
 router.get('/v11/offline/benchmark', getOfflineNavigationBenchmarkController);
+
+// SpeedTwin V11 Phase 5 — Real-World Field Validation, Experiments, QC, Ablation, Impact & Anonymised Export
+router.get('/v11/field-validation/experiments', listFieldExperimentsController);
+router.post('/v11/field-validation/experiments', createFieldExperimentController);
+router.post('/v11/field-validation/experiments/:experimentId/gps-batch', uploadFieldExperimentGpsBatchController);
+router.post('/v11/field-validation/experiments/:experimentId/hazards', recordFieldHazardEncounterController);
+router.post('/v11/field-validation/experiments/:experimentId/:action', transitionFieldExperimentController);
+router.delete('/v11/field-validation/observations/:id', deleteUserOwnedObservationController);
+router.get('/v11/field-validation/dashboard', getPhase5DashboardController);
+router.get('/v11/field-validation/speed', getPhase5SpeedValidationController);
+router.get('/v11/field-validation/ablation', getPhase5AblationStudyController);
+router.get('/v11/field-validation/impact', getPhase5ImpactFrameworkController);
+router.post('/v11/field-validation/hazards/evaluate', evaluateHazardMatchingController);
+router.post('/v11/field-validation/inter-reviewer-agreement', computeInterReviewerAgreementController);
+router.get('/v11/field-validation/export', exportAnonymisedPhase5ReportController);
 
 export default router;
