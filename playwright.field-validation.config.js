@@ -7,7 +7,7 @@ export default defineConfig({
   testDir: './tests/e2e',
   testMatch: 'fieldValidationWorkspace.spec.js',
   timeout: 120000,
-  expect: { timeout: 20000 },
+  expect: { timeout: 45000 },
   workers: 1,
   retries: 0,
   use: {

@@ -343,4 +343,36 @@ export const API_ENDPOINTS = {
     interReviewerAgreement: '/api/v11/field-validation/inter-reviewer-agreement',
     exportReport: (format: 'json' | 'csv' = 'json') => `/api/v11/field-validation/export?format=${format}`,
   },
+  // SpeedTwin V11 Phase 6 — Self-Learning Digital Twin, Counterfactual Evaluation & Human-Supervised Governance
+  digitalTwinPhase6: {
+    library: '/api/v11/digital-twin/library',
+    interventions: '/api/v11/digital-twin/interventions',
+    freezeBaseline: (interventionId: string) =>
+      `/api/v11/digital-twin/interventions/${encodeURIComponent(interventionId)}/freeze-baseline`,
+    monitoring: (interventionId: string) =>
+      `/api/v11/digital-twin/interventions/${encodeURIComponent(interventionId)}/monitoring`,
+    controlMatch: (interventionId: string) =>
+      `/api/v11/digital-twin/interventions/${encodeURIComponent(interventionId)}/control-match`,
+    evaluate: (interventionId: string) =>
+      `/api/v11/digital-twin/interventions/${encodeURIComponent(interventionId)}/evaluate`,
+    transition: (interventionId: string) =>
+      `/api/v11/digital-twin/interventions/${encodeURIComponent(interventionId)}/transition`,
+    recommendations: (segmentCode: string) =>
+      `/api/v11/digital-twin/recommendations/${encodeURIComponent(segmentCode)}`,
+    budgetCompare: '/api/v11/digital-twin/budget/compare',
+    simulateScenario: '/api/v11/digital-twin/scenarios/simulate',
+    models: '/api/v11/digital-twin/models',
+    createCandidate: '/api/v11/digital-twin/models/candidates',
+    shadowEvaluate: (modelId: string) =>
+      `/api/v11/digital-twin/models/${encodeURIComponent(modelId)}/shadow-evaluate`,
+    promoteModel: (modelId: string) =>
+      `/api/v11/digital-twin/models/${encodeURIComponent(modelId)}/promote`,
+    rollbackModel: (modelId: string) =>
+      `/api/v11/digital-twin/models/${encodeURIComponent(modelId)}/rollback`,
+    drift: '/api/v11/digital-twin/drift',
+    inspectionPriorities: '/api/v11/digital-twin/inspection-priorities',
+    demo: '/api/v11/digital-twin/demo',
+    experiments: '/api/v11/digital-twin/experiments',
+    exportReport: (format: 'json' | 'csv' = 'json') => `/api/v11/digital-twin/export?format=${format}`,
+  },
 };

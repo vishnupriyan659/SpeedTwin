@@ -1,0 +1,109 @@
+{
+  "generatedAt": "2026-12-23T08:53:02.257Z",
+  "databaseMode": "isolated_in_memory_mongodb_atlas_untouched",
+  "empiricalHonestyNotice": "All results in this file are deterministic SYNTHETIC_STATISTICAL_BENCHMARK outputs verifying algorithmic unbiasedness, CI coverage, shrinkage, demotion, and governance safety gates. Real implemented physical field interventions = 0.",
+  "experimentSuite": {
+    "benchmarkVersion": "speedtwin-v11-phase6-experiments-1.0.0",
+    "resultCategory": "SYNTHETIC_STATISTICAL_BENCHMARK",
+    "isEmpiricalFieldValidation": false,
+    "seed": 2027,
+    "totalRuntimeMs": 651.2,
+    "experiments": {
+      "A_staticVsEvidenceInformedRanking": {
+        "interventionTypeId": "P6_SPD_FEEDBACK_SIGN",
+        "staticRank": 8,
+        "evidenceAdjustedRank": 2,
+        "evidenceAdjustmentPts": 6.69,
+        "explanationComplete": true
+      },
+      "B_beforeAfterVsMatchedControlUnderSecularTrend": {
+        "trueTreatmentEffect": 0,
+        "secularTrendInjected": -4,
+        "simpleBeforeAfterEstimate": -2.948,
+        "matchedControlDiDEstimate": 1.149,
+        "selectedMethod": "METHOD_C_DIFFERENCE_IN_DIFFERENCES",
+        "matchedControlAvailable": true
+      },
+      "C_didMonteCarloUnbiasednessAndCoverage": {
+        "trials": 25,
+        "knownTrueEffectKmh": -6,
+        "meanEstimationBiasKmh": 0.129,
+        "maeKmh": 0.783,
+        "ci95EmpiricalCoveragePct": 92
+      },
+      "D_sparseEvidenceBlocking": {
+        "postSamples": 8,
+        "observationDays": 10,
+        "eligibilityStatus": "INSUFFICIENT_EVIDENCE",
+        "blockedFromShadowLearning": true
+      },
+      "E_conflictingEvidenceConservativeHandling": {
+        "conflictingEvidenceDetected": true,
+        "rawPooledEffect": -0.109,
+        "shrunkEffectEstimate": -0.033,
+        "effectCi95": [
+          -10.225,
+          10.159
+        ]
+      },
+      "F_adverseOutcomeDemotion": {
+        "injectedWorseningKmh": 6,
+        "evidenceAdjustmentPts": -4.38,
+        "demotedProperly": true
+      },
+      "G_uncertaintyAwareVsConventionalBudget": {
+        "budgetINR": 500000,
+        "lowestCostIndex": 129.55,
+        "highestRiskIndex": 33.57,
+        "evidenceInformedIndex": 140.61,
+        "conservativeLowerBoundIndex": 84.37
+      },
+      "H_candidateRollbackAndRecovery": {
+        "verifiedByIntegrationTest": "tests/integration/v11Phase6DigitalTwinApi.test.js",
+        "guarantees": "Atomic promotion + full rollback restoring parent version without deleting audit logs"
+      },
+      "I_simulatedAndUnverifiedLearningPrevention": {
+        "simulatedStatus": "NOT_ELIGIBLE",
+        "unverifiedStatus": "NOT_ELIGIBLE",
+        "falsePromotionRate": 0
+      },
+      "J_crossCorridorTransferDiscount": {
+        "sameContextBoostPts": 6.69,
+        "crossContextBoostPts": 4.01,
+        "transferDiscountApplied": true
+      },
+      "K_ablationContextAndUncertaintyHandling": {
+        "withoutShrinkageRawEffect": -10.193,
+        "withConservativeShrinkageEffect": -2.787,
+        "shrinkageFactor": 0.273
+      },
+      "L_activeInspectionPrioritisation": {
+        "evidenceGuided": {
+          "count": 15,
+          "meanMissingGap": 0.643,
+          "verifyFirstTargeted": 15
+        },
+        "highestRiskFirst": {
+          "count": 15,
+          "meanMissingGap": 0.579,
+          "verifyFirstTargeted": 10
+        },
+        "randomSelection": {
+          "count": 15,
+          "meanMissingGap": 0.541,
+          "verifyFirstTargeted": 5
+        }
+      }
+    }
+  },
+  "hackathonDemoSummary": {
+    "banner": "SIMULATED RESEARCH DEMONSTRATION — NOT REAL-WORLD INTERVENTION EVIDENCE",
+    "corridor": "NH-332 (ex-NH-36) Koliyanur – Valavanur Rural-Village Highway Corridor",
+    "targetSegmentCode": "NH332K-S055",
+    "matchedControlSegment": "NH332K-S057",
+    "scenarioA_didEstimate": -8.943,
+    "scenarioA_productionBlocked": true,
+    "scenarioB_eligibility": "INSUFFICIENT_EVIDENCE",
+    "scenarioC_eligibility": "REQUIRES_REVIEW"
+  }
+}

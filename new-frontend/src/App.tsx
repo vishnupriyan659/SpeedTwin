@@ -4,6 +4,9 @@ import DashboardPage from './pages/DashboardPage.jsx';
 
 const OfflineWorkspacePage = lazy(() => import('./offline/OfflineWorkspacePage.tsx'));
 const FieldValidationWorkspacePage = lazy(() => import('./field-validation/FieldValidationWorkspacePage.tsx'));
+const InterventionLearningWorkspacePage = lazy(
+  () => import('./intervention-learning/InterventionLearningWorkspacePage.tsx')
+);
 
 export default function App() {
   return (
@@ -35,6 +38,20 @@ export default function App() {
               }
             >
               <FieldValidationWorkspacePage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/intervention-learning"
+          element={
+            <Suspense
+              fallback={
+                <div className="flex h-screen items-center justify-center bg-[#031B23] text-sm text-[#5DF2BC]">
+                  Loading SpeedTwin Phase 6 Self-Learning Digital Twin Workspace...
+                </div>
+              }
+            >
+              <InterventionLearningWorkspacePage />
             </Suspense>
           }
         />

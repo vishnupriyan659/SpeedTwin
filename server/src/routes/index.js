@@ -245,6 +245,30 @@ import {
   getPhase5SpeedValidationController
 } from '../controllers/v11Phase5Controller.js';
 
+import {
+  listPhase6LibraryController,
+  listPhase6InterventionsController,
+  createPhase6InterventionController,
+  freezePhase6BaselineController,
+  appendPhase6MonitoringController,
+  getPhase6MatchedControlController,
+  evaluatePhase6InterventionController,
+  transitionPhase6LifecycleController,
+  getPhase6RecommendationsController,
+  comparePhase6BudgetStrategiesController,
+  simulatePhase6WhatIfScenarioController,
+  listPhase6ModelsController,
+  createPhase6CandidateModelController,
+  shadowEvaluatePhase6ModelController,
+  promotePhase6ModelController,
+  rollbackPhase6ModelController,
+  getPhase6DriftReportController,
+  getPhase6InspectionPrioritiesController,
+  getPhase6HackathonDemoController,
+  getPhase6ExperimentsController,
+  exportPhase6ScientificReportController
+} from '../controllers/v11Phase6Controller.js';
+
 const router = Router();
 
 // Health & System
@@ -578,5 +602,28 @@ router.get('/v11/field-validation/impact', getPhase5ImpactFrameworkController);
 router.post('/v11/field-validation/hazards/evaluate', evaluateHazardMatchingController);
 router.post('/v11/field-validation/inter-reviewer-agreement', computeInterReviewerAgreementController);
 router.get('/v11/field-validation/export', exportAnonymisedPhase5ReportController);
+
+// SpeedTwin V11 Phase 6 — Self-Learning Rural Road Safety Digital Twin, Counterfactual Evaluation & Human-Supervised Governance
+router.get('/v11/digital-twin/library', listPhase6LibraryController);
+router.get('/v11/digital-twin/interventions', listPhase6InterventionsController);
+router.post('/v11/digital-twin/interventions', requireReviewerRole, createPhase6InterventionController);
+router.post('/v11/digital-twin/interventions/:interventionId/freeze-baseline', requireReviewerRole, freezePhase6BaselineController);
+router.post('/v11/digital-twin/interventions/:interventionId/monitoring', requireReviewerRole, appendPhase6MonitoringController);
+router.get('/v11/digital-twin/interventions/:interventionId/control-match', getPhase6MatchedControlController);
+router.post('/v11/digital-twin/interventions/:interventionId/evaluate', requireReviewerRole, evaluatePhase6InterventionController);
+router.post('/v11/digital-twin/interventions/:interventionId/transition', requireReviewerRole, transitionPhase6LifecycleController);
+router.get('/v11/digital-twin/recommendations/:segmentCode', getPhase6RecommendationsController);
+router.post('/v11/digital-twin/budget/compare', comparePhase6BudgetStrategiesController);
+router.post('/v11/digital-twin/scenarios/simulate', simulatePhase6WhatIfScenarioController);
+router.get('/v11/digital-twin/models', listPhase6ModelsController);
+router.post('/v11/digital-twin/models/candidates', requireReviewerRole, createPhase6CandidateModelController);
+router.post('/v11/digital-twin/models/:modelId/shadow-evaluate', requireReviewerRole, shadowEvaluatePhase6ModelController);
+router.post('/v11/digital-twin/models/:modelId/promote', requireReviewerRole, promotePhase6ModelController);
+router.post('/v11/digital-twin/models/:modelId/rollback', requireReviewerRole, rollbackPhase6ModelController);
+router.get('/v11/digital-twin/drift', getPhase6DriftReportController);
+router.get('/v11/digital-twin/inspection-priorities', getPhase6InspectionPrioritiesController);
+router.get('/v11/digital-twin/demo', getPhase6HackathonDemoController);
+router.get('/v11/digital-twin/experiments', getPhase6ExperimentsController);
+router.get('/v11/digital-twin/export', exportPhase6ScientificReportController);
 
 export default router;
