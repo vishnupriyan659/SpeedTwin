@@ -25,7 +25,7 @@ export default defineConfig({
       timeout: 90000
     },
     {
-      command: `npx.cmd vite preview --config new-frontend/vite.config.ts --port ${PREVIEW_PORT} --host 127.0.0.1 --strictPort`,
+      command: `node final-frontend/node_modules/vite/bin/vite.js preview --config final-frontend/vite.config.ts --port ${PREVIEW_PORT} --host 127.0.0.1 --strictPort`,
       url: `http://127.0.0.1:${PREVIEW_PORT}/intervention-learning`,
       reuseExistingServer: false,
       timeout: 60000

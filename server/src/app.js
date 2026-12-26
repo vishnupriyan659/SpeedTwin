@@ -33,10 +33,15 @@ export function createApp() {
 
   app.use('/api', apiRateLimiter, apiRouter);
 
-  // Serve built React frontend in production (prioritising new-frontend/dist, preserving client/dist fallback)
+  // Serve built React frontend in production (prioritising final-frontend/dist, preserving new-frontend/dist & client/dist fallbacks)
+  const finalFrontendDist = path.join(env.ROOT_DIR, 'final-frontend', 'dist');
   const newFrontendDist = path.join(env.ROOT_DIR, 'new-frontend', 'dist');
   const legacyClientDist = path.join(env.ROOT_DIR, 'client', 'dist');
-  const activeDist = fs.existsSync(newFrontendDist) ? newFrontendDist : legacyClientDist;
+  const activeDist = fs.existsSync(finalFrontendDist)
+    ? finalFrontendDist
+    : fs.existsSync(newFrontendDist)
+      ? newFrontendDist
+      : legacyClientDist;
   if (env.NODE_ENV === 'production' && fs.existsSync(activeDist)) {
     app.use(express.static(activeDist));
     app.get('*', (_req, res) => {

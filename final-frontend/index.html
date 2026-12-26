@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>SpeedTwin — Geospatial Road Safety Intelligence</title>
+    <meta name="theme-color" content="#FFD5D5" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="/icons/icon-192.svg" />
+    <meta name="description" content="Geospatial road safety intelligence and digital twin platform for Indian rural roads and highways." />
+    <meta property="og:title" content="SpeedTwin — Geospatial Road Safety Intelligence" />
+    <meta property="og:description" content="Geospatial road safety intelligence and digital twin platform for Indian rural roads and highways." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- Preload self-hosted WOFF2 editorial, interface, telemetry & highway-signage fonts -->
+    <link
+      rel="preload"
+      href="/fonts/newsreader-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/dm-sans-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/barlow-condensed-latin-700-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/ibm-plex-mono-latin-500-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <!-- Immediate champagne & strawberry surface eliminating any blank white flash before JS mounts -->
+    <style>
+      html,
+      body,
+      #root {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #fff5f2 0%, #fce5e4 52%, #f8d4d6 100%);
+        color: #452637;
+      }
+      .st-boot-surface {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        background:
+          radial-gradient(circle at 18% 14%, rgba(255, 245, 224, 0.85) 0%, rgba(245, 217, 166, 0.2) 48%, rgba(255, 179, 184, 0) 76%),
+          linear-gradient(135deg, #fff5f2 0%, #fce5e4 52%, #f8d4d6 100%);
+        font-family: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      }
+      .st-boot-road {
+        position: relative;
+        width: 132px;
+        height: 4px;
+        border-radius: 999px;
+        background: rgba(69, 38, 55, 0.14);
+        overflow: hidden;
+      }
+      .st-boot-road::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        width: 46%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #b83f59 0%, #f5d9a6 65%, #fff5df 100%);
+        animation: st-boot-glide 1.05s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+      }
+      .st-boot-caption {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: rgba(69, 38, 55, 0.62);
+      }
+      @keyframes st-boot-glide {
+        0% {
+          transform: translateX(-110%);
+        }
+        100% {
+          transform: translateX(250%);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .st-boot-road::after {
+          animation: none;
+          width: 60%;
+          transform: translateX(35%);
+        }
+      }
+    </style>
+  </head>
+  <body class="bg-[#FCE5E4] text-[#452637] antialiased selection:bg-[#F5D9A6]/45 selection:text-[#452637]">
+    <div id="root">
+      <div class="st-boot-surface" aria-label="Loading SpeedTwin">
+        <div class="st-boot-road" aria-hidden="true"></div>
+        <span class="st-boot-caption">SpeedTwin</span>
+      </div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

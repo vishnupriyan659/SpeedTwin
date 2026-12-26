@@ -1,13 +1,18 @@
 node_modules/
 new-frontend/node_modules/
+final-frontend/node_modules/
 dist/
 new-frontend/dist/
+final-frontend/dist/
 build/
 .env
 .env.local
 new-frontend/.env
 new-frontend/.env.local
+final-frontend/.env
+final-frontend/.env.local
 new frontend.zip
+final-frontend.zip
 *.log
 npm-debug.log*
 coverage/

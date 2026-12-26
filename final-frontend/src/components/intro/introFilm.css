@@ -1,0 +1,47 @@
+/* SpeedTwin 8.6-Second Cinematic Brand Introduction — Scoped Styles
+ * Uses the application's existing Manrope / Inter typography and deep midnight-teal palette.
+ * Avoids live CSS filter: blur() on active fullscreen WebGL canvases (which triggers GPU
+ * compositor readbacks and webglcontextlost); optical softening is handled natively in-shader.
+ */
+
+.st-intro-canvas-layer {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity 820ms cubic-bezier(0.35, 0, 0.25, 1),
+    transform 1150ms cubic-bezier(0.25, 0, 0.25, 1);
+  will-change: opacity, transform;
+}
+
+.st-intro-canvas-layer--defocused {
+  opacity: 0.68;
+  transform: translate3d(0, 0, 0) scale(1.028);
+}
+
+.st-intro-canvas-layer--cleared {
+  opacity: 0;
+  transform: translate3d(0, 0, 0) scale(1.038);
+  transition:
+    opacity 460ms ease-in-out,
+    transform 460ms ease-in-out;
+}
+
+.st-intro-brand-reveal {
+  clip-path: inset(-12% 100% -12% -6%);
+  opacity: 0;
+  filter: blur(4px);
+  transform: translate3d(-8px, 0, 0) scale(0.985);
+  transition:
+    clip-path 780ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 500ms ease-out,
+    filter 700ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 780ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: clip-path, opacity, filter, transform;
+}
+
+.st-intro-brand-reveal--visible {
+  clip-path: inset(-12% -4% -12% -6%);
+  opacity: 1;
+  filter: blur(0px);
+  transform: translate3d(0, 0, 0) scale(1);
+}

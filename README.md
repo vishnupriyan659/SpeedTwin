@@ -41,12 +41,13 @@ Rural roads and undivided highways in India experience disproportionately severe
 ## 3. Architecture
 
 ```text
-React 19 + Vite 8 + Tailwind CSS 4 + Zustand + MapLibre GL (new-frontend/, port 3000)
-  ├── Code-split workspaces: Overview, Explore, Live Drive, Analytics (9 tabs), Strategy (6 tabs), Reports (5 tabs), AuthModal
-  └── Shared services: speedtwinApiClient.js (in-memory Bearer JWT), treatmentIdMapper.js, domain adapters
+React 19 + Vite 8 + Tailwind CSS 4 + Zustand + MapLibre GL 5.24.1 (final-frontend/, port 3000)
+  ├── Code-split Pastel Editorial workspaces: Home, Overview, Explore, Live Drive, Analytics (9 tabs), Strategy (6 tabs), Reports (5 tabs), AuthModal
+  ├── Dedicated V11 research/PWA routes: /offline, /field-validation, /intervention-learning
+  └── Shared services: speedtwinApiClient.js (in-memory Bearer JWT), treatmentIdMapper.js, offline IndexedDB/SW engine, domain adapters
         │  HTTPS / REST JSON / Multipart (strict approved CORS + local dev LAN support)
         ▼
-Express 4 + Socket.IO + Mongoose 8 Backend (server/, port 5000, 132 registered /api endpoints)
+Express 4 + Socket.IO + Mongoose 8 Backend (server/, port 5000, 215 registered /api endpoints)
   ├── Security: Helmet, rate limiter (300 req/min), scrypt + HMAC-SHA256 JWT RBAC, Zod & Multer validation
   ├── Stability: Stable RoadSegment IDs preserved across re-analysis, lazy TF.js loading, request deduplication
   └── Storage & Providers: MongoDB Atlas (dev fallback: embedded MongoMemoryServer; E2E isolated via FORCE_MEMORY_DB=true)
@@ -59,35 +60,38 @@ Express 4 + Socket.IO + Mongoose 8 Backend (server/, port 5000, 132 registered /
 
 ### Prerequisites
 - Node.js `>= 20` (tested on `v26.13.1`) and `npm` (`npm.cmd` / `npx.cmd` on Windows PowerShell)
-- Copy `.env.example` → `.env` (root) and `new-frontend/.env.example` → `new-frontend/.env`
+- Copy `.env.example` → `.env` (root) and `final-frontend/.env.example` → `final-frontend/.env`
 - Never commit `.env` or place server-side secrets (`MONGODB_URI`, `TOMTOM_API_KEY`, `JWT_SECRET`, `ADMIN_BOOTSTRAP_KEY`) into `VITE_*` variables.
 
 ### Commands
 ```powershell
 # 1. Install dependencies
 npm.cmd install
-npm.cmd install --prefix new-frontend
+npm.cmd install --prefix final-frontend
 
-# 2. Run Backend (:5000) + Frontend (:3000) locally
+# 2. Run Backend (:5000) + Final Frontend (:3000) locally
 npm.cmd run dev
 
 # 3. Production build & TypeScript verification
-npm.cmd run lint --prefix new-frontend
+npm.cmd run lint --prefix final-frontend
 npm.cmd run build
 
-# 4. Run full Vitest Unit + Integration suite (isolated in-memory MongoDB)
+# 4. Run full Vitest Unit + Integration suite (31 files, 143 tests, isolated in-memory MongoDB)
 npm.cmd run test
 
-# 5. Run full isolated Playwright Integration E2E suite (ports 5055 / 4175, FORCE_MEMORY_DB=true)
-npm.cmd run test:e2e:new
+# 5. Run full Final Frontend E2E + 4-Journey + Visual Parity suite (isolated ports 5057 / 4177, FORCE_MEMORY_DB=true)
+npm.cmd run test:e2e:final
 
-# 6. Run Playwright visual & responsive layout regression suite (against localhost:3000)
-npm.cmd run test:visual
+# 6. Run specialised V11 Playwright suites (Offline PWA, Field Validation, Self-Learning Digital Twin)
+npm.cmd run test:offline
+npm.cmd run test:field-validation
+npm.cmd run test:intervention-learning
 ```
 
 - **Local Frontend:** `http://localhost:3000`
 - **Local Backend API & Health Check:** `http://localhost:5000/api/health`
-- **Postman Collection (132 endpoints, secret-free):** [`docs/postman/SpeedTwin_Backend.postman_collection.json`](docs/postman/SpeedTwin_Backend.postman_collection.json) & [`docs/postman/SpeedTwin_Local.postman_environment.json`](docs/postman/SpeedTwin_Local.postman_environment.json)
+- **Master V11 Postman Collection (secret-free):** [`docs/postman/SpeedTwin_V11_Master_Complete.postman_collection.json`](docs/postman/SpeedTwin_V11_Master_Complete.postman_collection.json)
+- **Manual Testing Guide:** [`docs/V11_FINAL_MANUAL_TESTING_GUIDE.md`](docs/V11_FINAL_MANUAL_TESTING_GUIDE.md)
 
 ---
 
