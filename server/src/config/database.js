@@ -58,7 +58,8 @@ export async function connectDatabase({ forceMemory = false } = {}) {
   if (!useIsolatedMemory) {
     try {
       const connectOpts = {
-        serverSelectionTimeoutMS: env.NODE_ENV === 'production' ? 8000 : 5500
+        serverSelectionTimeoutMS: env.NODE_ENV === 'production' ? 10000 : 10000,
+        family: 4
       };
       if (process.env.MONGODB_DB_NAME && process.env.MONGODB_DB_NAME.trim()) {
         connectOpts.dbName = process.env.MONGODB_DB_NAME.trim();
@@ -73,12 +74,16 @@ export async function connectDatabase({ forceMemory = false } = {}) {
       };
       return getDatabaseStatus();
     } catch (err) {
+      const maskedUri = env.MONGODB_URI.replace(/\/\/([^:]+):([^@]+)@/, '//***:***@');
+      const sanitizedMsg = String(err?.message || 'Unknown connection error').replace(
+        /\/\/([^:/\s]+):([^@\s]+)@/g,
+        '//***:***@'
+      );
       if (!env.USE_MEMORY_DB_FALLBACK || env.NODE_ENV === 'production') {
-        throw new Error(
-          `Production/External MongoDB connection failed (${env.MONGODB_URI.replace(/\/\/([^:]+):([^@]+)@/, '//***:***@')}): ${err.message}`
-        );
+        throw new Error(`Production/External MongoDB connection failed (${maskedUri}): ${sanitizedMsg}`);
       }
-      dbState.fallbackReason = `Primary MongoDB (${env.MONGODB_URI.replace(/\/\/([^:]+):([^@]+)@/, '//***:***@')}) unreachable: ${err.message}. Activated embedded MongoDB server.`;
+      dbState.fallbackReason = `Primary MongoDB (${maskedUri}) unreachable: ${sanitizedMsg}. Activated embedded MongoDB server.`;
+      console.warn(`[SpeedTwin DB] ${dbState.fallbackReason}`);
     }
   }
 
