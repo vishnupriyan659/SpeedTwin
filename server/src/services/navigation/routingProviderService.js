@@ -377,8 +377,11 @@ export async function calculateNavigationRoute({
   includeAlternatives = true,
   forceRefresh = false
 }) {
-  const resolvedOrigin = await resolveEndpoint(origin, 'origin');
-  const resolvedDest = await resolveEndpoint(destination, 'destination');
+  const startedAtMs = Date.now();
+  const [resolvedOrigin, resolvedDest] = await Promise.all([
+    resolveEndpoint(origin, 'origin'),
+    resolveEndpoint(destination, 'destination')
+  ]);
   const vehMode = normalizeVehicleMode(vehicleCategory);
 
   const straightKm = turf.distance(
@@ -405,7 +408,12 @@ export async function calculateNavigationRoute({
     .digest('hex');
 
   if (!forceRefresh) {
-    const cached = await NavigationRoute.findOne({ cacheKey, expiresAt: { $gt: new Date() } }).lean().catch(() => null);
+    const cached = await NavigationRoute.findOne({
+      cacheKey,
+      $or: [{ cacheExpiresAt: { $gt: new Date() } }, { cacheExpiresAt: { $exists: false }, expiresAt: { $gt: new Date() } }]
+    })
+      .lean()
+      .catch(() => null);
     if (cached) {
       return { ...cached, cacheHit: true, dataClassification: 'CACHED_REAL_DATA' };
     }
@@ -455,6 +463,24 @@ export async function calculateNavigationRoute({
           estimatedDurationMinutes: roundTo((alt.summary?.travelTimeInSeconds || 0) / 60, 1),
           trafficDelayMinutes: roundTo((alt.summary?.trafficDelayInSeconds || 0) / 60, 1)
         }));
+        const fullAlternatives = routes
+          .slice(1)
+          .map((alt, idx) => {
+            const altCoords = (alt.legs || []).flatMap((leg) =>
+              (leg.points || []).map((pt) => [Number(pt.longitude), Number(pt.latitude)])
+            );
+            if (altCoords.length < 2) return null;
+            return {
+              alternativeIndex: idx + 1,
+              totalDistanceMetres: Number(alt.summary?.lengthInMeters || 0),
+              totalDistanceKm: roundTo((alt.summary?.lengthInMeters || 0) / 1000, 2),
+              estimatedDurationSeconds: Number(alt.summary?.travelTimeInSeconds || 0),
+              estimatedDurationMinutes: roundTo((alt.summary?.travelTimeInSeconds || 0) / 60, 1),
+              trafficDelaySeconds: Number(alt.summary?.trafficDelayInSeconds || 0),
+              geometry: { type: 'LineString', coordinates: altCoords }
+            };
+          })
+          .filter(Boolean);
 
         parsedRoute = {
           provider: 'TOMTOM_ROUTING_V1',
@@ -463,7 +489,8 @@ export async function calculateNavigationRoute({
           trafficDelaySeconds: Number(primary.summary.trafficDelayInSeconds || 0),
           coordinates: coords,
           instructions,
-          alternativesSummary: alts
+          alternativesSummary: alts,
+          alternatives: fullAlternatives
         };
       }
     } catch (e) {
@@ -512,6 +539,22 @@ export async function calculateNavigationRoute({
           estimatedDurationMinutes: roundTo((alt.duration || 0) / 60, 1),
           trafficDelayMinutes: 0
         }));
+        const fullAlternatives = routes
+          .slice(1)
+          .map((alt, idx) => {
+            const altCoords = alt.geometry?.coordinates || [];
+            if (altCoords.length < 2) return null;
+            return {
+              alternativeIndex: idx + 1,
+              totalDistanceMetres: Math.round(alt.distance || 0),
+              totalDistanceKm: roundTo((alt.distance || 0) / 1000, 2),
+              estimatedDurationSeconds: Math.round(alt.duration || 0),
+              estimatedDurationMinutes: roundTo((alt.duration || 0) / 60, 1),
+              trafficDelaySeconds: 0,
+              geometry: { type: 'LineString', coordinates: altCoords }
+            };
+          })
+          .filter(Boolean);
 
         parsedRoute = {
           provider: 'OSRM_PUBLIC_DRIVING',
@@ -520,7 +563,8 @@ export async function calculateNavigationRoute({
           trafficDelaySeconds: 0,
           coordinates: primary.geometry.coordinates,
           instructions,
-          alternativesSummary: alts
+          alternativesSummary: alts,
+          alternatives: fullAlternatives
         };
       }
     } catch (e) {
@@ -555,8 +599,13 @@ export async function calculateNavigationRoute({
     bbox,
     instructions: parsedRoute.instructions,
     alternativesSummary: parsedRoute.alternativesSummary,
+    alternatives: parsedRoute.alternatives || [],
+    routeVersion: 1,
+    calculationLatencyMs: Date.now() - startedAtMs,
     calculatedAt: new Date(),
-    expiresAt: new Date(Date.now() + 20 * 60 * 1000)
+    // Unused route cache expires in 20 minutes; active navigation route validity extends 6 hours
+    cacheExpiresAt: new Date(Date.now() + 20 * 60 * 1000),
+    expiresAt: new Date(Date.now() + 6 * 60 * 60 * 1000)
   });
 
   return { ...doc.toObject(), cacheHit: false };

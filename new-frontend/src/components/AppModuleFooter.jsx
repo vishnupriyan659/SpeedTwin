@@ -4,15 +4,23 @@ import { Info, ShieldAlert, X } from 'lucide-react';
 import { MOTION_EASE } from '../motion/motionTokens.js';
 import { useReducedMotionPref } from './MotionPrimitives.jsx';
 
+import { isBackendConfigured } from '../services/speedtwinApiClient.js';
+
 /**
  * Compact, purposeful footer for analytical and documentation workspaces
  * (Analytics, Strategy, Reports). Intentionally omitted from map-first
  * Overview/Explore canvases and Live Drive.
  */
 export default function AppModuleFooter({
-  dataStatusLabel = 'Demonstration mode · Preliminary assessment',
+  dataStatusLabel,
+  moduleContext,
   moduleNote = 'Preliminary engineering screening — requires field verification before formal design approval.',
 }) {
+  const resolvedStatusLabel =
+    dataStatusLabel ||
+    (isBackendConfigured()
+      ? `Connected backend${moduleContext ? ` · ${moduleContext}` : ''}`
+      : `Demonstration mode · Preliminary assessment`);
   const reducedMotion = useReducedMotionPref();
   const [infoOpen, setInfoOpen] = useState(false);
 
@@ -28,7 +36,7 @@ export default function AppModuleFooter({
             <span aria-hidden="true" className="text-white/20">
               ·
             </span>
-            <span>{dataStatusLabel}</span>
+            <span>{resolvedStatusLabel}</span>
             <span aria-hidden="true" className="hidden md:inline text-white/20">
               ·
             </span>

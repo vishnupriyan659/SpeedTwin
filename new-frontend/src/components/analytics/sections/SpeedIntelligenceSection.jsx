@@ -235,8 +235,8 @@ export default function SpeedIntelligenceSection({ analytics, filteredSegments }
                 2. OSM Recorded Tag
               </div>
               <div className="mt-1 font-display text-base font-extrabold text-[#F5FAFA]">
-                {inspectedGuidance.osmRecordedLimitKmh !== null
-                  ? `${inspectedGuidance.osmRecordedLimitKmh} km/h`
+                {inspectedGuidance.osmRecordedSpeedKmh != null
+                  ? `${inspectedGuidance.osmRecordedSpeedKmh} km/h`
                   : 'Not tagged'}
               </div>
               <div className="mt-0.5 text-[10px] text-[#8FA8AE]">
@@ -301,23 +301,25 @@ export default function SpeedIntelligenceSection({ analytics, filteredSegments }
           <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
             <div
               className={`rounded-xl border p-3.5 lg:col-span-7 ${
-                inspectedGuidance.suppressed
+                inspectedGuidance.numericalGuidanceSuppressed
                   ? 'border-[#FFB547]/35 bg-[#FFB547]/[0.07]'
                   : 'border-[#5DF2BC]/35 bg-[#5DF2BC]/[0.07]'
               }`}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-xs font-bold text-[#F5FAFA]">
-                  {inspectedGuidance.suppressed ? (
+                  {inspectedGuidance.numericalGuidanceSuppressed ? (
                     <AlertTriangle className="h-4 w-4 text-[#FFB547]" />
                   ) : (
                     <ShieldAlert className="h-4 w-4 text-[#5DF2BC]" />
                   )}
                   <span>
                     driverGuidance Output:{' '}
-                    {inspectedGuidance.suppressed
+                    {inspectedGuidance.numericalGuidanceSuppressed
                       ? 'Numeric Speed Recommendation Suppressed'
-                      : `${inspectedGuidance.recommendedSafeSpeedKmh} km/h Advisory Guidance`}
+                      : inspectedGuidance.advisorySpeedKmh != null
+                        ? `${inspectedGuidance.advisorySpeedKmh} km/h Advisory Guidance`
+                        : 'Advisory Unavailable'}
                   </span>
                 </div>
                 <span className="rounded-md border border-white/12 bg-[#03161D]/80 px-2 py-0.5 text-[10px] font-semibold uppercase text-[#CFE0E4]">
@@ -326,9 +328,9 @@ export default function SpeedIntelligenceSection({ analytics, filteredSegments }
               </div>
 
               <p className="mt-2 text-xs leading-relaxed text-[#E2EEF0]">
-                {inspectedGuidance.suppressed
-                  ? inspectedGuidance.suppressionReason
-                  : inspectedGuidance.advisoryMessage}
+                {inspectedGuidance.numericalGuidanceSuppressed
+                  ? inspectedGuidance.suppressionReason || inspectedGuidance.cautionMessage
+                  : inspectedGuidance.cautionMessage}
               </p>
 
               {inspectedGuidance.cautionReasons?.length > 0 && (

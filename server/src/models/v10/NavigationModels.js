@@ -63,7 +63,17 @@ const navigationRouteSchema = new mongoose.Schema(
       }
     ],
     alternativesSummary: [{ type: mongoose.Schema.Types.Mixed }],
-    // Populated by Phase 2 Dynamic Route Segmentation & Hazard Discovery
+    // Phase 3: Genuine provider-returned alternative routes & normalized safety comparison
+    routeVersion: { type: Number, default: 1 },
+    alternatives: [{ type: mongoose.Schema.Types.Mixed }],
+    alternativeComparison: { type: mongoose.Schema.Types.Mixed, default: null },
+    trafficFlowSnapshot: { type: mongoose.Schema.Types.Mixed, default: null },
+    trafficFlowSnapshots: [{ type: mongoose.Schema.Types.Mixed }],
+    trafficIncidents: [{ type: mongoose.Schema.Types.Mixed }],
+    enrichmentSources: [{ type: mongoose.Schema.Types.Mixed }],
+    calculationLatencyMs: { type: Number, default: null },
+    analysisLatencyMs: { type: Number, default: null },
+    // Populated by Phase 2/3 Dynamic Route Segmentation & Hazard Discovery
     safetyAnalysisCompleted: { type: Boolean, default: false },
     safetyAnalysedAt: { type: Date, default: null },
     safetySegments: [{ type: mongoose.Schema.Types.Mixed }],
@@ -73,6 +83,8 @@ const navigationRouteSchema = new mongoose.Schema(
     solarSnapshot: { type: mongoose.Schema.Types.Mixed, default: null },
     safetySummary: { type: mongoose.Schema.Types.Mixed, default: null },
     calculatedAt: { type: Date, default: Date.now },
+    // Phase 3.5: Unused route cache expires in 20m; active journey route validity persists 6h
+    cacheExpiresAt: { type: Date, default: () => new Date(Date.now() + 20 * 60 * 1000) },
     expiresAt: { type: Date, required: true }
   },
   { timestamps: true }
@@ -85,11 +97,19 @@ const navigationSessionSchema = new mongoose.Schema(
     sessionCode: { type: String, required: true, unique: true, index: true },
     anonymousSessionId: { type: String, required: true, index: true },
     routeId: { type: String, required: true, index: true },
+    routeVersion: { type: Number, default: 1 },
     mode: {
       type: String,
       enum: ['LIVE_GPS_MODE', 'RECORDED_JOURNEY_REPLAY', 'SIMULATED_DEMONSTRATION_MODE'],
       default: 'LIVE_GPS_MODE'
     },
+    journeySourceType: {
+      type: String,
+      enum: ['LIVE_GPS', 'RECORDED_JOURNEY', 'SIMULATED_JOURNEY'],
+      default: 'LIVE_GPS'
+    },
+    isEmpiricalEligible: { type: Boolean, default: false },
+    preferredLanguage: { type: String, enum: ['en-IN', 'ta-IN'], default: 'en-IN' },
     vehicleCategory: {
       type: String,
       enum: ['car', 'motorcycle', 'bus', 'truck'],
@@ -97,10 +117,11 @@ const navigationSessionSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ['ACTIVE', 'ARRIVED', 'ENDED'],
+      enum: ['ACTIVE', 'PAUSED', 'ARRIVED', 'COMPLETED', 'STOPPED', 'ENDED'],
       default: 'ACTIVE'
     },
     consentGranted: { type: Boolean, default: false },
+    persistHistoryConsented: { type: Boolean, default: false },
     activeSegmentIndex: { type: Number, default: 0 },
     activeSegmentCode: { type: String, default: null },
     distanceTravelledMetres: { type: Number, default: 0 },
@@ -110,10 +131,22 @@ const navigationSessionSchema = new mongoose.Schema(
     deviationDetected: { type: Boolean, default: false },
     replayCursorIndex: { type: Number, default: 0 },
     lastFix: { type: mongoose.Schema.Types.Mixed, default: null },
+    lastMatchState: { type: mongoose.Schema.Types.Mixed, default: null },
     recentAlertMap: { type: mongoose.Schema.Types.Mixed, default: {} },
+    alertLifecycleMap: { type: mongoose.Schema.Types.Mixed, default: {} },
+    emittedAlertCount: { type: Number, default: 0 },
+    suppressedAlertCount: { type: Number, default: 0 },
+    recentAlertAudit: [{ type: mongoose.Schema.Types.Mixed }],
+    consentedHistory: [{ type: mongoose.Schema.Types.Mixed }],
     rerouteHistory: [{ type: mongoose.Schema.Types.Mixed }],
+    lastRerouteAt: { type: Date, default: null },
+    rerouteInProgress: { type: Boolean, default: false },
     startedAt: { type: Date, default: Date.now },
-    endedAt: { type: Date, default: null }
+    lastActivityAt: { type: Date, default: Date.now },
+    pausedAt: { type: Date, default: null },
+    endedAt: { type: Date, default: null },
+    inactivityTimeoutMinutes: { type: Number, default: 90 },
+    expiresAt: { type: Date, default: () => new Date(Date.now() + 12 * 60 * 60 * 1000) }
   },
   { timestamps: true }
 );

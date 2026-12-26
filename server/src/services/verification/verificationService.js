@@ -13,8 +13,14 @@ const VERIFICATION_CATALOG = {
       { label: 'Continuous physical pedestrian separation / protected footpath present', value: 'CONFIRMED_PRESENT' }
     ],
     applyToSegment: (seg, val) => {
-      seg.infrastructure.pedestrianSeparation = val;
-      seg.infrastructure.footpathAvailable = val === 'CONFIRMED_PRESENT' ? 'YES' : 'NO';
+      const normalized =
+        val === 'YES'
+          ? 'CONFIRMED_PRESENT'
+          : val === 'NO'
+            ? 'CONFIRMED_ABSENT'
+            : val;
+      seg.infrastructure.pedestrianSeparation = normalized;
+      seg.infrastructure.footpathAvailable = normalized === 'CONFIRMED_PRESENT' ? 'YES' : 'NO';
     }
   },
   operatingSpeedKmh: {

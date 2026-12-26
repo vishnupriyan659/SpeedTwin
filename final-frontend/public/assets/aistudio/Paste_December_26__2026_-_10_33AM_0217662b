@@ -1,0 +1,948 @@
+SPEEDTWIN V11 — COMPLETE EXPLORE EXPERIENCE REDESIGN
+
+Redesign the entire Explore module from the ground up.
+
+This is a complete visual and interaction makeover of Explore,
+including its discovery experience, corridor selection, search,
+filters, geographical labels, corridor details, comparison
+workspace, controls, transitions and micro-interactions.
+
+You have creative freedom to completely restructure the
+existing Explore layout.
+
+Do not simply recolour existing components, rearrange cards
+or apply additional shadows and rounded corners.
+
+The existing Overview is the approved visual reference.
+Explore must feel like another experience within the same
+carefully handcrafted product.
+
+==================================================
+1. DESIGN PHILOSOPHY
+==================================================
+
+Create an elegant, interactive geographical road atlas.
+
+The experience should combine:
+
+- Premium cartographic design
+- Editorial typography
+- Handcrafted miniature illustrations
+- Tactile physical interactions
+- Thoughtful motion design
+- Clear engineering information
+- Professional road safety intelligence
+
+Every element should have a purpose.
+
+Avoid generic AI-generated SaaS dashboard aesthetics.
+
+STRICTLY AVOID:
+
+- Large dashboard headings
+- Hero sections
+- Excessive cards
+- Repeated action buttons
+- Generic icon grids
+- Excessive pill-shaped controls
+- Decorative gradients
+- Glassmorphism everywhere
+- Artificial blurred backgrounds
+- Large white containers
+- Excessive borders
+- Unnecessary explanatory paragraphs
+- Developer terminology
+- Fake live indicators
+- Meaningless badges
+- Decorative statistics
+- Unnecessary dropdown menus
+- Random animations
+- Generic settings buttons
+- Floating boxes covering roads
+
+Do not introduce a new visual theme.
+
+Retain the approved pastel strawberry, soft blush,
+champagne and deep berry colour system from Overview.
+
+Use the existing approved typography, custom wordmark,
+illustration style and motion language.
+
+Maintain strong contrast and professional readability.
+
+==================================================
+2. PRESERVE THE EXISTING NAVIGATION
+==================================================
+
+The existing left-side floating navigation dock from
+Overview is approved.
+
+Reuse the exact same component.
+
+Do not redesign it.
+Do not reposition it.
+Do not change its dimensions.
+Do not change its icon illustrations.
+Do not change its interaction behaviour.
+Do not replace it with another sidebar.
+
+Keep the same custom sports coupe cursor, existing
+sparkle system and active navigation treatment.
+
+Maintain visual continuity when switching between
+Overview and Explore.
+
+==================================================
+3. DEFAULT EXPLORE EXPERIENCE
+==================================================
+
+When Explore opens through the main navigation, present
+a clean, spacious, full-screen geographical map.
+
+The map must automatically frame both available highways:
+
+- NH-332
+- SH-58
+
+Calculate geographical bounds dynamically from the
+actual available corridor geometries.
+
+Do not restore an old zoomed-in camera position when
+the user explicitly opens Explore through navigation.
+
+Preserve intentional deep links and return navigation
+from comparison or corridor-specific actions.
+
+The default screen should contain only:
+
+- Existing left navigation dock
+- A compact floating discovery/search control
+- Street and Satellite switch
+- Essential map navigation controls
+- Beautiful geographical highway markers
+- A compact contextual legend when necessary
+
+No permanently expanded left information panel.
+
+No permanently expanded right information panel.
+
+No large information boxes at startup.
+
+No introductory text explaining how to use the map.
+
+Maximise the visible geographic space.
+
+==================================================
+4. SIGNATURE GEOGRAPHICAL HIGHWAY MARKERS
+==================================================
+
+Replace the existing ordinary rectangular highway
+labels with handcrafted miniature highway signboards.
+
+Take visual inspiration from real Indian highway signs,
+milestones and road signage.
+
+Each corridor should have a carefully illustrated
+geographical marker containing:
+
+- Highway identifier
+- Short place or corridor name
+- A subtle road-safety distribution indicator
+
+Use restrained champagne hardware details, miniature
+signposts and crisp typography.
+
+The illustrations should feel professionally drawn,
+not cartoonish or childish.
+
+NH and SH identifiers should be visually distinguishable.
+
+Avoid enormous labels, large background boxes and
+unnecessary information.
+
+SIGNATURE INTERACTION:
+
+When entering Explore:
+
+- Reveal the corridors through a subtle geographical
+  road-drawing animation.
+- Introduce the signboards with a small physical
+  settling movement.
+- Use a restrained stagger between corridors.
+- Finish the entrance quickly without blocking usage.
+
+When hovering over a corridor marker:
+
+- Gently lift the signboard by a few pixels.
+- Illuminate its corresponding geographical road.
+- Give the signboard edge a brief champagne reflection.
+- Slightly reduce emphasis on unrelated corridors.
+- Provide subtle cursor headlight acknowledgement.
+
+Do not display an additional hover popup.
+
+The marker itself should communicate the interaction.
+
+At distant zoom levels, maintain readable geographical
+identifiers even when the actual corridor is very short
+on screen.
+
+As the camera approaches, transition from the signboard
+to the detailed road representation.
+
+Use collision detection, edge padding and intelligent
+label placement.
+
+Never allow markers to cover the actual highway route.
+
+==================================================
+5. FLOATING DISCOVERY AND SEARCH CONTROL
+==================================================
+
+Replace the existing crowded corridor toolbar and
+large discovery sidebar with a compact, elegant
+floating discovery control.
+
+Design it like a handcrafted geographical search instrument
+that belongs to the Overview visual family.
+
+Default state:
+
+- Small illustrated search icon
+- Simple search placeholder
+- One meaningful discovery/filter control
+
+Suggested placeholder:
+
+"Find a road or place"
+
+On activation, unfold a lightweight discovery surface
+with carefully structured results.
+
+Support existing search capabilities:
+
+- Highway numbers
+- Corridor names
+- Districts
+- Villages and towns
+- Schools
+- Hospitals
+- Junctions
+- Safety zones
+- Road segments
+
+Do not show all categories simultaneously when empty.
+
+Show useful recent searches and available corridors
+when appropriate.
+
+Search results should have:
+
+- Small contextual illustration
+- Primary place name
+- Subtle secondary highway information
+- Relevant distance or category when available
+
+Hovering a search result should highlight its location
+on the geographical map without moving the camera
+aggressively.
+
+Selecting a result should smoothly move the camera
+to the actual location.
+
+Provide proper keyboard navigation, Escape dismissal
+and mobile touch behaviour.
+
+Avoid unnecessary search and clear buttons when
+the same function is already accessible.
+
+==================================================
+6. REIMAGINE DISCOVERY FILTERS
+==================================================
+
+The current Rural Safety Discovery section contains
+too many equally styled buttons.
+
+Replace it with a compact, intentional geographical
+discovery experience.
+
+Use small handcrafted illustrations for meaningful
+categories such as:
+
+- Schools
+- Village approaches
+- Junctions
+- Pedestrian crossings
+- Sharp bends
+- Speed concerns
+- Field verification
+
+Only display categories supported by the available data.
+
+Do not display an entire grid of generic chips.
+
+Use progressive disclosure.
+
+The user should be able to choose a category and
+immediately see the relevant geographical locations.
+
+For example, selecting Schools should:
+
+- Reveal actual school locations.
+- Highlight the corresponding road segments.
+- Display small illustrated school buildings.
+- Allow selection of individual locations.
+- Present only relevant information.
+
+Use a compact contextual count when useful.
+
+Avoid large explanatory descriptions.
+
+Keep advanced filters available through one discreet
+control only when genuinely required.
+
+Preserve all existing functional filtering capabilities.
+
+Do not fabricate missing locations or evidence.
+
+==================================================
+7. SIGNATURE CORRIDOR SELECTION EXPERIENCE
+==================================================
+
+This should be the defining interaction of Explore.
+
+When a highway is selected:
+
+1. The selected highway signboard acknowledges the click
+   through a subtle physical press and champagne glint.
+
+2. The map camera travels smoothly towards the actual
+   corridor geometry.
+
+3. The selected highway progressively reveals its
+   road-safety segments.
+
+4. Unrelated geographical overlays become less prominent.
+
+5. Actual start and end locations appear with refined
+   miniature geographical markers.
+
+6. Relevant landmarks progressively appear according
+   to zoom level and available evidence.
+
+7. A compact floating corridor information surface
+   unfolds outside the important route area.
+
+8. A geographical road profile becomes available for
+   direct segment exploration.
+
+The movement should feel continuous and intentional.
+
+Avoid:
+
+- Sudden map jumps
+- Flashing overlays
+- White endpoint circles
+- Thick glowing road borders
+- Duplicate road lines
+- Large opaque map coverings
+- Long cinematic delays
+
+Allow the user to interrupt camera animation by
+interacting with the map.
+
+Preserve the real road geometry throughout.
+
+Clicking an empty map area should clear the current
+selection and return to the complete network view
+when appropriate.
+
+==================================================
+8. COMPLETELY REDESIGN THE CORRIDOR INFORMATION PANEL
+==================================================
+
+Remove the current tall, dense, report-like right panel.
+
+Create a compact floating corridor information card
+inspired by a beautifully designed engineering field record.
+
+It must be draggable, collapsible and responsive.
+
+Use deliberate spacing, typographic hierarchy and
+small custom illustrations.
+
+The initial visible content should contain only:
+
+- Highway identifier
+- Corridor name
+- District
+- Corridor length
+- Number of segments
+- A compact risk distribution visual
+
+Present these as one cohesive composition.
+
+Do not create individual KPI cards for each value.
+
+The most important information should be readable
+within a few seconds.
+
+Additional information should be available through
+meaningful expansion:
+
+- Safety review locations
+- Speed information
+- Evidence completeness
+- Infrastructure information
+
+Only one detailed section needs to be expanded at
+a time on smaller screens.
+
+Replace repetitive progress bars with visualisations
+suited to the information.
+
+Keep evidence limitations accessible and concise.
+
+Do not hide essential scientific limitations or
+misrepresent preliminary screening as verified safety.
+
+Do not expose raw database field names or technical
+implementation terminology.
+
+The panel should adapt its position intelligently
+to the location of the highway.
+
+When dragged, it should remain within the viewport
+and avoid other essential controls.
+
+Dragging the panel must not drag the map underneath.
+
+==================================================
+9. INTERACTIVE CORRIDOR PROFILE
+==================================================
+
+Introduce a refined geographical corridor profile,
+visually consistent with the approved Overview timeline.
+
+It should appear contextually when a corridor is selected.
+
+Represent the actual highway segments with their
+corresponding safety categories.
+
+Use the existing safety colour system:
+
+MONITOR — Emerald green
+VERIFY_FIRST — Amber
+PRIORITY_REVIEW — Coral red
+CANNOT_ASSESS — Neutral grey
+
+The strawberry theme must never replace the semantic
+road safety colours.
+
+As the user moves across the profile:
+
+- Highlight the corresponding geographical segment.
+- Preserve its own safety colour.
+- Slightly increase its visual prominence.
+- Move a small champagne indicator across the profile.
+- Update a compact fixed information area with the
+  relevant segment and chainage.
+
+Do not blur the remaining highway.
+
+Do not add white borders or white endpoint circles.
+
+Do not display large cursor-following tooltips.
+
+Ensure the entire segment interaction area responds,
+including the regions surrounding labels.
+
+Clicking a segment should focus its actual geographical
+location and display the relevant information.
+
+Support touch scrubbing and keyboard navigation.
+
+==================================================
+10. LANDMARKS AND GEOGRAPHICAL DETAILING
+==================================================
+
+Reuse and refine Overview's handcrafted miniature
+landmark illustration language.
+
+Where supported by actual geographical data, include:
+
+- School buildings
+- Hospitals
+- Bus stops
+- Village homes
+- Junctions
+- Pedestrian crossings
+- Bridges
+- Sharp bends
+- Railway crossings
+
+Use small, carefully illustrated SVG assets with
+consistent perspective and restrained detailing.
+
+Do not use random generic map pins.
+
+Landmarks should become visible progressively as
+the user zooms in.
+
+At distant zoom levels, prioritise corridor locations.
+
+At medium zoom levels, prioritise safety zones.
+
+At close zoom levels, reveal individual landmarks.
+
+Implement intelligent text collision management.
+
+Place labels beside the road with small leader lines
+when necessary.
+
+Never allow text labels to sit directly over important
+road segments, markers or map controls.
+
+Do not introduce fictional buildings or geographical
+features to make the map appear populated.
+
+==================================================
+11. HANDCRAFTED BUTTON DESIGN
+==================================================
+
+Every Explore-specific control must feel intentionally
+designed for SpeedTwin.
+
+Avoid the standard rectangular button with a generic
+icon and text repeated throughout the application.
+
+Where appropriate, use:
+
+- Miniature illustrated compass
+- Folded map illustration
+- Carefully drawn magnifying lens
+- Small geographical signboard
+- Handcrafted satellite illustration
+- Road comparison illustration
+
+Use the existing visual language of Overview.
+
+Each button must communicate its function clearly.
+
+BUTTON INTERACTIONS:
+
+Hover:
+- Small physical lift.
+- Refined colour transition.
+- Contextual icon motion.
+
+Press:
+- Subtle tactile compression.
+- Immediate acknowledgment.
+- Small champagne reflection or road-stud sparkle.
+
+Release:
+- Gentle return to resting position.
+
+Selected:
+- Clear persistent active state.
+
+Disabled:
+- Honest inactive appearance without inviting clicks.
+
+Examples:
+
+- A compass needle gently aligns when activated.
+- A folded map unfolds slightly when opening discovery.
+- A satellite shifts its orientation when switching imagery.
+- Comparison road lines briefly align when selected.
+
+Avoid excessive animation.
+
+Do not animate every icon continuously.
+
+No irrelevant buttons should be introduced for the
+purpose of decoration.
+
+==================================================
+12. CUSTOM CURSOR EXPERIENCE
+==================================================
+
+Reuse the exact approved custom sports coupe cursor
+from Overview.
+
+Do not rebuild its tracking engine.
+
+Preserve its current responsiveness and smoothness.
+
+Introduce contextual acknowledgements only:
+
+- Brief headlight illumination over selectable highways.
+- Subtle directional response over interactive landmarks.
+- Small champagne reflection when selecting a location.
+- Restrained brake-light acknowledgment on click.
+
+The cursor should never obscure the selected location.
+
+Preserve pointer accuracy and the existing hotspot.
+
+Do not introduce noticeable cursor delays, trails,
+constant particles or React state updates on every
+pointer movement.
+
+Use standard text cursors for input fields and
+appropriate native interaction cursors when needed.
+
+Disable custom cursor behaviour on touch devices.
+
+==================================================
+13. REIMAGINE CORRIDOR COMPARISON
+==================================================
+
+The existing comparison popup resembles a spreadsheet.
+
+Completely redesign it as a visually engaging,
+side-by-side geographical comparison experience.
+
+When a corridor is selected for comparison:
+
+- Introduce a compact floating comparison tray.
+- Represent each corridor through a miniature highway
+  sign and a simplified route silhouette generated
+  from its actual geometry.
+- Avoid a large permanent bottom toolbar.
+
+Allow selection of the existing supported 2–4 corridors.
+
+When comparison opens, create a spacious dedicated
+comparison surface with:
+
+- Well-balanced corridor headings.
+- Miniature route illustrations.
+- Relative length visualisation.
+- Proportional safety distribution ribbons.
+- Aligned speed comparison.
+- Evidence completeness.
+- Priority segments per kilometre.
+- Verification requirements.
+- Infrastructure comparisons where evidence exists.
+
+Use aligned horizontal charts, meaningful numerical
+labels and restrained visual emphasis.
+
+Use a shared scale wherever comparisons require it.
+
+Avoid:
+
+- Repeated metric cards
+- Huge chart legends
+- Dense spreadsheet tables as the main experience
+- Unnecessary descriptions
+- Decorative gauges
+- Unsupported superiority claims
+
+Detailed numerical information can remain accessible
+through a secondary expandable table.
+
+Never declare a highway safer purely because it has
+fewer priority segments or less available evidence.
+
+Use lightweight SVG route illustrations derived from
+existing geometry instead of additional MapLibre canvases.
+
+Closing comparison must restore the precise geographical
+state from which it was opened.
+
+==================================================
+14. MEANINGFUL CROSS-MODULE ACTIONS
+==================================================
+
+Remove the visual clutter of multiple equally prominent
+action buttons at the bottom of the existing corridor card.
+
+Use one clear primary action:
+
+"Open in Overview"
+
+Retain meaningful secondary actions:
+
+- Start Demo Drive
+- Compare
+- View Analytics
+
+Present them as a compact handcrafted contextual action
+group with clear accessible labels.
+
+Avoid repeating these actions elsewhere on the same screen.
+
+Every action must work and transfer the correct corridor,
+segment or location to its destination.
+
+Return navigation must preserve meaningful user context.
+
+Do not create placeholder buttons, fake actions or
+non-functional controls.
+
+Keep corridor onboarding only where it has an actual
+purpose and clearly distinguish informational guidance
+from available backend functionality.
+
+==================================================
+15. PREMIUM MICRO-INTERACTIONS AND TINY DETAILS
+==================================================
+
+The experience should reward attention to detail.
+
+Introduce subtle road-safety-inspired motion:
+
+- A miniature road-stud reflection travelling briefly
+  along a newly selected route.
+- A milestone settling gently into place.
+- A champagne edge glint on selection.
+- Small landmark entrance animations.
+- A restrained gliding segment indicator.
+- Physical unfolding of discovery surfaces.
+- Smooth transition between selected highway records.
+- A miniature compass responding to actual map bearing.
+- Contextual button acknowledgements.
+- Existing champagne sparkle effects on meaningful
+  successful interactions.
+
+Use the existing sparkle system through a non-interactive
+portal above the relevant UI.
+
+Sparkles must be visible without obscuring labels.
+
+Avoid snow, confetti, random stars, excessive glowing,
+constant particles and decorative background movement.
+
+Every movement must communicate a change in state,
+selection, direction or geographical focus.
+
+Suggested motion timings:
+
+- Button press: 80–120ms
+- Hover response: 120–180ms
+- Small illustration: 180–280ms
+- Panel unfolding: 280–420ms
+- Corridor transition: 650–1100ms
+- Geographical route reveal: 500–850ms
+
+Use smooth, natural deceleration.
+
+Respect prefers-reduced-motion and existing accessibility
+settings.
+
+Do not replay the application introduction.
+
+==================================================
+16. RESPONSIVE EXPERIENCE
+==================================================
+
+Design intentionally for:
+
+- 1920px desktop
+- 1366px laptop
+- 1024px tablet
+- 768px narrow workspace
+- 390px mobile
+
+Desktop:
+
+- Spacious map-first composition.
+- Compact floating discovery controls.
+- Draggable corridor record.
+- Contextual corridor profile.
+
+Tablet:
+
+- Reduced control footprint.
+- Adaptive placement.
+- Collapsible information surfaces.
+
+Mobile:
+
+- Full-width interactive map.
+- Compact accessible search.
+- Expandable, draggable bottom sheet.
+- Touch-friendly geographical selection.
+- Existing mobile navigation behaviour.
+- Proper safe-area spacing.
+
+Prevent overlap between:
+
+- Search
+- Map mode switcher
+- Navigation dock
+- Corridor details
+- Zoom controls
+- Geographical labels
+- Comparison tray
+- Segment profile
+- Map attribution
+
+All scrollable content must scroll properly.
+
+Do not create nested scrolling traps.
+
+==================================================
+17. CRITICAL MAP ARCHITECTURE PROTECTION
+==================================================
+
+THE CURRENT MAP IMPLEMENTATION IS WORKING.
+
+DO NOT REBUILD, REPLACE OR UPGRADE THE MAP ENGINE.
+
+Strictly preserve:
+
+- MapLibre GL JS 5.24.1
+- Existing explicit WebGL1 rendering configuration
+- OpenStreetMap raster street tiles
+- Existing Satellite imagery integration
+- MapTiler provider configuration
+- Esri World Imagery fallback
+- Current map lifecycle management
+- Existing GPU resource management
+- Existing non-WebGL fallback
+- Existing map worker configuration
+- Existing React rendering-loop protections
+
+DO NOT:
+
+- Introduce WebGL2 requirements
+- Upgrade MapLibre
+- Introduce Leaflet
+- Re-enable Three.js
+- Introduce terrain or 3D extrusion layers
+- Create additional WebGL canvases
+- Change map provider authentication
+- Introduce WebGL capability probes
+- Recreate the map on every interaction
+- Change dependency versions
+- Modify package.json or lockfiles
+
+Use the existing map instance for geographical
+interactions and styling.
+
+Use existing feature-state capabilities where available
+for hover and selection.
+
+Use lightweight SVG, CSS and existing motion utilities
+for additional detailing.
+
+==================================================
+18. STRICT FUNCTIONAL AND BACKEND PRESERVATION
+==================================================
+
+This task is exclusively for Explore.
+
+Do not modify the appearance or behaviour of:
+
+- Overview
+- Opening sequence
+- Global navigation
+- Live Drive
+- Analytics
+- Strategy
+- Reports
+- Authentication
+- Offline functionality
+- Field Validation
+- Intervention Learning
+
+Preserve all existing V11 integrations.
+
+Do not modify:
+
+- Backend APIs
+- Database
+- Risk assessment calculations
+- Scientific thresholds
+- Evidence classifications
+- Existing data adapters
+- API contracts
+- Navigation services
+- GPS permissions
+- Environment variables
+- Feature flags
+
+Never fabricate data, hazards, risk categories,
+measurements or locations.
+
+Use the existing project data and verified calculations.
+
+Keep preview data and backend data clearly distinguished
+through concise existing provenance indicators.
+
+Scope styling to Explore so that no visual regressions
+occur in other modules.
+
+==================================================
+19. IMPLEMENTATION AND VERIFICATION
+==================================================
+
+Before editing, create a recoverable checkpoint.
+
+Inspect the current Explore implementation and approved
+Overview components.
+
+Reuse the existing design language and infrastructure.
+
+Implement the entire redesigned Explore experience,
+not just the initial landing appearance.
+
+Include all states:
+
+- Default network view
+- Search opened
+- Search results
+- Filter selection
+- Highway hover
+- Highway selection
+- Segment exploration
+- Landmark selection
+- Corridor comparison
+- Satellite mode
+- Empty results
+- Loading and error states
+- Mobile interaction
+
+Verify:
+
+- Both highways are visible on initial entry.
+- Both highways are selectable.
+- All existing discovery filters work.
+- Corridor and segment highlights are synchronised.
+- Markers and labels do not obscure highways.
+- Floating panels are genuinely draggable.
+- Comparison uses real data.
+- All buttons perform meaningful actions.
+- Map tiles render correctly.
+- Street and Satellite switching remain functional.
+- Repeated module navigation does not break the map.
+- No Maximum update depth exceeded errors occur.
+- No WebGL2 requests are introduced.
+- Production build and type checking pass.
+
+Use browser-based visual verification where available.
+
+Report any limitations honestly.
+
+FINAL CREATIVE EXPECTATION:
+
+Explore should feel like a beautifully crafted,
+interactive road atlas designed specifically for
+SpeedTwin.
+
+It should have the visual sophistication of a premium
+design portfolio, the usability of a professional
+geographical application and the personality of a
+thoughtfully handcrafted experience.
+
+The user should discover the intelligence of the product
+through interaction rather than reading explanations.
+
+Do not settle for a conventional dashboard with a new
+colour palette.
+
+Implement the complete experience now.

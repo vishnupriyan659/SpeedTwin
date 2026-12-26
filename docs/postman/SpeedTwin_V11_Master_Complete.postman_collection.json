@@ -1,0 +1,322 @@
+{
+  "info": {
+    "_postman_id": "speedtwin-v11-master-complete-2026",
+    "name": "SpeedTwin V11 — Master Complete API Verification Collection (GET/POST/PATCH/PUT/DELETE)",
+    "description": "Complete verified Postman collection covering all SpeedTwin V11 backend modules (215 endpoints): Health, Auth/RBAC, Corridors & Segments, 4 Predictive Navigation Journeys + Session Lifecycle + Reroute + Delete, Core 5 Safety Innovations, Budget & Scenarios, Verification, Settings (PUT), Phase 1 Validation, Phase 2 Datasets/Weather/Crashes/Planner, Phase 4 Offline Packages & Sync, Phase 5 Field Validation, and Phase 6 Self-Learning Digital Twin.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "authToken", "value": "" },
+    { "key": "corridorId", "value": "" },
+    { "key": "segmentId", "value": "" },
+    { "key": "segmentCode", "value": "NH332K-S001" },
+    { "key": "routeId", "value": "" },
+    { "key": "sessionCode", "value": "" },
+    { "key": "interventionId", "value": "" },
+    { "key": "trackerId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "01. Health & Authentication (RBAC)",
+      "item": [
+        {
+          "name": "GET Health & Registered Endpoint Count",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/health" }
+        },
+        {
+          "name": "POST Register Public Viewer (Default RBAC)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Manual QA Viewer\",\n  \"email\": \"qa.viewer.manual@speedtwin.test\",\n  \"password\": \"SpeedTwinV11#Pass\",\n  \"organisation\": \"Road Safety QA\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "POST Login & Save JWT Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.token) pm.collectionVariables.set('authToken', json.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"qa.viewer.manual@speedtwin.test\",\n  \"password\": \"SpeedTwinV11#Pass\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "GET Current Authenticated User (/me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+            "url": "{{baseUrl}}/api/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02. Corridors, Overview & Segments",
+      "item": [
+        {
+          "name": "GET List All Corridors (NH-332 & SH-58)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.corridors && json.corridors[0]) pm.collectionVariables.set('corridorId', json.corridors[0]._id);"
+                ]
+              }
+            }
+          ],
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/corridors" }
+        },
+        {
+          "name": "GET Corridor Map Bundle",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.segments && json.segments[0]) {",
+                  "  pm.collectionVariables.set('segmentId', json.segments[0]._id);",
+                  "  pm.collectionVariables.set('segmentCode', json.segments[0].segmentCode || 'NH332K-S001');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/corridors/{{corridorId}}/map-bundle" }
+        },
+        {
+          "name": "GET Single Segment Detail",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/segments/{{segmentId}}" }
+        },
+        {
+          "name": "GET Settings & PUT Settings (Engineer RBAC)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"countryCode\": \"IN\"\n}" },
+            "url": "{{baseUrl}}/api/settings"
+          }
+        }
+      ]
+    },
+    {
+      "name": "03. Predictive Rural Navigation (4 Required Journeys + Session + Reroute + Delete)",
+      "item": [
+        {
+          "name": "POST Journey 1 — Koliyanur to Valavanur (NH-332)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.route && json.route.routeId) pm.collectionVariables.set('routeId', json.route.routeId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"origin\": { \"label\": \"Koliyanur, Villupuram\", \"latitude\": 11.9285, \"longitude\": 79.5437 },\n  \"destination\": { \"label\": \"Valavanur, Villupuram\", \"latitude\": 11.9227, \"longitude\": 79.5858 },\n  \"vehicleCategory\": \"car\",\n  \"includeAlternatives\": true,\n  \"autoAnalyseSafety\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/nav/routes"
+          }
+        },
+        {
+          "name": "POST Journey 2 — Chengalpattu to Thirukazhukundram (SH-58)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"origin\": { \"label\": \"Chengalpattu\", \"latitude\": 12.6936, \"longitude\": 79.9805 },\n  \"destination\": { \"label\": \"Thirukazhukundram\", \"latitude\": 12.6021, \"longitude\": 80.0591 },\n  \"vehicleCategory\": \"motorcycle\",\n  \"includeAlternatives\": true,\n  \"autoAnalyseSafety\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/nav/routes"
+          }
+        },
+        {
+          "name": "POST Journey 3 — Ambattur to Tiruvallur",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"origin\": { \"label\": \"Ambattur\", \"latitude\": 13.1018, \"longitude\": 80.1612 },\n  \"destination\": { \"label\": \"Tiruvallur\", \"latitude\": 13.1429, \"longitude\": 79.9075 },\n  \"vehicleCategory\": \"car\",\n  \"includeAlternatives\": true,\n  \"autoAnalyseSafety\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/nav/routes"
+          }
+        },
+        {
+          "name": "POST Journey 4 — CIT Kundrathur to Sriperumbudur",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"origin\": { \"label\": \"CIT Kundrathur\", \"latitude\": 12.9715, \"longitude\": 80.0431 },\n  \"destination\": { \"label\": \"Sriperumbudur\", \"latitude\": 12.9748, \"longitude\": 79.9569 },\n  \"vehicleCategory\": \"car\",\n  \"includeAlternatives\": true,\n  \"autoAnalyseSafety\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/nav/routes"
+          }
+        },
+        {
+          "name": "POST Start Live Navigation Session",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.session && json.session.sessionCode) pm.collectionVariables.set('sessionCode', json.session.sessionCode);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-speedtwin-session", "value": "postman-qa-session" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"routeId\": \"{{routeId}}\",\n  \"mode\": \"LIVE_GPS_MODE\",\n  \"vehicleCategory\": \"car\",\n  \"consentGranted\": true,\n  \"preferredLanguage\": \"ta\",\n  \"voiceGuidanceEnabled\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/nav/sessions"
+          }
+        },
+        {
+          "name": "POST Send GPS Location Fix & Trigger Predictive Guidance",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-speedtwin-session", "value": "postman-qa-session" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"latitude\": 11.9281,\n  \"longitude\": 79.5520,\n  \"speedKmh\": 58,\n  \"headingDeg\": 95,\n  \"accuracyMeters\": 8,\n  \"autoReroute\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/nav/sessions/{{sessionCode}}/location"
+          }
+        },
+        {
+          "name": "POST Off-Route Deviation Reroute",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-speedtwin-session", "value": "postman-qa-session" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"latitude\": 11.9345,\n  \"longitude\": 79.5560\n}"
+            },
+            "url": "{{baseUrl}}/api/nav/sessions/{{sessionCode}}/reroute"
+          }
+        },
+        {
+          "name": "DELETE Navigation Session (Privacy Cleanup)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "x-speedtwin-session", "value": "postman-qa-session" }],
+            "url": "{{baseUrl}}/api/nav/sessions/{{sessionCode}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "04. Core Safety Innovations (Speed, RoadAudit, SpeedGuard, SignAudit, NightSight, Crashes)",
+      "item": [
+        { "name": "GET Speed Explainability (6-Category)", "request": { "method": "GET", "url": "{{baseUrl}}/api/v10/speed/explain/{{segmentId}}" } },
+        { "name": "GET RoadAudit Assessments", "request": { "method": "GET", "url": "{{baseUrl}}/api/v9/roadaudit/assessments?corridorId={{corridorId}}" } },
+        {
+          "name": "POST RoadAudit Design Simulation",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"segmentId\": \"{{segmentId}}\",\n  \"proposedChanges\": { \"pavedShoulderAdded\": true, \"trafficCalmingAdded\": true }\n}" },
+            "url": "{{baseUrl}}/api/v9/roadaudit/simulate"
+          }
+        },
+        { "name": "GET SpeedGuard Heatmap (k>=3 Privacy Gate)", "request": { "method": "GET", "url": "{{baseUrl}}/api/v9/speedguard/heatmap/{{corridorId}}" } },
+        { "name": "GET SignAudit Corridor Inventory", "request": { "method": "GET", "url": "{{baseUrl}}/api/v9/signaudit/inventory?corridorId={{corridorId}}" } },
+        { "name": "GET SignAudit Gap Audit", "request": { "method": "GET", "url": "{{baseUrl}}/api/v9/signaudit/gap-audit/{{corridorId}}" } },
+        { "name": "GET NightSight Solar & Weather Context", "request": { "method": "GET", "url": "{{baseUrl}}/api/v9/nightsight/context?lat=11.926&lng=79.546&corridorId={{corridorId}}" } },
+        { "name": "GET Historical Crash Intelligence (Phase 2 4-Tier)", "request": { "method": "GET", "url": "{{baseUrl}}/api/v11/phase2/crashes/intelligence?corridorId={{corridorId}}" } }
+      ]
+    },
+    {
+      "name": "05. Strategy, Budget, V11 Phase 1/2/4/5/6 & Exports",
+      "item": [
+        {
+          "name": "POST Evaluate Hypothetical Scenario",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"segmentId\": \"{{segmentId}}\",\n  \"treatmentIds\": [\"TRT_SCHOOL_ZONE_CALMING\", \"TRT_SPEED_LIMIT_SIGNAGE\"]\n}" },
+            "url": "{{baseUrl}}/api/scenarios/evaluate"
+          }
+        },
+        {
+          "name": "POST Budget Optimiser (Engineer RBAC)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"corridorId\": \"{{corridorId}}\",\n  \"budgetINR\": 2500000,\n  \"persistPlan\": false\n}" },
+            "url": "{{baseUrl}}/api/budget/optimise"
+          }
+        },
+        {
+          "name": "PATCH Intervention Tracker Status (Engineer RBAC)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"APPROVED\",\n  \"notes\": \"Verified in Postman QA\"\n}" },
+            "url": "{{baseUrl}}/api/v10/self-learning/interventions/{{trackerId}}/status"
+          }
+        },
+        { "name": "GET Phase 1 Scientific Validation Overview", "request": { "method": "GET", "url": "{{baseUrl}}/api/v11/validation/overview" } },
+        { "name": "GET Phase 2 Dataset Registry & Enrichment Coverage", "request": { "method": "GET", "url": "{{baseUrl}}/api/v11/phase2/enrichment/coverage?corridorId={{corridorId}}" } },
+        { "name": "GET Phase 2 Field Inspection Planner CSV", "request": { "method": "GET", "url": "{{baseUrl}}/api/v11/phase2/inspection-planner?corridorId={{corridorId}}&format=csv" } },
+        { "name": "GET Phase 4 Offline Corridor Package (NH-332)", "request": { "method": "GET", "url": "{{baseUrl}}/api/v11/offline/packages/corridor/nh332-koliyanur-valavanur-tn" } },
+        { "name": "GET Phase 5 Field Validation Dashboard", "request": { "method": "GET", "url": "{{baseUrl}}/api/v11/field-validation/dashboard" } },
+        { "name": "GET Phase 6 Digital Twin Counterfactual Demo (Scenarios A/B/C)", "request": { "method": "GET", "url": "{{baseUrl}}/api/v11/digital-twin/demo" } },
+        { "name": "GET Phase 6 Context Recommendations", "request": { "method": "GET", "url": "{{baseUrl}}/api/v11/digital-twin/recommendations/{{segmentCode}}" } },
+        { "name": "GET Phase 6 Model Registry & Drift", "request": { "method": "GET", "url": "{{baseUrl}}/api/v11/digital-twin/models?includeSimulated=true" } }
+      ]
+    }
+  ]
+}

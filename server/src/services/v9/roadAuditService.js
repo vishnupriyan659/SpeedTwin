@@ -360,7 +360,9 @@ export async function runBeforeAfterDesignSimulation({
 }) {
   const segment = await RoadSegment.findById(segmentId).lean();
   if (!segment) {
-    throw new Error('RoadSegment not found for design simulation.');
+    const err = new Error('RoadSegment not found for design simulation.');
+    err.statusCode = 404;
+    throw err;
   }
   const countryPack = loadCountryPack('india');
   const evaluation = simulateHypotheticalScenario({

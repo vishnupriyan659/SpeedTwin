@@ -1,0 +1,1422 @@
+{
+  "benchmarkVersion": "speedtwin-v11-phase35-stress-benchmark-1.0.0",
+  "executedAt": "2026-12-22T09:22:07.417Z",
+  "evaluationClassification": "SIMULATED_ENGINEERING_STRESS_TEST",
+  "isEmpiricalFieldValidation": false,
+  "realWorldEmpiricalValidationStatus": "NOT_EVALUATED_REQUIRES_PHYSICAL_FIELD_TRIALS",
+  "seeds": {
+    "development": 2027035,
+    "regression": 2027099,
+    "frozenHoldout": 99202735
+  },
+  "totals": {
+    "distinctSimulatedJourneys": 120,
+    "evaluatedGpsFixes": 11952,
+    "independentHazardEncounters": 252
+  },
+  "runtimeMs": 65062.4,
+  "memoryDeltaMb": 36.05,
+  "splits": {
+    "development": {
+      "splitName": "development",
+      "independentJourneys": 60,
+      "totalGpsFixes": 6176,
+      "independentHazardEncounters": 126,
+      "warningEngines": {
+        "baselineA_fixed150m": {
+          "name": "BASELINE_A_FIXED_150M",
+          "eligibleHazards": 126,
+          "warningLeadTimeAdequacyRate": 0.5556,
+          "adequacyClusterBootstrap95CI": [
+            0.4328,
+            0.6856
+          ],
+          "adequateCount": 70,
+          "lateWarningRate": 0.4206,
+          "missedWarningRate": 0.0238,
+          "excessivelyEarlyRate": 0,
+          "hazardDetectionCoverage": 0.9762,
+          "falseWarnings": 119,
+          "duplicateWarnings": 0,
+          "precision": 0.3704,
+          "recall": 0.5556,
+          "f1Score": 0.4445,
+          "alertsPerKm": 1.28,
+          "medianLeadDistanceM": 138,
+          "medianLeadTimeSec": 6.8,
+          "latency": {
+            "medianMs": 0.003,
+            "p95Ms": 0.009,
+            "p99Ms": 0.022
+          }
+        },
+        "baselineB_phase3": {
+          "name": "BASELINE_B_PHASE3",
+          "eligibleHazards": 126,
+          "warningLeadTimeAdequacyRate": 0.9841,
+          "adequacyClusterBootstrap95CI": [
+            0.9606,
+            1
+          ],
+          "adequateCount": 124,
+          "lateWarningRate": 0.0159,
+          "missedWarningRate": 0,
+          "excessivelyEarlyRate": 0,
+          "hazardDetectionCoverage": 1,
+          "falseWarnings": 0,
+          "duplicateWarnings": 15,
+          "precision": 1,
+          "recall": 0.9841,
+          "f1Score": 0.992,
+          "alertsPerKm": 0.75,
+          "medianLeadDistanceM": 288,
+          "medianLeadTimeSec": 14.2,
+          "latency": {
+            "medianMs": 0.012,
+            "p95Ms": 0.055,
+            "p99Ms": 0.103
+          }
+        },
+        "baselineC_timeToHazard12s": {
+          "name": "BASELINE_C_TTH_12S",
+          "eligibleHazards": 126,
+          "warningLeadTimeAdequacyRate": 0.9762,
+          "adequacyClusterBootstrap95CI": [
+            0.9457,
+            1
+          ],
+          "adequateCount": 123,
+          "lateWarningRate": 0.0238,
+          "missedWarningRate": 0,
+          "excessivelyEarlyRate": 0,
+          "hazardDetectionCoverage": 1,
+          "falseWarnings": 170,
+          "duplicateWarnings": 0,
+          "precision": 0.4198,
+          "recall": 0.9762,
+          "f1Score": 0.5871,
+          "alertsPerKm": 1.57,
+          "medianLeadDistanceM": 200,
+          "medianLeadTimeSec": 11.2,
+          "latency": {
+            "medianMs": 0.001,
+            "p95Ms": 0.004,
+            "p99Ms": 0.016
+          }
+        },
+        "proposed_phase35": {
+          "name": "PROPOSED_PHASE35_ADAPTIVE",
+          "eligibleHazards": 126,
+          "warningLeadTimeAdequacyRate": 1,
+          "adequacyClusterBootstrap95CI": [
+            1,
+            1
+          ],
+          "adequateCount": 126,
+          "lateWarningRate": 0,
+          "missedWarningRate": 0,
+          "excessivelyEarlyRate": 0,
+          "hazardDetectionCoverage": 1,
+          "falseWarnings": 0,
+          "duplicateWarnings": 15,
+          "precision": 1,
+          "recall": 1,
+          "f1Score": 1,
+          "alertsPerKm": 0.75,
+          "medianLeadDistanceM": 308.5,
+          "medianLeadTimeSec": 17.2,
+          "latency": {
+            "medianMs": 0.727,
+            "p95Ms": 2.331,
+            "p99Ms": 3.057
+          }
+        }
+      },
+      "mapMatchers": {
+        "nearestRoadOnly": {
+          "name": "NEAREST_ROAD_ONLY",
+          "totalFixes": 6176,
+          "overallExactStatusAccuracy": 0.9955,
+          "correctMatches": 6148,
+          "incorrectMatches": 28,
+          "abstentions": 9,
+          "confidentMatchCoverage": 0.9985,
+          "accuracyWhenConfident": 0.9955,
+          "parallelRoadFalseMatchRate": 1,
+          "flyoverContinuityAccuracy": 1,
+          "meanRecoveryFixesAfterOutage": null,
+          "latency": {
+            "medianMs": 0.697,
+            "p95Ms": 2.328,
+            "p99Ms": 2.967
+          }
+        },
+        "phase3Matcher": {
+          "name": "PHASE3_MATCHER",
+          "totalFixes": 6176,
+          "overallExactStatusAccuracy": 0.996,
+          "correctMatches": 6151,
+          "incorrectMatches": 25,
+          "abstentions": 36,
+          "confidentMatchCoverage": 0.9942,
+          "accuracyWhenConfident": 0.9979,
+          "parallelRoadFalseMatchRate": 1,
+          "flyoverContinuityAccuracy": 1,
+          "meanRecoveryFixesAfterOutage": null,
+          "latency": {
+            "medianMs": 0.71,
+            "p95Ms": 2.38,
+            "p99Ms": 3.071
+          }
+        },
+        "phase35Matcher": {
+          "name": "PHASE35_MATCHER",
+          "totalFixes": 6176,
+          "overallExactStatusAccuracy": 0.996,
+          "correctMatches": 6151,
+          "incorrectMatches": 25,
+          "abstentions": 36,
+          "confidentMatchCoverage": 0.9942,
+          "accuracyWhenConfident": 0.9979,
+          "parallelRoadFalseMatchRate": 1,
+          "flyoverContinuityAccuracy": 1,
+          "meanRecoveryFixesAfterOutage": 1,
+          "latency": {
+            "medianMs": 0.703,
+            "p95Ms": 2.307,
+            "p99Ms": 3.037
+          }
+        }
+      },
+      "proposedStratifiedBreakdown": {
+        "byHazardCategory": {
+          "ROADWORKS": {
+            "eligible": 16,
+            "adequate": 16,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "HOSPITAL_ENTRANCE": {
+            "eligible": 8,
+            "adequate": 8,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "SCHOOL_PROXIMITY": {
+            "eligible": 9,
+            "adequate": 9,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "SPEED_BREAKER": {
+            "eligible": 11,
+            "adequate": 11,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "VILLAGE_ENTRANCE": {
+            "eligible": 21,
+            "adequate": 21,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "MAJOR_JUNCTION": {
+            "eligible": 14,
+            "adequate": 14,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "RAILWAY_CROSSING": {
+            "eligible": 15,
+            "adequate": 15,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "SHARP_CURVE_CANDIDATE": {
+            "eligible": 10,
+            "adequate": 10,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "PEDESTRIAN_CROSSING": {
+            "eligible": 11,
+            "adequate": 11,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "ROUNDABOUT": {
+            "eligible": 11,
+            "adequate": 11,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          }
+        },
+        "bySpeedBand": {
+          "75-95_KMH": {
+            "eligible": 54,
+            "adequate": 54,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "35-54_KMH": {
+            "eligible": 27,
+            "adequate": 27,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "55-74_KMH": {
+            "eligible": 45,
+            "adequate": 45,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          }
+        },
+        "bySamplingInterval": {
+          "0.5s": {
+            "eligible": 17,
+            "adequate": 17,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "1s": {
+            "eligible": 45,
+            "adequate": 45,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "2s": {
+            "eligible": 28,
+            "adequate": 28,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "5s": {
+            "eligible": 15,
+            "adequate": 15,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "10s": {
+            "eligible": 12,
+            "adequate": 12,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "3s": {
+            "eligible": 9,
+            "adequate": 9,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          }
+        },
+        "byRoadType": {
+          "trunk": {
+            "eligible": 70,
+            "adequate": 70,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "primary": {
+            "eligible": 56,
+            "adequate": 56,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          }
+        }
+      }
+    },
+    "regression": {
+      "splitName": "regression",
+      "independentJourneys": 20,
+      "totalGpsFixes": 2066,
+      "independentHazardEncounters": 42,
+      "warningEngines": {
+        "baselineA_fixed150m": {
+          "name": "BASELINE_A_FIXED_150M",
+          "eligibleHazards": 42,
+          "warningLeadTimeAdequacyRate": 0.6905,
+          "adequacyClusterBootstrap95CI": [
+            0.4997,
+            0.8636
+          ],
+          "adequateCount": 29,
+          "lateWarningRate": 0.2857,
+          "missedWarningRate": 0.0238,
+          "excessivelyEarlyRate": 0,
+          "hazardDetectionCoverage": 0.9762,
+          "falseWarnings": 29,
+          "duplicateWarnings": 0,
+          "precision": 0.5,
+          "recall": 0.6905,
+          "f1Score": 0.58,
+          "alertsPerKm": 0.99,
+          "medianLeadDistanceM": 142,
+          "medianLeadTimeSec": 6.6,
+          "latency": {
+            "medianMs": 0.002,
+            "p95Ms": 0.01,
+            "p99Ms": 0.016
+          }
+        },
+        "baselineB_phase3": {
+          "name": "BASELINE_B_PHASE3",
+          "eligibleHazards": 42,
+          "warningLeadTimeAdequacyRate": 0.9762,
+          "adequacyClusterBootstrap95CI": [
+            0.9231,
+            1
+          ],
+          "adequateCount": 41,
+          "lateWarningRate": 0.0238,
+          "missedWarningRate": 0,
+          "excessivelyEarlyRate": 0,
+          "hazardDetectionCoverage": 1,
+          "falseWarnings": 0,
+          "duplicateWarnings": 7,
+          "precision": 1,
+          "recall": 0.9762,
+          "f1Score": 0.988,
+          "alertsPerKm": 0.69,
+          "medianLeadDistanceM": 283.5,
+          "medianLeadTimeSec": 14.95,
+          "latency": {
+            "medianMs": 0.009,
+            "p95Ms": 0.049,
+            "p99Ms": 0.091
+          }
+        },
+        "baselineC_timeToHazard12s": {
+          "name": "BASELINE_C_TTH_12S",
+          "eligibleHazards": 42,
+          "warningLeadTimeAdequacyRate": 0.9048,
+          "adequacyClusterBootstrap95CI": [
+            0.8,
+            1
+          ],
+          "adequateCount": 38,
+          "lateWarningRate": 0.0952,
+          "missedWarningRate": 0,
+          "excessivelyEarlyRate": 0,
+          "hazardDetectionCoverage": 1,
+          "falseWarnings": 43,
+          "duplicateWarnings": 0,
+          "precision": 0.4691,
+          "recall": 0.9048,
+          "f1Score": 0.6179,
+          "alertsPerKm": 1.2,
+          "medianLeadDistanceM": 192.5,
+          "medianLeadTimeSec": 11.3,
+          "latency": {
+            "medianMs": 0.001,
+            "p95Ms": 0.005,
+            "p99Ms": 0.018
+          }
+        },
+        "proposed_phase35": {
+          "name": "PROPOSED_PHASE35_ADAPTIVE",
+          "eligibleHazards": 42,
+          "warningLeadTimeAdequacyRate": 1,
+          "adequacyClusterBootstrap95CI": [
+            1,
+            1
+          ],
+          "adequateCount": 42,
+          "lateWarningRate": 0,
+          "missedWarningRate": 0,
+          "excessivelyEarlyRate": 0,
+          "hazardDetectionCoverage": 1,
+          "falseWarnings": 0,
+          "duplicateWarnings": 5,
+          "precision": 1,
+          "recall": 1,
+          "f1Score": 1,
+          "alertsPerKm": 0.66,
+          "medianLeadDistanceM": 315,
+          "medianLeadTimeSec": 18.25,
+          "latency": {
+            "medianMs": 0.315,
+            "p95Ms": 1.977,
+            "p99Ms": 2.754
+          }
+        }
+      },
+      "mapMatchers": {
+        "nearestRoadOnly": {
+          "name": "NEAREST_ROAD_ONLY",
+          "totalFixes": 2066,
+          "overallExactStatusAccuracy": 0.9952,
+          "correctMatches": 2056,
+          "incorrectMatches": 10,
+          "abstentions": 2,
+          "confidentMatchCoverage": 0.999,
+          "accuracyWhenConfident": 0.9952,
+          "parallelRoadFalseMatchRate": 1,
+          "flyoverContinuityAccuracy": 1,
+          "meanRecoveryFixesAfterOutage": null,
+          "latency": {
+            "medianMs": 0.298,
+            "p95Ms": 1.909,
+            "p99Ms": 2.692
+          }
+        },
+        "phase3Matcher": {
+          "name": "PHASE3_MATCHER",
+          "totalFixes": 2066,
+          "overallExactStatusAccuracy": 0.9966,
+          "correctMatches": 2059,
+          "incorrectMatches": 7,
+          "abstentions": 9,
+          "confidentMatchCoverage": 0.9956,
+          "accuracyWhenConfident": 0.9976,
+          "parallelRoadFalseMatchRate": 1,
+          "flyoverContinuityAccuracy": 1,
+          "meanRecoveryFixesAfterOutage": null,
+          "latency": {
+            "medianMs": 0.305,
+            "p95Ms": 1.994,
+            "p99Ms": 2.74
+          }
+        },
+        "phase35Matcher": {
+          "name": "PHASE35_MATCHER",
+          "totalFixes": 2066,
+          "overallExactStatusAccuracy": 0.9966,
+          "correctMatches": 2059,
+          "incorrectMatches": 7,
+          "abstentions": 9,
+          "confidentMatchCoverage": 0.9956,
+          "accuracyWhenConfident": 0.9976,
+          "parallelRoadFalseMatchRate": 1,
+          "flyoverContinuityAccuracy": 1,
+          "meanRecoveryFixesAfterOutage": 1,
+          "latency": {
+            "medianMs": 0.299,
+            "p95Ms": 1.941,
+            "p99Ms": 2.731
+          }
+        }
+      },
+      "proposedStratifiedBreakdown": {
+        "byHazardCategory": {
+          "SCHOOL_PROXIMITY": {
+            "eligible": 5,
+            "adequate": 5,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "VILLAGE_ENTRANCE": {
+            "eligible": 5,
+            "adequate": 5,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "PEDESTRIAN_CROSSING": {
+            "eligible": 4,
+            "adequate": 4,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "SPEED_BREAKER": {
+            "eligible": 3,
+            "adequate": 3,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "SHARP_CURVE_CANDIDATE": {
+            "eligible": 5,
+            "adequate": 5,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "RAILWAY_CROSSING": {
+            "eligible": 5,
+            "adequate": 5,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "MAJOR_JUNCTION": {
+            "eligible": 2,
+            "adequate": 2,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "ROADWORKS": {
+            "eligible": 6,
+            "adequate": 6,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "ROUNDABOUT": {
+            "eligible": 3,
+            "adequate": 3,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "HOSPITAL_ENTRANCE": {
+            "eligible": 4,
+            "adequate": 4,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          }
+        },
+        "bySpeedBand": {
+          "35-54_KMH": {
+            "eligible": 10,
+            "adequate": 10,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "55-74_KMH": {
+            "eligible": 18,
+            "adequate": 18,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "75-95_KMH": {
+            "eligible": 14,
+            "adequate": 14,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          }
+        },
+        "bySamplingInterval": {
+          "0.5s": {
+            "eligible": 12,
+            "adequate": 12,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "1s": {
+            "eligible": 6,
+            "adequate": 6,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "2s": {
+            "eligible": 6,
+            "adequate": 6,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "3s": {
+            "eligible": 6,
+            "adequate": 6,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "5s": {
+            "eligible": 6,
+            "adequate": 6,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "10s": {
+            "eligible": 6,
+            "adequate": 6,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          }
+        },
+        "byRoadType": {
+          "trunk": {
+            "eligible": 24,
+            "adequate": 24,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "primary": {
+            "eligible": 18,
+            "adequate": 18,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          }
+        }
+      }
+    },
+    "frozenHoldout": {
+      "splitName": "holdout",
+      "independentJourneys": 40,
+      "totalGpsFixes": 3710,
+      "independentHazardEncounters": 84,
+      "warningEngines": {
+        "baselineA_fixed150m": {
+          "name": "BASELINE_A_FIXED_150M",
+          "eligibleHazards": 84,
+          "warningLeadTimeAdequacyRate": 0.5833,
+          "adequacyClusterBootstrap95CI": [
+            0.4252,
+            0.7349
+          ],
+          "adequateCount": 49,
+          "lateWarningRate": 0.3571,
+          "missedWarningRate": 0.0595,
+          "excessivelyEarlyRate": 0,
+          "hazardDetectionCoverage": 0.9405,
+          "falseWarnings": 66,
+          "duplicateWarnings": 0,
+          "precision": 0.4261,
+          "recall": 0.5833,
+          "f1Score": 0.4925,
+          "alertsPerKm": 1.06,
+          "medianLeadDistanceM": 135,
+          "medianLeadTimeSec": 7.5,
+          "latency": {
+            "medianMs": 0.002,
+            "p95Ms": 0.009,
+            "p99Ms": 0.02
+          }
+        },
+        "baselineB_phase3": {
+          "name": "BASELINE_B_PHASE3",
+          "eligibleHazards": 84,
+          "warningLeadTimeAdequacyRate": 0.9643,
+          "adequacyClusterBootstrap95CI": [
+            0.8986,
+            1
+          ],
+          "adequateCount": 81,
+          "lateWarningRate": 0.0357,
+          "missedWarningRate": 0,
+          "excessivelyEarlyRate": 0,
+          "hazardDetectionCoverage": 1,
+          "falseWarnings": 0,
+          "duplicateWarnings": 11,
+          "precision": 1,
+          "recall": 0.9643,
+          "f1Score": 0.9818,
+          "alertsPerKm": 0.7,
+          "medianLeadDistanceM": 286,
+          "medianLeadTimeSec": 14.9,
+          "latency": {
+            "medianMs": 0.013,
+            "p95Ms": 0.052,
+            "p99Ms": 0.099
+          }
+        },
+        "baselineC_timeToHazard12s": {
+          "name": "BASELINE_C_TTH_12S",
+          "eligibleHazards": 84,
+          "warningLeadTimeAdequacyRate": 0.9524,
+          "adequacyClusterBootstrap95CI": [
+            0.881,
+            1
+          ],
+          "adequateCount": 80,
+          "lateWarningRate": 0.0476,
+          "missedWarningRate": 0,
+          "excessivelyEarlyRate": 0,
+          "hazardDetectionCoverage": 1,
+          "falseWarnings": 78,
+          "duplicateWarnings": 0,
+          "precision": 0.5063,
+          "recall": 0.9524,
+          "f1Score": 0.6611,
+          "alertsPerKm": 1.19,
+          "medianLeadDistanceM": 173,
+          "medianLeadTimeSec": 10.9,
+          "latency": {
+            "medianMs": 0.001,
+            "p95Ms": 0.004,
+            "p99Ms": 0.015
+          }
+        },
+        "proposed_phase35": {
+          "name": "PROPOSED_PHASE35_ADAPTIVE",
+          "eligibleHazards": 84,
+          "warningLeadTimeAdequacyRate": 1,
+          "adequacyClusterBootstrap95CI": [
+            1,
+            1
+          ],
+          "adequateCount": 84,
+          "lateWarningRate": 0,
+          "missedWarningRate": 0,
+          "excessivelyEarlyRate": 0,
+          "hazardDetectionCoverage": 1,
+          "falseWarnings": 0,
+          "duplicateWarnings": 8,
+          "precision": 1,
+          "recall": 1,
+          "f1Score": 1,
+          "alertsPerKm": 0.67,
+          "medianLeadDistanceM": 297.5,
+          "medianLeadTimeSec": 17.55,
+          "latency": {
+            "medianMs": 0.735,
+            "p95Ms": 2.26,
+            "p99Ms": 3.27
+          }
+        }
+      },
+      "mapMatchers": {
+        "nearestRoadOnly": {
+          "name": "NEAREST_ROAD_ONLY",
+          "totalFixes": 3710,
+          "overallExactStatusAccuracy": 0.9951,
+          "correctMatches": 3692,
+          "incorrectMatches": 18,
+          "abstentions": 3,
+          "confidentMatchCoverage": 0.9992,
+          "accuracyWhenConfident": 0.9951,
+          "parallelRoadFalseMatchRate": 1,
+          "flyoverContinuityAccuracy": 1,
+          "meanRecoveryFixesAfterOutage": null,
+          "latency": {
+            "medianMs": 0.724,
+            "p95Ms": 2.172,
+            "p99Ms": 2.98
+          }
+        },
+        "phase3Matcher": {
+          "name": "PHASE3_MATCHER",
+          "totalFixes": 3710,
+          "overallExactStatusAccuracy": 0.9962,
+          "correctMatches": 3696,
+          "incorrectMatches": 14,
+          "abstentions": 19,
+          "confidentMatchCoverage": 0.9949,
+          "accuracyWhenConfident": 0.9978,
+          "parallelRoadFalseMatchRate": 1,
+          "flyoverContinuityAccuracy": 1,
+          "meanRecoveryFixesAfterOutage": null,
+          "latency": {
+            "medianMs": 0.73,
+            "p95Ms": 2.256,
+            "p99Ms": 3.225
+          }
+        },
+        "phase35Matcher": {
+          "name": "PHASE35_MATCHER",
+          "totalFixes": 3710,
+          "overallExactStatusAccuracy": 0.9962,
+          "correctMatches": 3696,
+          "incorrectMatches": 14,
+          "abstentions": 19,
+          "confidentMatchCoverage": 0.9949,
+          "accuracyWhenConfident": 0.9978,
+          "parallelRoadFalseMatchRate": 1,
+          "flyoverContinuityAccuracy": 1,
+          "meanRecoveryFixesAfterOutage": 1,
+          "latency": {
+            "medianMs": 0.716,
+            "p95Ms": 2.239,
+            "p99Ms": 3.264
+          }
+        }
+      },
+      "proposedStratifiedBreakdown": {
+        "byHazardCategory": {
+          "HOSPITAL_ENTRANCE": {
+            "eligible": 17,
+            "adequate": 17,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "SPEED_BREAKER": {
+            "eligible": 5,
+            "adequate": 5,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "MAJOR_JUNCTION": {
+            "eligible": 7,
+            "adequate": 7,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "PEDESTRIAN_CROSSING": {
+            "eligible": 4,
+            "adequate": 4,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "VILLAGE_ENTRANCE": {
+            "eligible": 7,
+            "adequate": 7,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "ROUNDABOUT": {
+            "eligible": 10,
+            "adequate": 10,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "ROADWORKS": {
+            "eligible": 10,
+            "adequate": 10,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "RAILWAY_CROSSING": {
+            "eligible": 9,
+            "adequate": 9,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "SCHOOL_PROXIMITY": {
+            "eligible": 7,
+            "adequate": 7,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "SHARP_CURVE_CANDIDATE": {
+            "eligible": 8,
+            "adequate": 8,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          }
+        },
+        "bySpeedBand": {
+          "75-95_KMH": {
+            "eligible": 21,
+            "adequate": 21,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "55-74_KMH": {
+            "eligible": 34,
+            "adequate": 34,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "35-54_KMH": {
+            "eligible": 29,
+            "adequate": 29,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          }
+        },
+        "bySamplingInterval": {
+          "2s": {
+            "eligible": 25,
+            "adequate": 25,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "5s": {
+            "eligible": 12,
+            "adequate": 12,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "1s": {
+            "eligible": 22,
+            "adequate": 22,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "3s": {
+            "eligible": 4,
+            "adequate": 4,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "10s": {
+            "eligible": 14,
+            "adequate": 14,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "0.5s": {
+            "eligible": 7,
+            "adequate": 7,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          }
+        },
+        "byRoadType": {
+          "trunk": {
+            "eligible": 47,
+            "adequate": 47,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "primary": {
+            "eligible": 37,
+            "adequate": 37,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          }
+        }
+      }
+    },
+    "combined": {
+      "splitName": "all_combined",
+      "independentJourneys": 120,
+      "totalGpsFixes": 11952,
+      "independentHazardEncounters": 252,
+      "warningEngines": {
+        "baselineA_fixed150m": {
+          "name": "BASELINE_A_FIXED_150M",
+          "eligibleHazards": 252,
+          "warningLeadTimeAdequacyRate": 0.5873,
+          "adequacyClusterBootstrap95CI": [
+            0.4979,
+            0.6694
+          ],
+          "adequateCount": 148,
+          "lateWarningRate": 0.377,
+          "missedWarningRate": 0.0357,
+          "excessivelyEarlyRate": 0,
+          "hazardDetectionCoverage": 0.9643,
+          "falseWarnings": 214,
+          "duplicateWarnings": 0,
+          "precision": 0.4088,
+          "recall": 0.5873,
+          "f1Score": 0.4821,
+          "alertsPerKm": 1.15,
+          "medianLeadDistanceM": 138,
+          "medianLeadTimeSec": 6.8,
+          "latency": {
+            "medianMs": 0.002,
+            "p95Ms": 0.007,
+            "p99Ms": 0.013
+          }
+        },
+        "baselineB_phase3": {
+          "name": "BASELINE_B_PHASE3",
+          "eligibleHazards": 252,
+          "warningLeadTimeAdequacyRate": 0.9762,
+          "adequacyClusterBootstrap95CI": [
+            0.949,
+            0.9923
+          ],
+          "adequateCount": 246,
+          "lateWarningRate": 0.0238,
+          "missedWarningRate": 0,
+          "excessivelyEarlyRate": 0,
+          "hazardDetectionCoverage": 1,
+          "falseWarnings": 0,
+          "duplicateWarnings": 33,
+          "precision": 1,
+          "recall": 0.9762,
+          "f1Score": 0.988,
+          "alertsPerKm": 0.72,
+          "medianLeadDistanceM": 287,
+          "medianLeadTimeSec": 14.8,
+          "latency": {
+            "medianMs": 0.01,
+            "p95Ms": 0.046,
+            "p99Ms": 0.085
+          }
+        },
+        "baselineC_timeToHazard12s": {
+          "name": "BASELINE_C_TTH_12S",
+          "eligibleHazards": 252,
+          "warningLeadTimeAdequacyRate": 0.9563,
+          "adequacyClusterBootstrap95CI": [
+            0.9252,
+            0.9841
+          ],
+          "adequateCount": 241,
+          "lateWarningRate": 0.0437,
+          "missedWarningRate": 0,
+          "excessivelyEarlyRate": 0,
+          "hazardDetectionCoverage": 1,
+          "falseWarnings": 291,
+          "duplicateWarnings": 0,
+          "precision": 0.453,
+          "recall": 0.9563,
+          "f1Score": 0.6148,
+          "alertsPerKm": 1.37,
+          "medianLeadDistanceM": 192,
+          "medianLeadTimeSec": 11.1,
+          "latency": {
+            "medianMs": 0.001,
+            "p95Ms": 0.003,
+            "p99Ms": 0.009
+          }
+        },
+        "proposed_phase35": {
+          "name": "PROPOSED_PHASE35_ADAPTIVE",
+          "eligibleHazards": 252,
+          "warningLeadTimeAdequacyRate": 1,
+          "adequacyClusterBootstrap95CI": [
+            1,
+            1
+          ],
+          "adequateCount": 252,
+          "lateWarningRate": 0,
+          "missedWarningRate": 0,
+          "excessivelyEarlyRate": 0,
+          "hazardDetectionCoverage": 1,
+          "falseWarnings": 0,
+          "duplicateWarnings": 28,
+          "precision": 1,
+          "recall": 1,
+          "f1Score": 1,
+          "alertsPerKm": 0.71,
+          "medianLeadDistanceM": 310,
+          "medianLeadTimeSec": 17.3,
+          "latency": {
+            "medianMs": 0.58,
+            "p95Ms": 2.174,
+            "p99Ms": 2.917
+          }
+        }
+      },
+      "mapMatchers": {
+        "nearestRoadOnly": {
+          "name": "NEAREST_ROAD_ONLY",
+          "totalFixes": 11952,
+          "overallExactStatusAccuracy": 0.9953,
+          "correctMatches": 11896,
+          "incorrectMatches": 56,
+          "abstentions": 14,
+          "confidentMatchCoverage": 0.9988,
+          "accuracyWhenConfident": 0.9953,
+          "parallelRoadFalseMatchRate": 1,
+          "flyoverContinuityAccuracy": 1,
+          "meanRecoveryFixesAfterOutage": null,
+          "latency": {
+            "medianMs": 0.536,
+            "p95Ms": 2.111,
+            "p99Ms": 2.872
+          }
+        },
+        "phase3Matcher": {
+          "name": "PHASE3_MATCHER",
+          "totalFixes": 11952,
+          "overallExactStatusAccuracy": 0.9962,
+          "correctMatches": 11906,
+          "incorrectMatches": 46,
+          "abstentions": 64,
+          "confidentMatchCoverage": 0.9946,
+          "accuracyWhenConfident": 0.9978,
+          "parallelRoadFalseMatchRate": 1,
+          "flyoverContinuityAccuracy": 1,
+          "meanRecoveryFixesAfterOutage": null,
+          "latency": {
+            "medianMs": 0.541,
+            "p95Ms": 2.163,
+            "p99Ms": 2.901
+          }
+        },
+        "phase35Matcher": {
+          "name": "PHASE35_MATCHER",
+          "totalFixes": 11952,
+          "overallExactStatusAccuracy": 0.9962,
+          "correctMatches": 11906,
+          "incorrectMatches": 46,
+          "abstentions": 64,
+          "confidentMatchCoverage": 0.9946,
+          "accuracyWhenConfident": 0.9978,
+          "parallelRoadFalseMatchRate": 1,
+          "flyoverContinuityAccuracy": 1,
+          "meanRecoveryFixesAfterOutage": 1,
+          "latency": {
+            "medianMs": 0.548,
+            "p95Ms": 2.152,
+            "p99Ms": 2.888
+          }
+        }
+      },
+      "proposedStratifiedBreakdown": {
+        "byHazardCategory": {
+          "ROADWORKS": {
+            "eligible": 32,
+            "adequate": 32,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "HOSPITAL_ENTRANCE": {
+            "eligible": 29,
+            "adequate": 29,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "SCHOOL_PROXIMITY": {
+            "eligible": 21,
+            "adequate": 21,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "SPEED_BREAKER": {
+            "eligible": 19,
+            "adequate": 19,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "VILLAGE_ENTRANCE": {
+            "eligible": 33,
+            "adequate": 33,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "MAJOR_JUNCTION": {
+            "eligible": 23,
+            "adequate": 23,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "RAILWAY_CROSSING": {
+            "eligible": 29,
+            "adequate": 29,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "SHARP_CURVE_CANDIDATE": {
+            "eligible": 23,
+            "adequate": 23,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "PEDESTRIAN_CROSSING": {
+            "eligible": 19,
+            "adequate": 19,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "ROUNDABOUT": {
+            "eligible": 24,
+            "adequate": 24,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          }
+        },
+        "bySpeedBand": {
+          "75-95_KMH": {
+            "eligible": 89,
+            "adequate": 89,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "35-54_KMH": {
+            "eligible": 66,
+            "adequate": 66,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "55-74_KMH": {
+            "eligible": 97,
+            "adequate": 97,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          }
+        },
+        "bySamplingInterval": {
+          "0.5s": {
+            "eligible": 36,
+            "adequate": 36,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "1s": {
+            "eligible": 73,
+            "adequate": 73,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "2s": {
+            "eligible": 59,
+            "adequate": 59,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "5s": {
+            "eligible": 33,
+            "adequate": 33,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "10s": {
+            "eligible": 32,
+            "adequate": 32,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "3s": {
+            "eligible": 19,
+            "adequate": 19,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          }
+        },
+        "byRoadType": {
+          "trunk": {
+            "eligible": 141,
+            "adequate": 141,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          },
+          "primary": {
+            "eligible": 111,
+            "adequate": 111,
+            "late": 0,
+            "missed": 0,
+            "early": 0,
+            "leadTimeAdequacyRate": 1
+          }
+        }
+      }
+    }
+  },
+  "scientificNotice": "Repeated GPS fixes within each simulated journey are treated as correlated observations (journey-clustered 95% bootstrap CIs). Frozen holdout journeys (seed 99202735) were generated independently and never tuned against. Results measure software/algorithmic reliability under controlled simulation — NOT physical Tamil Nadu highway validation."
+}

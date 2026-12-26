@@ -1,0 +1,142 @@
+{
+  "info": {
+    "name": "SpeedTwin V11 Phase 5 — Real-World Scientific Validation & Field Experiment APIs",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Verified Postman collection for SpeedTwin V11 Phase 5 field validation experiments, batched GPS QC, hazard encounters, self-approval-guarded review, user-owned deletion, 10-config ablation, 5-level impact framework, and anonymised export."
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:5000" },
+    { "key": "experimentId", "value": "EXP-REPLACE-AFTER-CREATE" },
+    { "key": "observationId", "value": "OBS-REPLACE-AFTER-CREATE" },
+    { "key": "sessionId", "value": "researcher-alpha" }
+  ],
+  "item": [
+    {
+      "name": "1. Create Field Validation Experiment (Consent + Passenger Safety Required)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "x-speedtwin-session", "value": "{{sessionId}}" }
+        ],
+        "url": "{{baseUrl}}/api/v11/field-validation/experiments",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"NH-332 Passenger Validation Pilot\",\n  \"corridorSlug\": \"nh332-koliyanur-valavanur-tn\",\n  \"corridorCode\": \"NH-332\",\n  \"vehicleCategory\": \"CAR_LMV\",\n  \"connectivityMode\": \"ONLINE_FIELD\",\n  \"provenanceCategory\": \"FIELD_OBSERVED\",\n  \"consentGranted\": true,\n  \"passengerSafetyConfirmed\": true\n}"
+        }
+      }
+    },
+    {
+      "name": "2. List Field Validation Experiments (Paginated, Raw GPS Omitted)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v11/field-validation/experiments?page=1&limit=20"
+      }
+    },
+    {
+      "name": "3. Start / Pause / Resume / Stop Experiment Recording",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "x-speedtwin-session", "value": "{{sessionId}}" }],
+        "url": "{{baseUrl}}/api/v11/field-validation/experiments/{{experimentId}}/start"
+      }
+    },
+    {
+      "name": "4. Upload Batched GPS Observations (14-Check Non-Destructive QC)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "x-speedtwin-session", "value": "{{sessionId}}" }
+        ],
+        "url": "{{baseUrl}}/api/v11/field-validation/experiments/{{experimentId}}/gps-batch",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"samples\": [\n    { \"latitude\": 11.9301, \"longitude\": 79.512, \"accuracyMetres\": 8, \"deviceSpeedKmh\": 48, \"timestampMs\": 1766400000000 }\n  ]\n}"
+        }
+      }
+    },
+    {
+      "name": "5. Record Independent Field Hazard Encounter",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "x-speedtwin-session", "value": "{{sessionId}}" }
+        ],
+        "url": "{{baseUrl}}/api/v11/field-validation/experiments/{{experimentId}}/hazards",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"hazardCategory\": \"SCHOOL_PROXIMITY\",\n  \"latitude\": 11.9302,\n  \"longitude\": 79.514,\n  \"systemAlertTriggered\": true,\n  \"warningLeadDistanceM\": 220,\n  \"warningLeadTimeSec\": 15.2,\n  \"notes\": \"Passenger verified school gate\"\n}"
+        }
+      }
+    },
+    {
+      "name": "6. Delete User-Owned Field Observation (Privacy Right)",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "x-speedtwin-session", "value": "{{sessionId}}" }],
+        "url": "{{baseUrl}}/api/v11/field-validation/observations/{{observationId}}"
+      }
+    },
+    {
+      "name": "7. Get Phase 5 Empirical Validation Dashboard (5 PS1 Domains + Separated Buckets)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v11/field-validation/dashboard"
+      }
+    },
+    {
+      "name": "8. Get Speed Prediction Multi-Baseline Evaluation",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v11/field-validation/speed"
+      }
+    },
+    {
+      "name": "9. Run 10-Configuration Reproducible Ablation Study",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v11/field-validation/ablation?devCount=10&regCount=5&holdoutCount=8"
+      }
+    },
+    {
+      "name": "10. Get 5-Level Impact Framework & Public Datasets Audit",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v11/field-validation/impact"
+      }
+    },
+    {
+      "name": "11. Evaluate One-to-One Hazard Encounter Matching",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/v11/field-validation/hazards/evaluate",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"toleranceM\": 75,\n  \"routeLengthKm\": 7.43,\n  \"detectedHazards\": [{ \"hazardId\": \"D1\", \"hazardCategory\": \"SCHOOL_PROXIMITY\", \"distanceAlongRouteM\": 1015 }],\n  \"groundTruthHazards\": [{ \"encounterId\": \"GT1\", \"hazardCategory\": \"SCHOOL_PROXIMITY\", \"distanceAlongRouteM\": 1000 }]\n}"
+        }
+      }
+    },
+    {
+      "name": "12. Compute Inter-Reviewer Agreement (Cohen's Kappa)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/v11/field-validation/inter-reviewer-agreement",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"raterA\": [\"SCHOOL\", \"CURVE\", \"VILLAGE\", \"SCHOOL\", \"CURVE\"],\n  \"raterB\": [\"SCHOOL\", \"CURVE\", \"VILLAGE\", \"SCHOOL\", \"VILLAGE\"]\n}"
+        }
+      }
+    },
+    {
+      "name": "13. Export Anonymised Phase 5 Scientific Report (CSV or JSON, Zero Raw GPS/PII)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v11/field-validation/export?format=csv"
+      }
+    }
+  ]
+}

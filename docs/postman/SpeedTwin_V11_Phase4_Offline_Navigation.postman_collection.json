@@ -1,0 +1,91 @@
+{
+  "info": {
+    "name": "SpeedTwin V11 Phase 4 — Offline Rural Safety Navigation & Sync APIs",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Verified Postman collection for SpeedTwin V11 Phase 4 offline journey packages, SHA-256 integrity verification, provider licensing matrix, secure idempotent observation sync, and online-vs-offline parity benchmark."
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:5000" },
+    { "key": "corridorSlug", "value": "nh332-koliyanur-valavanur-tn" },
+    { "key": "routeId", "value": "replace-with-calculated-routeId" },
+    { "key": "authToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Estimate NH-332 Offline Corridor Package Size",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v11/offline/packages/corridor/{{corridorSlug}}?estimateOnly=true"
+      }
+    },
+    {
+      "name": "2. Download Full NH-332 ODbL 1.0 Offline Journey Package",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v11/offline/packages/corridor/{{corridorSlug}}"
+      }
+    },
+    {
+      "name": "3. Download Full SH-58 ODbL 1.0 Offline Journey Package",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v11/offline/packages/corridor/sh58-chengalpattu-thirukazhukundram-tn"
+      }
+    },
+    {
+      "name": "4. Estimate Dynamic Route Offline Pack Size",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v11/offline/packages/route/{{routeId}}/estimate"
+      }
+    },
+    {
+      "name": "5. Download Dynamic Route Offline Pack (Upgraded Phase 4 Contract)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/nav/routes/{{routeId}}/offline-pack"
+      }
+    },
+    {
+      "name": "6. Verify Offline Package SHA-256 Integrity & Licence Compliance",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/v11/offline/packages/verify",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"offlinePack\": {\n    \"packageId\": \"paste-downloaded-package-here\"\n  }\n}"
+        }
+      }
+    },
+    {
+      "name": "7. Get Offline Provider Licensing & Data Expiry Matrix",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v11/offline/licensing-matrix"
+      }
+    },
+    {
+      "name": "8. Secure Idempotent Offline Field Observation Sync",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{authToken}}" }
+        ],
+        "url": "{{baseUrl}}/api/v11/offline/sync/observations",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"deviceQueueId\": \"postman-offline-demo\",\n  \"ownerUserId\": \"postman-inspector\",\n  \"pilotScope\": \"RURAL_CORRIDOR\",\n  \"observations\": [\n    {\n      \"clientObservationId\": \"offobs-postman-demo-001\",\n      \"ownerUserId\": \"postman-inspector\",\n      \"corridorCode\": \"NH-332\",\n      \"stableSegmentCode\": \"NH332K-S003\",\n      \"domain\": \"SIGN_AUDIT\",\n      \"observationType\": \"ROAD_SIGN_INSPECTION\",\n      \"latitude\": 11.9302,\n      \"longitude\": 79.5125,\n      \"observedAt\": \"2026-12-22T10:15:00Z\",\n      \"measurementValue\": 40,\n      \"measurementUnit\": \"km/h\",\n      \"consentGranted\": true,\n      \"isSimulatedDemo\": true,\n      \"notes\": \"Synthetic Postman offline sync demo (quarantined from empirical stats)\"\n    }\n  ]\n}"
+        }
+      }
+    },
+    {
+      "name": "9. Run Online vs Offline Parity & Latency Benchmark",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v11/offline/benchmark?devCount=10&regCount=4&holdoutCount=6"
+      }
+    }
+  ]
+}

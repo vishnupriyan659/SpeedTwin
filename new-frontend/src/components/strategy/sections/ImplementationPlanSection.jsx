@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowUpDown,
   MapPin,
@@ -94,6 +94,28 @@ export default function ImplementationPlanSection({ strategyData, corridorDrafts
     }
   };
 
+  const [persistedTrackers, setPersistedTrackers] = useState([]);
+
+  useEffect(() => {
+    if (!backendLive || !isValidMongoObjectId(strategyData?.corridor?.id)) {
+      setPersistedTrackers([]);
+      return undefined;
+    }
+    let active = true;
+    speedtwinApi.strategy.listImplementations(strategyData.corridor.id).then((res) => {
+      if (active && res.ok && Array.isArray(res.data?.trackers)) {
+        setPersistedTrackers(res.data.trackers);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [backendLive, strategyData?.corridor?.id]);
+
+  const handleLocalDraftField = (item, patch) => {
+    updateStrategyDraftItem(item.draftId, patch);
+  };
+
   const handleTrackerPatch = async (item, patch, label) => {
     if (backendLive && item.backendTrackerId && isValidMongoObjectId(item.backendTrackerId)) {
       const statusMap = {
@@ -103,12 +125,22 @@ export default function ImplementationPlanSection({ strategyData, corridorDrafts
         COMPLETED: 'IMPLEMENTED',
         VERIFIED: 'POST_IMPLEMENTATION_MONITORING',
       };
+      const merged = { ...item, ...patch };
       const mappedStatus =
-        statusMap[patch.reviewStatus] || statusMap[patch.implementationStatus] || 'BUDGETED';
+        statusMap[merged.reviewStatus] || statusMap[merged.implementationStatus] || 'BUDGETED';
+      const combinedNotes = [
+        merged.completionRecord ? `Ref: ${merged.completionRecord}` : null,
+        merged.implementationDate ? `Date: ${merged.implementationDate}` : null,
+        merged.beforeEvidenceNote ? `Before: ${merged.beforeEvidenceNote}` : null,
+        merged.afterEvidenceNote ? `After: ${merged.afterEvidenceNote}` : null,
+        merged.notes || label || null,
+      ]
+        .filter(Boolean)
+        .join(' | ');
       const res = await speedtwinApi.strategy.updateImplementation(item.backendTrackerId, {
         status: mappedStatus,
-        actualCostINR: patch.actualCostINR ?? item.actualCostINR ?? null,
-        notes: patch.completionRecord || patch.notes || label || '',
+        actualCostINR: merged.actualCostINR ?? null,
+        notes: combinedNotes,
       });
       if (!res.ok) {
         setTrackerNotice({ type: 'error', text: res.error || 'Backend update failed (sign in as Engineer/Reviewer).' });
@@ -533,6 +565,9 @@ export default function ImplementationPlanSection({ strategyData, corridorDrafts
                         type="date"
                         value={item.implementationDate || ''}
                         onChange={(e) =>
+                          handleLocalDraftField(item, { implementationDate: e.target.value })
+                        }
+                        onBlur={(e) =>
                           handleTrackerPatch(item, { implementationDate: e.target.value })
                         }
                         className="st-focus-ring w-full rounded-lg border border-white/12 bg-[#021218] px-2 py-1.5 text-[11px] text-white"
@@ -550,6 +585,9 @@ export default function ImplementationPlanSection({ strategyData, corridorDrafts
                           placeholder="Work order / cert ref"
                           value={item.completionRecord || ''}
                           onChange={(e) =>
+                            handleLocalDraftField(item, { completionRecord: e.target.value })
+                          }
+                          onBlur={(e) =>
                             handleTrackerPatch(item, { completionRecord: e.target.value })
                           }
                           className="st-focus-ring w-full rounded-lg border border-white/12 bg-[#021218] px-2 py-1.5 text-[11px] text-white placeholder-[#7D989F]"
@@ -558,13 +596,16 @@ export default function ImplementationPlanSection({ strategyData, corridorDrafts
                     </div>
                   </div>
 
-                  {/* Before / After Field Evidence Notes */}
+                  {/* Before / After Field Evidence Notes (synced on blur to avoid keystroke PATCH storms) */}
                   <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 text-xs">
                     <input
                       type="text"
                       placeholder="Before-implementation field evidence note (baseline V85, signage photos)..."
                       value={item.beforeEvidenceNote || ''}
                       onChange={(e) =>
+                        handleLocalDraftField(item, { beforeEvidenceNote: e.target.value })
+                      }
+                      onBlur={(e) =>
                         handleTrackerPatch(item, { beforeEvidenceNote: e.target.value })
                       }
                       className="st-focus-ring rounded-lg border border-white/10 bg-[#021218] px-2.5 py-1.5 text-[11px] text-[#E2EEF0] placeholder-[#6B868E]"
@@ -574,6 +615,9 @@ export default function ImplementationPlanSection({ strategyData, corridorDrafts
                       placeholder="After-implementation field evidence note (post-works V85 ≥ 30 days later)..."
                       value={item.afterEvidenceNote || ''}
                       onChange={(e) =>
+                        handleLocalDraftField(item, { afterEvidenceNote: e.target.value })
+                      }
+                      onBlur={(e) =>
                         handleTrackerPatch(item, { afterEvidenceNote: e.target.value })
                       }
                       className="st-focus-ring rounded-lg border border-white/10 bg-[#021218] px-2.5 py-1.5 text-[11px] text-[#E2EEF0] placeholder-[#6B868E]"

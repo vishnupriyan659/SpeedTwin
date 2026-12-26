@@ -19,8 +19,11 @@ import AppModuleFooter from '../../AppModuleFooter.jsx';
 
 const BACKEND_TEMPLATE_KEY_MAP = {
   operating_speed_validation: 'speeds',
+  gps_journey_validation: 'gps_journeys',
   gps_drive_telemetry: 'gps_journeys',
+  road_geometry_validation: 'road_geometry',
   road_geometry_audit: 'road_geometry',
+  signage_audit_validation: 'signs',
   traffic_sign_audit: 'signs',
   night_visibility_validation: 'night_visibility',
   historical_crash_validation: 'crashes',
@@ -29,8 +32,11 @@ const BACKEND_TEMPLATE_KEY_MAP = {
 
 const BACKEND_DOMAIN_KEY_MAP = {
   operating_speed: 'operatingSpeedPrediction',
+  gps_validation: 'speedComplianceMonitoring',
   gps_drive_telemetry: 'speedComplianceMonitoring',
+  road_geometry: 'roadDesignAudit',
   road_geometry_audit: 'roadDesignAudit',
+  signage_validation: 'signAuditAi',
   traffic_sign_audit: 'signAuditAi',
   night_visibility: 'nightVisibilityAssessment',
   historical_crash_risk: 'riskRankingVsHistoricalCrashes',
@@ -172,13 +178,27 @@ export default function ScientificValidationSection({ reportContext }) {
           <div className="flex items-start gap-3 rounded-xl border border-[#FFB547]/35 bg-[#FFB547]/[0.08] px-4 py-3 text-xs text-[#FFE2B3]">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#FFB547]" />
             <div>
-              <strong className="font-bold text-white">
-                Current Validation Status: 0 / 7 Domains Evaluated (NOT_EVALUATED):
-              </strong>{' '}
-              Every domain below currently has <strong>0 independent field samples</strong>.
-              Download the structured CSV templates to collect field radar speeds, calibrated GPS
-              drives, road geometry measurements, IRC:67 sign audits, lux/sight-distance readings,
-              georeferenced crash logs, and before/after intervention outcomes.
+              {(() => {
+                const evalCount = domainsToRender.filter(
+                  (d) => d.status && d.status !== 'NOT_EVALUATED' && d.status !== 'INSUFFICIENT_DATA'
+                ).length;
+                const totalSamples = domainsToRender.reduce(
+                  (acc, d) => acc + (Number(d.independentSamples) || 0),
+                  0
+                );
+                return (
+                  <>
+                    <strong className="font-bold text-white">
+                      Current Validation Status: {evalCount} / {domainsToRender.length} Domains Evaluated (
+                      {evalCount === 0 ? 'NOT_EVALUATED' : 'PARTIAL'}):
+                    </strong>{' '}
+                    Currently tracking <strong>{totalSamples} independent field samples</strong> across the 7
+                    validation domains. Download the structured CSV templates to collect field radar speeds,
+                    calibrated GPS drives, road geometry measurements, IRC:67 sign audits, lux/sight-distance
+                    readings, georeferenced crash logs, and before/after intervention outcomes.
+                  </>
+                );
+              })()}
             </div>
           </div>
 

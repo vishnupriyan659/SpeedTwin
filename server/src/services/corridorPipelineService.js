@@ -106,11 +106,47 @@ export async function executeCorridorAnalysis(corridorId, options = {}) {
       worldPopCells
     });
 
-    // Assign fresh ObjectIds ahead of speed matching & batch insert
+    // Load existing segments & resolved verification tasks so re-analysis preserves stable _id references
+    const [existingSegments, resolvedTasks] = await Promise.all([
+      RoadSegment.find({ corridorId: corridor._id }).lean(),
+      VerificationTask.find({
+        corridorId: corridor._id,
+        status: { $in: ['CONFIRMED', 'DISMISSED'] }
+      }).lean()
+    ]);
+    const existingSegByCode = new Map(existingSegments.map((s) => [s.segmentCode, s]));
+    const resolvedTaskKeys = new Set(
+      resolvedTasks.map((t) => `${t.segmentCode}::${t.missingAttribute}`)
+    );
+
+    // Reuse existing RoadSegment _id by stable segmentCode (preserving InterventionTracker, RoadDesignAssessment,
+    // FieldSpeedObservation, TrafficSignObservation, and VerificationTask relationships!)
     const preparedSegments = featureSegments.map((seg) => {
-      const _id = new mongoose.Types.ObjectId();
-      const { contexts, primaryContext } = classifySegmentContextRules(seg);
-      const segWithCtx = { ...seg, _id, corridorId: corridor._id, contexts, primaryContext };
+      const prior = existingSegByCode.get(seg.segmentCode);
+      const _id = prior?._id || new mongoose.Types.ObjectId();
+
+      // Preserve field-verified infrastructure attributes confirmed prior to re-analysis
+      const mergedInfrastructure = { ...(seg.infrastructure || {}) };
+      if (prior?.infrastructure) {
+        if (prior.infrastructure.speedSignObserved && prior.infrastructure.postedSpeedKmh != null) {
+          mergedInfrastructure.postedSpeedKmh = prior.infrastructure.postedSpeedKmh;
+          mergedInfrastructure.speedSignObserved = true;
+        }
+        for (const attr of ['medianAvailable', 'pavedShoulder', 'pedestrianSeparation', 'footpathAvailable', 'crossingFacility']) {
+          const priorVal = prior.infrastructure[attr];
+          if (
+            priorVal &&
+            priorVal !== 'UNKNOWN' &&
+            (!mergedInfrastructure[attr] || mergedInfrastructure[attr] === 'UNKNOWN')
+          ) {
+            mergedInfrastructure[attr] = priorVal;
+          }
+        }
+      }
+
+      const segWithMergedInf = { ...seg, infrastructure: mergedInfrastructure };
+      const { contexts, primaryContext } = classifySegmentContextRules(segWithMergedInf);
+      const segWithCtx = { ...segWithMergedInf, _id, corridorId: corridor._id, contexts, primaryContext };
       const mlContextComparison = predictSegmentContextWithTf(segWithCtx);
       const benchmark = evaluateSafeSpeedBenchmark(segWithCtx, countryPack);
       const exposure = calculateSegmentExposure(segWithCtx, countryPack, trafficAnchors);
@@ -260,12 +296,16 @@ export async function executeCorridorAnalysis(corridorId, options = {}) {
       hasReferenceValidation: true
     });
 
-    const verificationTasks = generateCorridorVerificationTasks({
+    const rawVerificationTasks = generateCorridorVerificationTasks({
       corridorId: corridor._id,
       segments: preparedSegments,
       evidenceBySegment,
       countryPack
     });
+    // Skip re-queuing attributes already confirmed or dismissed by an engineer
+    const verificationTasks = rawVerificationTasks.filter(
+      (t) => !resolvedTaskKeys.has(`${t.segmentCode}::${t.missingAttribute}`)
+    );
 
     const candidateZones = generateCandidateSafetyZones(corridor._id, preparedSegments, countryPack);
 
@@ -273,17 +313,29 @@ export async function executeCorridorAnalysis(corridorId, options = {}) {
     corridor.analysisStatus.stage = 'Persisting geospatial segments, evidence ledger & verification queue';
     await corridor.save();
 
-    // 8. Atomic-style cleanup & batched inserts
+    // 8. Stable-ID upsert for RoadSegments (preserves _id links) & clean refresh of derived snapshots
+    const activeSegmentIds = preparedSegments.map((s) => s._id);
+    if (preparedSegments.length > 0) {
+      await RoadSegment.bulkWrite(
+        preparedSegments.map((seg) => ({
+          replaceOne: {
+            filter: { _id: seg._id },
+            replacement: seg,
+            upsert: true
+          }
+        })),
+        { ordered: false }
+      );
+    }
     await Promise.all([
-      RoadSegment.deleteMany({ corridorId: corridor._id }),
+      RoadSegment.deleteMany({ corridorId: corridor._id, _id: { $nin: activeSegmentIds } }),
       EvidenceRecord.deleteMany({ corridorId: corridor._id }),
       RiskAssessment.deleteMany({ corridorId: corridor._id }),
       UncertaintyResult.deleteMany({ corridorId: corridor._id }),
-      VerificationTask.deleteMany({ corridorId: corridor._id }),
+      VerificationTask.deleteMany({ corridorId: corridor._id, status: 'PENDING' }),
       SafetyZone.deleteMany({ corridorId: corridor._id })
     ]);
 
-    await RoadSegment.insertMany(preparedSegments);
     await Promise.all([
       EvidenceRecord.insertMany(allEvidenceDocs),
       RiskAssessment.insertMany(riskDocs),

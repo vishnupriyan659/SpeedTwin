@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   ClipboardCheck,
@@ -11,6 +11,11 @@ import {
   ArrowUpRight,
 } from 'lucide-react';
 import { DECISION_META } from '../../../adapters/previewDataAdapter.js';
+import {
+  isBackendConfigured,
+  isValidMongoObjectId,
+  speedtwinApi,
+} from '../../../services/speedtwinApiClient.js';
 import { useAppStore } from '../../../store/useAppStore.js';
 import { AnimatedNumber, useReducedMotionPref } from '../../MotionPrimitives.jsx';
 import { MOTION_EASE } from '../../../motion/motionTokens.js';
@@ -32,8 +37,70 @@ export default function EvidenceVerificationSection({ reportContext }) {
 
   const [filterMode, setFilterMode] = useState('all');
   const [query, setQuery] = useState('');
-
   const { corridor, analytics } = reportContext;
+  const backendLive = isBackendConfigured() && isValidMongoObjectId(corridor?.id);
+  const [liveTasks, setLiveTasks] = useState([]);
+  const [taskSummary, setTaskSummary] = useState(null);
+  const [loadingTasks, setLoadingTasks] = useState(false);
+  const [taskActionMsg, setTaskActionMsg] = useState(null);
+  const [busyTaskId, setBusyTaskId] = useState(null);
+
+  useEffect(() => {
+    setLiveTasks([]);
+    setTaskSummary(null);
+    if (!backendLive) return undefined;
+    let active = true;
+    setLoadingTasks(true);
+    speedtwinApi.verification.list(corridor.id).then((res) => {
+      if (!active) return;
+      setLoadingTasks(false);
+      if (res.ok && res.data) {
+        setLiveTasks(Array.isArray(res.data.tasks) ? res.data.tasks : []);
+        setTaskSummary(res.data.summary || null);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [backendLive, corridor?.id]);
+
+  const handleConfirmTask = async (task, value) => {
+    setBusyTaskId(task._id);
+    setTaskActionMsg(null);
+    const res = await speedtwinApi.verification.confirm(task._id, {
+      confirmedValue: value,
+      evidenceSourceNote: 'Confirmed via SpeedTwin Verification Readiness console',
+    });
+    setBusyTaskId(null);
+    if (!res.ok) {
+      setTaskActionMsg({ type: 'error', text: res.error || 'Confirmation failed (Engineer sign-in required).' });
+      return;
+    }
+    setLiveTasks((prev) => prev.map((t) => (t._id === task._id ? { ...t, status: 'CONFIRMED' } : t)));
+    setTaskSummary((prev) =>
+      prev ? { ...prev, pending: Math.max(0, (prev.pending || 1) - 1), confirmed: (prev.confirmed || 0) + 1 } : prev
+    );
+    setTaskActionMsg({ type: 'ok', text: `Confirmed ${task.missingAttribute} on ${task.segmentCode} as ${value}.` });
+  };
+
+  const handleDismissTask = async (task) => {
+    setBusyTaskId(task._id);
+    setTaskActionMsg(null);
+    const res = await speedtwinApi.verification.dismiss(task._id, {
+      reason: 'Deferred during corridor verification review',
+    });
+    setBusyTaskId(null);
+    if (!res.ok) {
+      setTaskActionMsg({ type: 'error', text: res.error || 'Dismissal failed (Engineer sign-in required).' });
+      return;
+    }
+    setLiveTasks((prev) => prev.map((t) => (t._id === task._id ? { ...t, status: 'DISMISSED' } : t)));
+    setTaskSummary((prev) =>
+      prev ? { ...prev, pending: Math.max(0, (prev.pending || 1) - 1), dismissed: (prev.dismissed || 0) + 1 } : prev
+    );
+    setTaskActionMsg({ type: 'ok', text: `Dismissed verification task on ${task.segmentCode}.` });
+  };
+
   const allSegments = analytics.segments || [];
 
   const metrics = useMemo(() => {
@@ -198,12 +265,95 @@ export default function EvidenceVerificationSection({ reportContext }) {
             className="rounded-2xl border border-white/10 bg-[#041820] p-3.5 col-span-2 lg:col-span-1"
           >
             <div className="text-[10px] font-bold uppercase tracking-wider text-[#9AB8C0]">
-              Field Audit Surveys
+              {backendLive ? 'Verification Queue' : 'Field Audit Surveys'}
             </div>
-            <div className="mt-1 text-sm font-bold text-amber-200">Unavailable</div>
-            <div className="text-[10.5px] text-[#7FA2AB]">Signage, markings &amp; crash logs</div>
+            <div className="mt-1 text-sm font-bold text-amber-200 tabular-nums">
+              {backendLive
+                ? loadingTasks
+                  ? 'Loading...'
+                  : `${taskSummary?.pending ?? liveTasks.filter((t) => t.status === 'PENDING').length} pending`
+                : 'Unavailable'}
+            </div>
+            <div className="text-[10.5px] text-[#7FA2AB]">
+              {backendLive
+                ? `${taskSummary?.confirmed ?? 0} confirmed · ${taskSummary?.dismissed ?? 0} dismissed`
+                : 'Signage, markings & crash logs'}
+            </div>
           </motion.div>
         </div>
+
+        {/* Live Backend Verification Task Queue (Phase 0.5 Integration) */}
+        {backendLive && liveTasks.length > 0 && (
+          <section className="rounded-2xl border border-[#35DFC0]/25 bg-[#06222C]/92 p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2.5">
+              <div>
+                <h3 className="font-display text-sm font-bold text-white">
+                  Live Priority Verification Queue ({liveTasks.filter((t) => t.status === 'PENDING').length} pending)
+                </h3>
+                <p className="text-[11px] text-[#9AB8C0]">
+                  Ranked by Value-of-Information priority score from <code>GET /api/verification</code>. Confirming updates the corridor segment and recalculates risk.
+                </p>
+              </div>
+              {taskActionMsg && (
+                <span
+                  className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold ${
+                    taskActionMsg.type === 'error'
+                      ? 'bg-[#FF4D61]/15 text-[#FFB3BC]'
+                      : 'bg-[#35DFC0]/15 text-[#5DF2BC]'
+                  }`}
+                >
+                  {taskActionMsg.text}
+                </span>
+              )}
+            </div>
+            <div className="divide-y divide-white/8 max-h-[280px] overflow-y-auto st-scroll">
+              {liveTasks
+                .filter((t) => t.status === 'PENDING')
+                .slice(0, 12)
+                .map((task) => {
+                  const firstOpt = task.candidateOptions?.[0];
+                  return (
+                    <div key={task._id} className="flex flex-wrap items-center justify-between gap-3 py-2.5 text-xs">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono font-bold text-[#5DF2BC]">{task.segmentCode}</span>
+                          <span className="rounded bg-white/8 px-1.5 py-0.5 text-[10px] text-[#E2EEF0]">
+                            {task.missingAttribute}
+                          </span>
+                          <span className="text-[10.5px] text-amber-300 tabular-nums">
+                            VoI {task.verificationPriorityScore}
+                          </span>
+                        </div>
+                        <p className="mt-0.5 text-[11px] text-[#9AB8C0] line-clamp-1">
+                          {task.reasonForVerification}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {firstOpt && (
+                          <button
+                            type="button"
+                            disabled={busyTaskId === task._id}
+                            onClick={() => handleConfirmTask(task, firstOpt.value)}
+                            className="rounded-lg bg-[#35DFC0]/18 border border-[#35DFC0]/40 px-2.5 py-1 text-[11px] font-semibold text-[#5DF2BC] hover:bg-[#35DFC0]/28 disabled:opacity-50 cursor-pointer"
+                          >
+                            Confirm: {String(firstOpt.value)}
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          disabled={busyTaskId === task._id}
+                          onClick={() => handleDismissTask(task)}
+                          className="rounded-lg border border-white/14 bg-white/[0.04] px-2.5 py-1 text-[11px] font-semibold text-[#B7CCD1] hover:text-white disabled:opacity-50 cursor-pointer"
+                        >
+                          Dismiss
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+            </div>
+          </section>
+        )}
 
         {/* Survey & Infrastructure Availability Matrix */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">

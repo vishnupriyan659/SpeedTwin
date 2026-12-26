@@ -1,0 +1,250 @@
+{
+  "info": {
+    "name": "SpeedTwin V11 — Phase 6 Self-Learning Digital Twin & Counterfactual Governance",
+    "_postman_id": "b6110600-2027-4600-a600-speedtwinv11p6",
+    "description": "Complete 21-endpoint Postman collection verifying SpeedTwin V11 Phase 6 Closed-Loop Intervention Lifecycle, SHA-256 Frozen Baselines, Matched-Control DiD Evaluation, 13-Gate Learning Eligibility, 5-Strategy Uncertainty-Aware Budget Optimisation, Human-Supervised Model Versioning/Shadow/Rollback, and Isolated Hackathon Demo.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "segmentCode", "value": "NH332K-S005" },
+    { "key": "interventionId", "value": "P6INT-REPLACE" },
+    { "key": "modelId", "value": "MDL-REPLACE" }
+  ],
+  "item": [
+    {
+      "name": "1. Get 5-Domain PS1 Intervention Library",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v11/digital-twin/library"
+      }
+    },
+    {
+      "name": "2. List Phase 6 Interventions & Empirical Summary",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v11/digital-twin/interventions?includeSimulated=false"
+      }
+    },
+    {
+      "name": "3. Create Closed-Loop Intervention Proposal (Creator)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "x-speedtwin-role", "value": "engineer" },
+          { "key": "x-speedtwin-actor", "value": "Engineer Alice" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"segmentCode\": \"{{segmentCode}}\",\n  \"interventionTypeId\": \"P6_SPD_FEEDBACK_SIGN\",\n  \"identifiedProblem\": \"High approach operating speeds entering village settlement frontage\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v11/digital-twin/interventions"
+      }
+    },
+    {
+      "name": "4. Transition Lifecycle (Submit / Independent Approve)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "x-speedtwin-role", "value": "admin" },
+          { "key": "x-speedtwin-actor", "value": "Independent Reviewer Bob" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"targetStatus\": \"APPROVED\",\n  \"notes\": \"IRC:67 sight line verified by independent reviewer\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v11/digital-twin/interventions/{{interventionId}}/transition"
+      }
+    },
+    {
+      "name": "5. Freeze Immutable SHA-256 Pre-Intervention Baseline",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "x-speedtwin-role", "value": "engineer" },
+          { "key": "x-speedtwin-actor", "value": "Engineer Alice" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"independentSampleCount\": 32,\n  \"metrics\": {\n    \"rawSpeedSamplesKmh\": [65, 64, 66, 63, 67, 65, 64, 66, 65, 63, 66, 64],\n    \"verifiedSpeedCompliancePct\": 41\n  }\n}"
+        },
+        "url": "{{baseUrl}}/api/v11/digital-twin/interventions/{{interventionId}}/freeze-baseline"
+      }
+    },
+    {
+      "name": "6. Append Post-Intervention Monitoring Batch",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "x-speedtwin-role", "value": "engineer" },
+          { "key": "x-speedtwin-actor", "value": "Engineer Alice" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"observationPeriodDays\": 45,\n  \"independentSampleCount\": 35,\n  \"rawSpeedSamplesKmh\": [55, 54, 56, 53, 57, 55, 54, 56, 55, 53, 56, 54]\n}"
+        },
+        "url": "{{baseUrl}}/api/v11/digital-twin/interventions/{{interventionId}}/monitoring"
+      }
+    },
+    {
+      "name": "7. Find Pre-Covariate Matched Untreated Control Segment",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v11/digital-twin/interventions/{{interventionId}}/control-match"
+      }
+    },
+    {
+      "name": "8. Run Counterfactual Evaluation (DiD + 13-Gate Eligibility)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "x-speedtwin-role", "value": "admin" },
+          { "key": "x-speedtwin-actor", "value": "Independent Reviewer Bob" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"metricKey\": \"meanOperatingSpeedKmh\",\n  \"controlPreSamples\": [64, 65, 63, 66, 64, 65, 63, 64],\n  \"controlPostSamples\": [63.5, 64.5, 63, 65, 64, 64.5, 63, 64]\n}"
+        },
+        "url": "{{baseUrl}}/api/v11/digital-twin/interventions/{{interventionId}}/evaluate"
+      }
+    },
+    {
+      "name": "9. Get Context-Aware Evidence-Informed Segment Recommendations",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v11/digital-twin/recommendations/{{segmentCode}}"
+      }
+    },
+    {
+      "name": "10. Compare 5 Corridor Budget Strategies (Rs 5,00,000)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"budgetINR\": 500000\n}"
+        },
+        "url": "{{baseUrl}}/api/v11/digital-twin/budget/compare"
+      }
+    },
+    {
+      "name": "11. Simulate Classified Engineering What-If Scenario",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"segmentCode\": \"{{segmentCode}}\",\n  \"interventionTypeIds\": [\"P6_SPD_VILLAGE_GATEWAY\", \"P6_SGN_MISSING_SIGN_INSTALL\"]\n}"
+        },
+        "url": "{{baseUrl}}/api/v11/digital-twin/scenarios/simulate"
+      }
+    },
+    {
+      "name": "12. List Model Governance Versions & Audit Trail",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v11/digital-twin/models"
+      }
+    },
+    {
+      "name": "13. Create Candidate Shadow Model from Eligible Cases",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "x-speedtwin-role", "value": "engineer" },
+          { "key": "x-speedtwin-actor", "value": "Engineer Alice" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"changeReasons\": [\"Candidate model pooling verified DiD outcomes\"]\n}"
+        },
+        "url": "{{baseUrl}}/api/v11/digital-twin/models/candidates"
+      }
+    },
+    {
+      "name": "14. Run Side-by-Side Shadow Ranking Evaluation",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "x-speedtwin-role", "value": "engineer" }
+        ],
+        "body": { "mode": "raw", "raw": "{}" },
+        "url": "{{baseUrl}}/api/v11/digital-twin/models/{{modelId}}/shadow-evaluate"
+      }
+    },
+    {
+      "name": "15. Promote Candidate Model (Independent Reviewer + Atomic 409 Guard)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "x-speedtwin-role", "value": "admin" },
+          { "key": "x-speedtwin-actor", "value": "Independent Reviewer Bob" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"notes\": \"Shadow stability verified; approved for production ranking priors\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v11/digital-twin/models/{{modelId}}/promote"
+      }
+    },
+    {
+      "name": "16. Rollback Model Version & Restore Parent Baseline",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "x-speedtwin-role", "value": "admin" },
+          { "key": "x-speedtwin-actor", "value": "Independent Reviewer Bob" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"Safety governance rollback verification\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v11/digital-twin/models/{{modelId}}/rollback"
+      }
+    },
+    {
+      "name": "17. Get 6-State Model Drift Report",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v11/digital-twin/drift"
+      }
+    },
+    {
+      "name": "18. Get Active Field Inspection Evidence-Gap Queue",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v11/digital-twin/inspection-priorities?limit=15"
+      }
+    },
+    {
+      "name": "19. Run Isolated 3-Scenario Hackathon Demo (Scenarios A/B/C)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v11/digital-twin/demo"
+      }
+    },
+    {
+      "name": "20. Run 12 Reproducible Statistical Experiments (A-L)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v11/digital-twin/experiments"
+      }
+    },
+    {
+      "name": "21. Export Anonymised Phase 6 Scientific Report (JSON/CSV)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v11/digital-twin/export?format=json"
+      }
+    }
+  ]
+}

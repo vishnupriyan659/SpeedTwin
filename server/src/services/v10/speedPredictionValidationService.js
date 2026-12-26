@@ -806,7 +806,11 @@ export async function linkIndependentObservationToPrediction({
   actor = 'Safety Engineer'
 }) {
   const doc = await SpeedPredictionLog.findOne({ predictionId });
-  if (!doc) throw new Error('SpeedPredictionLog not found.');
+  if (!doc) {
+    const err = new Error('SpeedPredictionLog not found.');
+    err.statusCode = 404;
+    throw err;
+  }
 
   const obsVal = roundTo(Number(observedSpeedKmh), 1);
   doc.subsequentIndependentObservationKmh = obsVal;

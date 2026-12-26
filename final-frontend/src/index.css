@@ -1,0 +1,994 @@
+@import "tailwindcss";
+@source "../index.html";
+@source "../src";
+@import "maplibre-gl/dist/maplibre-gl.css";
+
+/* Self-Hosted SpeedTwin "Champagne Whimsy" Typography System (WOFF2 — Zero Third-Party Latency) */
+@font-face {
+  font-family: "Newsreader";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("/fonts/newsreader-latin-wght-normal.woff2") format("woff2-variations");
+}
+
+@font-face {
+  font-family: "Newsreader";
+  font-style: italic;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("/fonts/newsreader-latin-wght-italic.woff2") format("woff2-variations");
+}
+
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/fonts/dm-sans-latin-wght-normal.woff2") format("woff2-variations");
+}
+
+@font-face {
+  font-family: "Barlow Condensed";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url("/fonts/barlow-condensed-latin-600-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Barlow Condensed";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url("/fonts/barlow-condensed-latin-700-normal.woff2") format("woff2");
+}
+
+/* Legacy secondary-module fonts preserved cleanly */
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("/fonts/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2-variations");
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url("/fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url("/fonts/ibm-plex-mono-latin-600-normal.woff2") format("woff2");
+}
+
+@theme {
+  --font-editorial: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-display: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sign: "Barlow Condensed", "DM Sans", -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Fresh Pastel Editorial Identity (Overview) */
+  --color-st-strawberry: #FFB3B8;
+  --color-st-blossom: #FFD5D5;
+  --color-st-blossom-soft: #FFE4E4;
+  --color-st-watermelon: #F58B91;
+  --color-st-champagne: #F5D9A6;
+  --color-st-champagne-light: #FCE9C5;
+  --color-st-berry: #452637;
+  --color-st-berry-muted: #6E4458;
+  --color-st-raspberry: #B83F59;
+  --color-st-raspberry-hover: #9E324A;
+  --color-st-rose-divider: #E3A7AF;
+
+  /* Legacy dark tokens preserved strictly for untouched secondary modules */
+  --color-st-ink: #0F1012;
+  --color-st-carbon: #17181B;
+  --color-st-graphite: #1F2024;
+  --color-st-stone: #2A2B30;
+  --color-st-hairline: #32343A;
+  --color-st-hairline-subtle: #24262B;
+  --color-st-ivory: #F4F1EA;
+  --color-st-silver: #A8A9AE;
+  --color-st-muted: #76787E;
+  --color-st-brass: #C9B896;
+
+  /* Preserved Road Safety Classification Tokens (Independent of Brand Theme) */
+  --color-st-risk-monitor: #35E5AA;
+  --color-st-risk-verify: #FFB547;
+  --color-st-risk-priority: #FF4D61;
+  --color-st-risk-unavailable: #A3AAB8;
+}
+
+:root {
+  /* Reusable "Champagne Whimsy" Typography Scale & Weight Tokens */
+  --st-font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --st-font-heading: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --st-font-ui: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --st-font-sign: "Barlow Condensed", "DM Sans", -apple-system, sans-serif;
+  --st-font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --st-weight-editorial: 560;
+  --st-weight-heading: 640;
+  --st-weight-label: 580;
+  --st-weight-body: 450;
+  --st-weight-sign: 700;
+  --st-weight-mono: 520;
+
+  /* Pastel Strawberry, Blossom Pink & Champagne Editorial System */
+  --st-strawberry: #FFB3B8;
+  --st-blossom: #FFD5D5;
+  --st-blossom-soft: #FFE5E5;
+  --st-watermelon: #F58B91;
+  --st-champagne: #F5D9A6;
+  --st-berry: #452637;
+  --st-berry-muted: #6E4458;
+  --st-raspberry: #B83F59;
+  --st-divider: #E3A7AF;
+
+  /* Preserved compatibility tokens for untouched non-Overview modules */
+  --st-ink: #0F1012;
+  --st-carbon: #17181B;
+  --st-graphite: #1F2024;
+  --st-stone: #2A2B30;
+  --st-hairline: #32343A;
+  --st-hairline-subtle: #24262B;
+  --st-ivory: #F4F1EA;
+  --st-silver: #A8A9AE;
+  --st-muted: #76787E;
+  --st-brass: #C9B896;
+
+  /* Road Safety Semantic Colours (Independent of Brand Palette) */
+  --st-risk-monitor: #35E5AA;
+  --st-risk-verify: #FFB547;
+  --st-risk-priority: #FF4D61;
+  --st-risk-unavailable: #A3AAB8;
+
+  /* Motion Timing Tokens */
+  --st-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --st-ease-gentle: cubic-bezier(0.22, 1, 0.36, 1);
+  --st-ease-expo: cubic-bezier(0.19, 1, 0.22, 1);
+  --st-ease-inout: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    height: 100dvh;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: var(--st-blossom);
+    color: var(--st-berry);
+    font-family: var(--st-font-ui);
+    font-weight: var(--st-weight-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: var(--st-font-heading);
+    text-wrap: balance;
+  }
+
+  button,
+  [role="tab"],
+  label {
+    font-family: var(--st-font-ui);
+  }
+}
+
+/* Reusable SpeedTwin "Champagne Whimsy" Typography Utility Classes */
+.font-editorial,
+.st-type-corridor {
+  font-family: var(--st-font-serif);
+  font-weight: var(--st-weight-editorial);
+  letter-spacing: -0.018em;
+  font-optical-sizing: auto;
+}
+
+.font-sign,
+.st-type-sign {
+  font-family: var(--st-font-sign);
+  font-weight: var(--st-weight-sign);
+  letter-spacing: 0.032em;
+  font-variant-numeric: tabular-nums;
+}
+
+.st-type-heading {
+  font-family: var(--st-font-heading);
+  font-weight: var(--st-weight-heading);
+  letter-spacing: -0.016em;
+}
+
+.st-type-label {
+  font-family: var(--st-font-ui);
+  font-weight: var(--st-weight-label);
+  letter-spacing: -0.005em;
+}
+
+.st-type-body {
+  font-family: var(--st-font-ui);
+  font-weight: var(--st-weight-body);
+}
+
+.st-type-num {
+  font-family: var(--st-font-ui);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.st-type-mono {
+  font-family: var(--st-font-mono);
+  font-weight: var(--st-weight-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.st-app-shell {
+  background-color: var(--st-blossom);
+  color: var(--st-berry);
+}
+
+/* Signature Top-Down Sports Coupe Custom Cursor Scoping (Desktop fine-pointer only) */
+@media (hover: hover) and (pointer: fine) {
+  /* Hide native pointer across entire active viewport (Overview, Explore, Analytics, portals, SVGs, charts, MapLibre) */
+  html[data-st-car-cursor="active"],
+  html[data-st-car-cursor="active"] *,
+  html[data-st-car-cursor="active"] *::before,
+  html[data-st-car-cursor="active"] *::after,
+  html[data-st-car-cursor="active"] .maplibregl-canvas-container,
+  html[data-st-car-cursor="active"] .maplibregl-canvas-container.maplibregl-interactive,
+  html[data-st-car-cursor="active"] .maplibregl-canvas {
+    cursor: none !important;
+  }
+
+  /* Restore crisp native text selection cursor inside editable text inputs & textareas */
+  html[data-st-car-cursor="active"] input[type="text"],
+  html[data-st-car-cursor="active"] input[type="email"],
+  html[data-st-car-cursor="active"] input[type="password"],
+  html[data-st-car-cursor="active"] input[type="search"],
+  html[data-st-car-cursor="active"] input[type="number"],
+  html[data-st-car-cursor="active"] input[type="url"],
+  html[data-st-car-cursor="active"] input[type="tel"],
+  html[data-st-car-cursor="active"] textarea,
+  html[data-st-car-cursor="active"] [contenteditable="true"] {
+    cursor: text !important;
+  }
+
+  /* Restore native grab cursor exclusively over draggable panel handles */
+  html[data-st-car-cursor="active"] [data-panel-drag-handle="true"],
+  html[data-st-car-cursor="active"] [data-panel-drag-handle="true"] * {
+    cursor: grab !important;
+  }
+
+  /* Keep custom coupe cursor over interactive controls nested inside a drag handle */
+  html[data-st-car-cursor="active"] [data-panel-drag-handle="true"] [data-no-drag="true"],
+  html[data-st-car-cursor="active"] [data-panel-drag-handle="true"] [data-no-drag="true"] *,
+  html[data-st-car-cursor="active"] [data-panel-drag-handle="true"] button,
+  html[data-st-car-cursor="active"] [data-panel-drag-handle="true"] button *,
+  html[data-st-car-cursor="active"] [data-panel-drag-handle="true"] a,
+  html[data-st-car-cursor="active"] [data-panel-drag-handle="true"] a * {
+    cursor: none !important;
+  }
+
+  /* Restore native grabbing cursor during active map drag or floating panel drag */
+  html[data-st-car-cursor="active"] .st-map-canvas-wrap.st-map-dragging,
+  html[data-st-car-cursor="active"] .st-map-canvas-wrap.st-map-dragging *,
+  html[data-st-car-cursor="active"].st-map-dragging,
+  html[data-st-car-cursor="active"].st-map-dragging *,
+  html[data-st-car-cursor="active"].st-panel-dragging,
+  html[data-st-car-cursor="active"].st-panel-dragging *,
+  .st-panel-dragging,
+  .st-panel-dragging *,
+  .st-map-canvas-wrap.st-map-dragging,
+  .st-map-canvas-wrap.st-map-dragging .maplibregl-canvas-container.maplibregl-interactive {
+    cursor: grabbing !important;
+  }
+}
+
+/* Refined Pastel & Legacy scrollbars */
+.st-scroll::-webkit-scrollbar,
+.st-scroll-blossom::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+.st-scroll::-webkit-scrollbar-track,
+.st-scroll-blossom::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.st-scroll::-webkit-scrollbar-thumb {
+  background: rgba(168, 169, 174, 0.24);
+  border-radius: 9999px;
+}
+
+.st-scroll-blossom::-webkit-scrollbar-thumb {
+  background: rgba(184, 63, 89, 0.26);
+  border-radius: 9999px;
+}
+
+.st-scroll-blossom::-webkit-scrollbar-thumb:hover {
+  background: rgba(184, 63, 89, 0.48);
+}
+
+/* MapLibre attribution — clean unobstructed Blossom Pink plate in bottom-right */
+.maplibregl-ctrl-attrib {
+  background: rgba(255, 213, 213, 0.94) !important;
+  color: #452637 !important;
+  font-size: 10px !important;
+  font-family: var(--font-sans) !important;
+  border-top: 1px solid #E3A7AF !important;
+  border-left: 1px solid #E3A7AF !important;
+  border-top-left-radius: 5px !important;
+}
+
+.maplibregl-ctrl-attrib a {
+  color: #B83F59 !important;
+}
+
+.maplibregl-ctrl-attrib-button {
+  background-color: #FFB3B8 !important;
+}
+
+/* Safe area helpers */
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+/* Tactile micro-interactions (hover 150ms, press activation 120ms) */
+.st-interactive {
+  transition:
+    transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.st-interactive:active:not(:disabled) {
+  transform: scale(0.95);
+  transition-duration: 90ms;
+}
+
+.st-focus-ring:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px #B83F59, 0 0 0 4px #F5D9A6;
+}
+
+.st-focus-ring-nav:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px #B83F59, 0 0 0 4px #F5D9A6;
+}
+
+/* GPU-Composited Zero-Filter Champagne Sparkles (transform + opacity ONLY) */
+.st-sparkle-burst {
+  position: fixed;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  contain: layout style;
+}
+
+.st-sparkle-core,
+.st-sparkle-headlight,
+.st-sparkle-particle {
+  position: absolute;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+@keyframes st-sparkle-core-anim {
+  0% {
+    opacity: 0;
+    transform: scale(0.3) rotate(-18deg);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1.18) rotate(12deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.25) rotate(36deg);
+  }
+}
+
+@keyframes st-sparkle-headlight-anim {
+  0% {
+    opacity: 0;
+    transform: translate3d(-4px, 0, 0) scale(0.45);
+  }
+  30% {
+    opacity: 0.95;
+    transform: translate3d(6px, 0, 0) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(16px, 0, 0) scale(0.85);
+  }
+}
+
+@keyframes st-sparkle-particle-anim {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.3) rotate(0deg);
+  }
+  28% {
+    opacity: 1;
+    transform: translate3d(calc(var(--st-dx) * 0.78), calc(var(--st-dy) * 0.78), 0) scale(1.12) rotate(calc(var(--st-rot) * 0.65));
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--st-dx), var(--st-dy), 0) scale(0.25) rotate(var(--st-rot));
+  }
+}
+
+.st-sparkle-core {
+  animation: st-sparkle-core-anim 230ms cubic-bezier(0.19, 1, 0.22, 1) forwards;
+}
+
+.st-sparkle-headlight {
+  animation: st-sparkle-headlight-anim 330ms cubic-bezier(0.19, 1, 0.22, 1) forwards;
+}
+
+.st-sparkle-particle {
+  opacity: 0;
+  animation-name: st-sparkle-particle-anim;
+  animation-timing-function: cubic-bezier(0.19, 1, 0.22, 1);
+  animation-fill-mode: forwards;
+}
+
+/* Brand mark travelling route animation on hover (single crisp pass, no continuous loop) */
+@keyframes st-route-trace {
+  0% {
+    stroke-dashoffset: 48;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.group:hover .st-brand-route-sweep {
+  animation: st-route-trace 540ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Handcrafted road-marking forward flow on hover (single pass, no continuous loop) */
+@keyframes st-road-lane-travel {
+  0% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -14;
+  }
+}
+
+.group:hover .st-road-lane-dash {
+  animation: st-road-lane-travel 520ms cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
+/* Brief champagne glint sweep across important action buttons on hover */
+@keyframes st-glint-sweep {
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.7;
+  }
+  75% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translateX(260%) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+.group:hover .st-champagne-glint {
+  animation: st-glint-sweep 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Restrained Blossom skeleton shimmer */
+@keyframes st-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.st-skeleton {
+  background: linear-gradient(90deg, #F8C4C8 25%, #FFE3E3 50%, #F8C4C8 75%);
+  background-size: 200% 100%;
+  animation: st-shimmer 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes st-dash-flow {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.st-dash-flow {
+  animation: st-dash-flow 1.8s linear infinite;
+}
+
+/* SpeedTwin Wordmark Landing & Hover Reflection:
+   Tiny champagne light sweeps along the integrated road marking, ending in a brief 4-point reflection */
+@keyframes st-wm-road-reflection {
+  0% {
+    stroke-dashoffset: 265;
+    opacity: 0;
+  }
+  16% {
+    opacity: 0.98;
+  }
+  78% {
+    opacity: 0.92;
+  }
+  100% {
+    stroke-dashoffset: -75;
+    opacity: 0;
+  }
+}
+
+@keyframes st-wm-end-glint {
+  0% {
+    opacity: 0;
+    transform: translate(382px, 74.5px) scale(0.35) rotate(-18deg);
+  }
+  42% {
+    opacity: 1;
+    transform: translate(382px, 74.5px) scale(1.18) rotate(16deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(382px, 74.5px) scale(0.45) rotate(32deg);
+  }
+}
+
+@keyframes st-wm-i-dot-glint {
+  0% {
+    transform: translate(329.5px, 20.5px) scale(1);
+  }
+  45% {
+    transform: translate(329.5px, 20.5px) scale(1.22);
+  }
+  100% {
+    transform: translate(329.5px, 20.5px) scale(1);
+  }
+}
+
+.st-wordmark-landed .st-wordmark-road-reflection,
+.group:hover .st-wordmark-road-reflection {
+  animation: st-wm-road-reflection 760ms cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
+}
+
+.st-wordmark-landed .st-wordmark-end-glint,
+.group:hover .st-wordmark-end-glint {
+  animation: st-wm-end-glint 460ms cubic-bezier(0.16, 1, 0.3, 1) 460ms 1 forwards;
+}
+
+.group:hover .st-wordmark-s-road {
+  animation: st-road-lane-travel 540ms cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
+.group:hover .st-wordmark-i-dot {
+  animation: st-wm-i-dot-glint 420ms cubic-bezier(0.16, 1, 0.3, 1) 1;
+}
+
+/* Account Navigation Icon: delicate champagne border trace on hover/focus */
+@keyframes st-account-border-sweep {
+  0% {
+    stroke-dashoffset: 146;
+    opacity: 0.4;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+.st-account-btn .st-account-trace {
+  stroke-dasharray: 146;
+  stroke-dashoffset: 146;
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+.st-account-btn:hover .st-account-trace,
+.st-account-btn:focus-visible .st-account-trace {
+  animation: st-account-border-sweep 580ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Pause ambient animations when browser tab is hidden or map is actively dragging/zooming */
+[data-tab-hidden="true"] .st-skeleton,
+[data-tab-hidden="true"] .st-dash-flow,
+[data-tab-hidden="true"] .st-road-lane-dash,
+[data-tab-hidden="true"] .st-ws-accent-fade,
+[data-tab-hidden="true"] .st-ws-road-glow,
+[data-tab-hidden="true"] .st-ws-speed-curve,
+[data-tab-hidden="true"] .st-ws-report-glint,
+[data-tab-hidden="true"] .animate-pulse,
+[data-tab-hidden="true"] .animate-spin,
+.st-map-interacting .st-skeleton,
+.st-map-interacting .st-dash-flow,
+.st-map-interacting .st-road-lane-dash,
+.st-map-interacting .animate-pulse {
+  animation-play-state: paused !important;
+}
+
+/* ============================================================================
+   SpeedTwin Layered Material Depth & Handcrafted Micro-Interactions
+   ============================================================================ */
+.st-surface-elevated {
+  box-shadow:
+    0 14px 32px -8px rgba(69, 38, 55, 0.16),
+    0 4px 10px -3px rgba(69, 38, 55, 0.08),
+    inset 0 1px 0 rgba(255, 253, 248, 0.72),
+    inset 0 -1px 0 rgba(184, 63, 89, 0.09);
+}
+
+.st-btn-crafted {
+  box-shadow:
+    0 2px 6px -1px rgba(69, 38, 55, 0.08),
+    inset 0 1px 0 rgba(255, 253, 248, 0.85);
+}
+
+.st-btn-crafted:hover:not(:disabled) {
+  box-shadow:
+    0 6px 14px -4px rgba(184, 63, 89, 0.16),
+    0 2px 5px -1px rgba(69, 38, 55, 0.08),
+    inset 0 1px 0 rgba(255, 252, 240, 0.95);
+}
+
+.st-home-card:active {
+  transform: perspective(960px) translate3d(0, -3px, 0) scale(0.985) !important;
+  transition-duration: 100ms !important;
+}
+
+/* Icon-specific handcrafted hover responses (lightweight CSS transforms only) */
+.st-icon-layers-top,
+.st-icon-layers-mid,
+.st-icon-layers-bot {
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.group:hover .st-icon-layers-top {
+  transform: translateY(-1.5px);
+}
+.group:hover .st-icon-layers-mid {
+  transform: translateY(0.2px);
+}
+.group:hover .st-icon-layers-bot {
+  transform: translateY(1.5px);
+}
+
+.st-icon-compass-needle {
+  transform-origin: 50% 50%;
+  transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.group:hover .st-icon-compass-needle {
+  transform: rotate(22deg);
+}
+
+.st-icon-close-x {
+  transform-origin: 50% 50%;
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.group:hover .st-icon-close-x {
+  transform: scale(0.86);
+}
+
+.st-icon-pin-settle {
+  transform-origin: 50% 50%;
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.group:hover .st-icon-pin-settle {
+  transform: translateY(-1.4px) scale(1.06);
+}
+
+/* ============================================================================
+   Seamless Lightweight Workspace Transition Signature Accents (380–460ms)
+   ============================================================================ */
+@keyframes st-ws-fade-io {
+  0% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  72% {
+    opacity: 0.88;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.st-ws-accent-fade {
+  animation: st-ws-fade-io 440ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes st-ws-road-sweep {
+  0% {
+    stroke-dasharray: 2100;
+    stroke-dashoffset: 2100;
+  }
+  100% {
+    stroke-dasharray: 2100;
+    stroke-dashoffset: 0;
+  }
+}
+
+.st-ws-road-glow {
+  animation: st-ws-road-sweep 430ms cubic-bezier(0.19, 1, 0.22, 1) forwards;
+}
+
+@keyframes st-ws-fold-l {
+  0% {
+    transform: translateX(10%) scaleX(0.92);
+    opacity: 0.72;
+  }
+  100% {
+    transform: translateX(-8%) scaleX(1.03);
+    opacity: 0;
+  }
+}
+
+@keyframes st-ws-fold-m {
+  0% {
+    transform: scaleX(0.95);
+    opacity: 0.65;
+  }
+  100% {
+    transform: scaleX(1.02);
+    opacity: 0;
+  }
+}
+
+@keyframes st-ws-fold-r {
+  0% {
+    transform: translateX(-10%) scaleX(0.92);
+    opacity: 0.72;
+  }
+  100% {
+    transform: translateX(8%) scaleX(1.03);
+    opacity: 0;
+  }
+}
+
+.st-ws-map-fold-left {
+  animation: st-ws-fold-l 420ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.st-ws-map-fold-mid {
+  animation: st-ws-fold-m 420ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.st-ws-map-fold-right {
+  animation: st-ws-fold-r 420ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes st-ws-lanes-forward {
+  0% {
+    transform: translateY(34px) scale(0.96);
+    opacity: 0;
+  }
+  26% {
+    opacity: 0.92;
+  }
+  100% {
+    transform: translateY(-22px) scale(1.04);
+    opacity: 0;
+  }
+}
+
+.st-ws-livedrive-lanes {
+  transform-origin: 720px 720px;
+  animation: st-ws-lanes-forward 410ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes st-ws-curve-draw {
+  0% {
+    stroke-dasharray: 1600;
+    stroke-dashoffset: 1600;
+  }
+  100% {
+    stroke-dasharray: 1600;
+    stroke-dashoffset: 0;
+  }
+}
+
+.st-ws-speed-curve {
+  animation: st-ws-curve-draw 430ms cubic-bezier(0.19, 1, 0.22, 1) forwards;
+}
+
+@keyframes st-ws-blueprint {
+  0% {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+  24% {
+    opacity: 0.92;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.008);
+  }
+}
+
+.st-ws-blueprint-reveal {
+  transform-origin: center center;
+  animation: st-ws-blueprint 440ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes st-ws-report-slide {
+  0% {
+    transform: translateX(0%) skewX(-10deg);
+    opacity: 0;
+  }
+  22% {
+    opacity: 0.95;
+  }
+  78% {
+    opacity: 0.72;
+  }
+  100% {
+    transform: translateX(420%) skewX(-10deg);
+    opacity: 0;
+  }
+}
+
+.st-ws-report-glint {
+  animation: st-ws-report-slide 440ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes st-ws-home-bar {
+  0% {
+    transform: scaleX(0.25);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: scaleX(1.1);
+    opacity: 0;
+  }
+}
+
+.st-ws-home-settle {
+  transform-origin: center center;
+  animation: st-ws-home-bar 360ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Reports Studio — Scoped Drafting Surface & Handcrafted Micro-Interactions */
+.st-reports-drafting-surface {
+  background-color: #F3E4DF;
+  background-image:
+    radial-gradient(rgba(184, 63, 89, 0.11) 0.85px, transparent 0.85px),
+    linear-gradient(180deg, rgba(255, 249, 247, 0.55) 0%, rgba(243, 228, 223, 0.25) 100%);
+  background-size: 20px 20px, 100% 100%;
+  background-position: 0 0, 0 0;
+}
+
+.st-reports-template-card .st-paper-corner {
+  transform-origin: 100% 0%;
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.st-reports-template-card:hover .st-paper-corner,
+.st-reports-template-card[data-selected="true"] .st-paper-corner {
+  transform: scale(1.16) translate(-0.8px, 0.8px);
+}
+
+@keyframes st-reports-file-reflection {
+  0% {
+    transform: translateX(-130%) skewX(-22deg);
+    opacity: 0;
+  }
+  28% {
+    opacity: 0.72;
+  }
+  72% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translateX(250%) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+.st-reports-file-selected .st-file-glint {
+  animation: st-reports-file-reflection 620ms cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
+}
+
+@keyframes st-reports-road-draw {
+  0% {
+    stroke-dashoffset: 38;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.st-reports-nav-active-dash {
+  stroke-dasharray: 5 3.5;
+  animation: st-reports-road-draw 420ms cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
+}
+
+.st-reports-nav-item:hover .st-icon-download-arrow,
+.st-reports-export-btn:hover .st-icon-download-arrow {
+  transform: translateY(2.2px);
+}
+
+.st-icon-download-arrow {
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.st-reports-nav-item:hover .st-icon-magnifier,
+.st-reports-evidence-row:hover .st-icon-magnifier {
+  transform: translate(1.2px, -1px) rotate(-7deg);
+}
+
+.st-icon-magnifier {
+  transform-origin: 55% 45%;
+  transition: transform 210ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.st-reports-nav-item:hover .st-icon-clock-hand {
+  transform: rotate(28deg);
+}
+
+.st-icon-clock-hand {
+  transform-origin: 18px 18px;
+  transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

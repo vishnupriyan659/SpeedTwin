@@ -655,50 +655,64 @@ export async function reviewAdaptiveModelCandidate(
     throw err;
   }
 
-  if (decision === 'APPROVE') {
-    if (doc.trainingDataOrigin !== 'VERIFIED_FIELD_OUTCOMES_ONLY') {
-      const err = new Error(
-        'SAFETY GUARDRAIL: Simulated dry-run candidates cannot be approved into production model calibration. Only VERIFIED_FIELD_OUTCOMES_ONLY candidates may be activated.'
-      );
-      err.statusCode = 400;
-      throw err;
-    }
-
-    // BUG-QA-12 FIX: Persist directly onto declared ModelConfiguration schema fields
-    const cfg = await ModelConfiguration.findOne().sort({ updatedAt: -1 });
-    if (cfg) {
-      doc.previousConfigSnapshot = {
-        configId: cfg._id,
-        calibrationVersion: cfg.calibrationVersion || 'baseline',
-        adaptivePriors: cfg.adaptivePriors ? JSON.parse(JSON.stringify(cfg.adaptivePriors)) : {}
-      };
-      cfg.calibrationVersion = doc.versionTag;
-      cfg.adaptivePriors = doc.proposedConfigUpdates;
-      cfg.markModified('adaptivePriors');
-      await cfg.save();
-    }
-    doc.status = 'APPROVED_ACTIVE';
-  } else if (decision === 'REJECT') {
-    doc.status = 'REJECTED';
-  } else {
+  // DEFECT-P6-AUDIT-03 FIX: Atomic status transition prevents concurrent approval races
+  const targetStatus = decision === 'APPROVE' ? 'APPROVED_ACTIVE' : decision === 'REJECT' ? 'REJECTED' : null;
+  if (!targetStatus) {
     const err = new Error('decision must be APPROVE or REJECT.');
     err.statusCode = 400;
     throw err;
   }
 
-  doc.reviewedBy = actor;
-  doc.reviewedAt = new Date();
-  doc.reviewNotes = notes;
-  await doc.save();
+  if (decision === 'APPROVE' && doc.trainingDataOrigin !== 'VERIFIED_FIELD_OUTCOMES_ONLY') {
+    const err = new Error(
+      'SAFETY GUARDRAIL: Simulated dry-run candidates cannot be approved into production model calibration. Only VERIFIED_FIELD_OUTCOMES_ONLY candidates may be activated.'
+    );
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const atomic = await AdaptiveModelCandidate.findOneAndUpdate(
+    { _id: candidateId, status: 'PENDING_HUMAN_REVIEW' },
+    {
+      $set: {
+        status: targetStatus,
+        reviewedBy: actor,
+        reviewedAt: new Date(),
+        reviewNotes: notes
+      }
+    },
+    { new: true }
+  );
+  if (!atomic) {
+    const err = new Error(`Concurrency conflict: candidate ${doc.candidateCode} was already reviewed by another request.`);
+    err.statusCode = 409;
+    throw err;
+  }
+
+  if (decision === 'APPROVE') {
+    const cfg = await ModelConfiguration.findOne().sort({ updatedAt: -1 });
+    if (cfg) {
+      atomic.previousConfigSnapshot = {
+        configId: cfg._id,
+        calibrationVersion: cfg.calibrationVersion || 'baseline',
+        adaptivePriors: cfg.adaptivePriors ? JSON.parse(JSON.stringify(cfg.adaptivePriors)) : {}
+      };
+      cfg.calibrationVersion = atomic.versionTag;
+      cfg.adaptivePriors = atomic.proposedConfigUpdates;
+      cfg.markModified('adaptivePriors');
+      await cfg.save();
+      await atomic.save();
+    }
+  }
 
   await AuditLog.create({
-    eventType: `ADAPTIVE_CANDIDATE_${doc.status}`,
+    eventType: `ADAPTIVE_CANDIDATE_${atomic.status}`,
     actor,
-    summary: `Adaptive candidate ${doc.candidateCode} marked ${doc.status} by ${actor}.`,
-    details: { candidateCode: doc.candidateCode, decision, notes }
+    summary: `Adaptive candidate ${atomic.candidateCode} marked ${atomic.status} by ${actor}.`,
+    details: { candidateCode: atomic.candidateCode, decision, notes }
   });
 
-  return doc.toObject();
+  return atomic.toObject();
 }
 
 export async function rollbackAdaptiveModelCandidate(

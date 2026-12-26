@@ -383,10 +383,36 @@ export default function NightSightSection({ analytics, filteredSegments }) {
 
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 text-[11px]">
             {[
-              { label: 'Sunrise / Sunset', value: backendLive ? 'Backend Solar API' : 'Unavailable' },
-              { label: 'Weather / Rainfall', value: 'Unavailable' },
-              { label: 'Atmospheric Visibility', value: 'Unavailable (Not SSD)' },
-              { label: 'Road Marking Retro.', value: 'Field survey required' },
+              {
+                label: 'Sunrise / Sunset',
+                value: liveNightContext?.solar
+                  ? `${liveNightContext.solar.sunriseLocal || '--'} / ${liveNightContext.solar.sunsetLocal || '--'}`
+                  : backendLive
+                    ? 'Loading solar...'
+                    : 'Unavailable',
+              },
+              {
+                label: 'Weather / Rainfall',
+                value: liveNightContext?.weather?.available
+                  ? `${liveNightContext.weather.conditionLabel}${
+                      liveNightContext.weather.rainMm != null ? ` (${liveNightContext.weather.rainMm} mm)` : ''
+                    }`
+                  : 'Unavailable',
+              },
+              {
+                label: 'Atmospheric Visibility',
+                value:
+                  liveNightContext?.weather?.available &&
+                  liveNightContext.weather.atmosphericVisibilityMetres != null
+                    ? `${liveNightContext.weather.atmosphericVisibilityMetres} m (Met., Not SSD)`
+                    : 'Unavailable (Not SSD)',
+              },
+              {
+                label: 'Day/Night Compare',
+                value: liveDayNightCompare?.scenarios?.NIGHTTIME?.requiredStoppingDistanceM
+                  ? `Night SSD ${liveDayNightCompare.scenarios.NIGHTTIME.requiredStoppingDistanceM} m`
+                  : 'Field survey required',
+              },
             ].map((env) => (
               <div
                 key={env.label}

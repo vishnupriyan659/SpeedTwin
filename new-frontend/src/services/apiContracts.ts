@@ -315,4 +315,64 @@ export const API_ENDPOINTS = {
     csvTemplate: (domainKey: string) => `/api/v10/field/templates/${encodeURIComponent(domainKey)}.csv`,
     exportCorridor: (corridorId: string, format: string) => `/api/corridors/${corridorId}/export/${format}`,
   },
+  // SpeedTwin V11 Phase 4 — Offline Rural Navigation, Package Verification, Licensing & Secure Sync
+  offline: {
+    corridorPackage: (corridorIdOrSlug: string) =>
+      `/api/v11/offline/packages/corridor/${encodeURIComponent(corridorIdOrSlug)}`,
+    routeEstimate: (routeId: string) => `/api/v11/offline/packages/route/${encodeURIComponent(routeId)}/estimate`,
+    verifyPackage: '/api/v11/offline/packages/verify',
+    licensingMatrix: '/api/v11/offline/licensing-matrix',
+    syncObservations: '/api/v11/offline/sync/observations',
+    benchmark: '/api/v11/offline/benchmark',
+  },
+  // SpeedTwin V11 Phase 5 — Real-World Field Validation, Experiments, Ablation, Impact & Anonymised Export
+  fieldValidation: {
+    experiments: '/api/v11/field-validation/experiments',
+    transitionExperiment: (experimentId: string, action: 'start' | 'pause' | 'resume' | 'stop') =>
+      `/api/v11/field-validation/experiments/${encodeURIComponent(experimentId)}/${action}`,
+    uploadGpsBatch: (experimentId: string) =>
+      `/api/v11/field-validation/experiments/${encodeURIComponent(experimentId)}/gps-batch`,
+    recordHazard: (experimentId: string) =>
+      `/api/v11/field-validation/experiments/${encodeURIComponent(experimentId)}/hazards`,
+    deleteObservation: (id: string) => `/api/v11/field-validation/observations/${encodeURIComponent(id)}`,
+    dashboard: '/api/v11/field-validation/dashboard',
+    speed: '/api/v11/field-validation/speed',
+    ablation: '/api/v11/field-validation/ablation',
+    impact: '/api/v11/field-validation/impact',
+    evaluateHazards: '/api/v11/field-validation/hazards/evaluate',
+    interReviewerAgreement: '/api/v11/field-validation/inter-reviewer-agreement',
+    exportReport: (format: 'json' | 'csv' = 'json') => `/api/v11/field-validation/export?format=${format}`,
+  },
+  // SpeedTwin V11 Phase 6 — Self-Learning Digital Twin, Counterfactual Evaluation & Human-Supervised Governance
+  digitalTwinPhase6: {
+    library: '/api/v11/digital-twin/library',
+    interventions: '/api/v11/digital-twin/interventions',
+    freezeBaseline: (interventionId: string) =>
+      `/api/v11/digital-twin/interventions/${encodeURIComponent(interventionId)}/freeze-baseline`,
+    monitoring: (interventionId: string) =>
+      `/api/v11/digital-twin/interventions/${encodeURIComponent(interventionId)}/monitoring`,
+    controlMatch: (interventionId: string) =>
+      `/api/v11/digital-twin/interventions/${encodeURIComponent(interventionId)}/control-match`,
+    evaluate: (interventionId: string) =>
+      `/api/v11/digital-twin/interventions/${encodeURIComponent(interventionId)}/evaluate`,
+    transition: (interventionId: string) =>
+      `/api/v11/digital-twin/interventions/${encodeURIComponent(interventionId)}/transition`,
+    recommendations: (segmentCode: string) =>
+      `/api/v11/digital-twin/recommendations/${encodeURIComponent(segmentCode)}`,
+    budgetCompare: '/api/v11/digital-twin/budget/compare',
+    simulateScenario: '/api/v11/digital-twin/scenarios/simulate',
+    models: '/api/v11/digital-twin/models',
+    createCandidate: '/api/v11/digital-twin/models/candidates',
+    shadowEvaluate: (modelId: string) =>
+      `/api/v11/digital-twin/models/${encodeURIComponent(modelId)}/shadow-evaluate`,
+    promoteModel: (modelId: string) =>
+      `/api/v11/digital-twin/models/${encodeURIComponent(modelId)}/promote`,
+    rollbackModel: (modelId: string) =>
+      `/api/v11/digital-twin/models/${encodeURIComponent(modelId)}/rollback`,
+    drift: '/api/v11/digital-twin/drift',
+    inspectionPriorities: '/api/v11/digital-twin/inspection-priorities',
+    demo: '/api/v11/digital-twin/demo',
+    experiments: '/api/v11/digital-twin/experiments',
+    exportReport: (format: 'json' | 'csv' = 'json') => `/api/v11/digital-twin/export?format=${format}`,
+  },
 };

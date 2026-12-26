@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ArrowLeft, Compass, Map as MapIcon, Satellite, Box, X } from 'lucide-react';
 import DashboardNavigation from '../components/DashboardNavigation.jsx';
@@ -8,13 +8,15 @@ import MapControls from '../components/MapControls.jsx';
 import SegmentSummary from '../components/SegmentSummary.jsx';
 import SegmentTimeline from '../components/SegmentTimeline.jsx';
 import SegmentInspectorDrawer from '../components/SegmentInspectorDrawer.jsx';
-import AnalysisWorkspace from '../components/AnalysisWorkspace.jsx';
-import LiveDriveView from '../components/LiveDriveView.jsx';
-import ExploreWorkspace from '../components/explore/ExploreWorkspace.jsx';
-import AnalyticsWorkspace from '../components/analytics/AnalyticsWorkspace.jsx';
-import StrategyWorkspace from '../components/strategy/StrategyWorkspace.jsx';
-import ReportsWorkspace from '../components/reports/ReportsWorkspace.jsx';
 import OpeningSequence from '../components/OpeningSequence.jsx';
+import { getBackendConnectivityMode } from '../services/speedtwinApiClient.js';
+
+const AnalysisWorkspace = lazy(() => import('../components/AnalysisWorkspace.jsx'));
+const LiveDriveView = lazy(() => import('../components/LiveDriveView.jsx'));
+const ExploreWorkspace = lazy(() => import('../components/explore/ExploreWorkspace.jsx'));
+const AnalyticsWorkspace = lazy(() => import('../components/analytics/AnalyticsWorkspace.jsx'));
+const StrategyWorkspace = lazy(() => import('../components/strategy/StrategyWorkspace.jsx'));
+const ReportsWorkspace = lazy(() => import('../components/reports/ReportsWorkspace.jsx'));
 import {
   StatusBanner,
   useDocumentVisible,
@@ -154,6 +156,8 @@ export default function DashboardPage() {
   const upcomingMeta = UPCOMING_MODULES[activeNav] || null;
   const activeFilterMeta = decisionFilter !== 'ALL' ? DECISION_META[decisionFilter] : null;
   const showEntrance = reducedMotion || introComplete;
+  const prodBackendUnconfigured = getBackendConnectivityMode() === 'PRODUCTION_BACKEND_UNCONFIGURED';
+  const [explicitDemoAccepted, setExplicitDemoAccepted] = useState(false);
 
   return (
     <div
@@ -176,6 +180,24 @@ export default function DashboardPage() {
           className="relative z-40 shrink-0 will-change-transform"
         >
           <DashboardNavigation />
+          {prodBackendUnconfigured && !explicitDemoAccepted && (
+            <div
+              role="alert"
+              className="flex flex-wrap items-center justify-between gap-2 border-b border-[#FFB547]/35 bg-[#2A1C08]/95 px-4 py-1.5 text-[11.5px] text-[#FFE2B3]"
+            >
+              <span>
+                <strong className="font-bold text-white">Live Backend Unavailable:</strong>{' '}
+                <code>VITE_SPEEDTWIN_API_BASE_URL</code> is not configured for this production build. Live database, routing, and engineering write workflows are disabled.
+              </span>
+              <button
+                type="button"
+                onClick={() => setExplicitDemoAccepted(true)}
+                className="rounded-md border border-[#FFB547]/45 bg-[#FFB547]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#FFE2B3] hover:bg-[#FFB547]/25 cursor-pointer"
+              >
+                Continue in UI Preview Demo
+              </button>
+            </div>
+          )}
           <AnimatePresence initial={false}>
             {isOverview && (
               <motion.div
@@ -379,21 +401,29 @@ export default function DashboardPage() {
                 isLiveDrive ? 'bg-[#F4F6F4]' : 'bg-[#031B23]'
               }`}
             >
-              {isLiveDrive ? (
-                <LiveDriveView
-                  bundle={mapBundle}
-                  isFullscreen={isFullscreen}
-                  onToggleFullscreen={handleToggleFullscreen}
-                />
-              ) : isExplore ? (
-                <ExploreWorkspace />
-              ) : isAnalytics ? (
-                <AnalyticsWorkspace />
-              ) : isStrategy ? (
-                <StrategyWorkspace />
-              ) : isReports ? (
-                <ReportsWorkspace />
-              ) : null}
+              <Suspense
+                fallback={
+                  <div className="flex h-full w-full items-center justify-center text-xs text-[#9BB3B9]">
+                    Loading workspace...
+                  </div>
+                }
+              >
+                {isLiveDrive ? (
+                  <LiveDriveView
+                    bundle={mapBundle}
+                    isFullscreen={isFullscreen}
+                    onToggleFullscreen={handleToggleFullscreen}
+                  />
+                ) : isExplore ? (
+                  <ExploreWorkspace />
+                ) : isAnalytics ? (
+                  <AnalyticsWorkspace />
+                ) : isStrategy ? (
+                  <StrategyWorkspace />
+                ) : isReports ? (
+                  <ReportsWorkspace />
+                ) : null}
+              </Suspense>
             </motion.section>
           )}
         </AnimatePresence>
@@ -476,7 +506,11 @@ export default function DashboardPage() {
       <SegmentInspectorDrawer bundle={mapBundle} segment={selectedSegment} />
 
       {/* Expandable Secondary Analytics Workspace */}
-      <AnalysisWorkspace bundle={mapBundle} />
+      {analysisWorkspaceOpen && (
+        <Suspense fallback={null}>
+          <AnalysisWorkspace bundle={mapBundle} />
+        </Suspense>
+      )}
     </div>
   );
 }

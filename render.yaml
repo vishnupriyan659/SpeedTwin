@@ -16,6 +16,16 @@ services:
       - key: USE_MEMORY_DB_FALLBACK
         value: "false"
       - key: CLIENT_URL
+        value: https://speed-twin.vercel.app
+      - key: ALLOWED_ORIGINS
+        value: https://speed-twin.vercel.app
+      - key: ALLOW_LAN_ORIGINS
+        value: "false"
+      - key: JWT_SECRET
+        sync: false
+      - key: ADMIN_BOOTSTRAP_KEY
+        sync: false
+      - key: TOMTOM_API_KEY
         sync: false
       - key: DEMO_MODE
         value: "true"

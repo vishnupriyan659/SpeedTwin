@@ -1,0 +1,90 @@
+{
+  "benchmarkVersion": "speedtwin-v11-phase4-offline-bench-1.0.0",
+  "generatedAt": "2026-12-22T16:13:34.939Z",
+  "isEmpiricalFieldValidation": false,
+  "disclaimer": "Synthetic engineering verification & online-vs-offline parity benchmark — NOT physical Tamil Nadu highway smartphone field validation.",
+  "packageVerification": {
+    "packageId": "pkg-bench-nh332-offline-v1",
+    "packageSizeBytes": 26315,
+    "packageSizeKb": 25.7,
+    "preparationTimeMs": 1.95,
+    "validPackagePassed": true,
+    "tamperedPackageDetected": true,
+    "expiredPackageDetected": true
+  },
+  "onlineVsOfflineParity": {
+    "comparableFixes": 40,
+    "exactStatusAndAlertMatches": 40,
+    "parityPct": 100,
+    "expectedOfflineDifferences": [
+      "Live traffic speeds strictly marked UNAVAILABLE offline",
+      "Live third-party incidents excluded from offline packages",
+      "Current weather suppressed as UNAVAILABLE once forecast TTL (>3h) expires",
+      "Offline route deviation halts obsolete guidance and prompts online rerouting (no fabricated offline route)"
+    ]
+  },
+  "offlineProcessingLatencyMs": {
+    "sampleFixes": 40,
+    "medianMs": 0.462,
+    "p95Ms": 1.978
+  },
+  "stressWarningEngineAfterSlowApproachFix": {
+    "totalJourneys": 120,
+    "totalGpsFixes": 11952,
+    "totalIndependentHazards": 252,
+    "proposedCombined": {
+      "name": "PROPOSED_PHASE35_ADAPTIVE",
+      "eligibleHazards": 252,
+      "warningLeadTimeAdequacyRate": 1,
+      "adequacyClusterBootstrap95CI": [
+        1,
+        1
+      ],
+      "adequateCount": 252,
+      "lateWarningRate": 0,
+      "missedWarningRate": 0,
+      "excessivelyEarlyRate": 0,
+      "hazardDetectionCoverage": 1,
+      "falseWarnings": 0,
+      "duplicateWarnings": 28,
+      "precision": 1,
+      "recall": 1,
+      "f1Score": 1,
+      "alertsPerKm": 0.71,
+      "medianLeadDistanceM": 310,
+      "medianLeadTimeSec": 17.3,
+      "latency": {
+        "medianMs": 1.447,
+        "p95Ms": 3.808,
+        "p99Ms": 5.605
+      }
+    },
+    "proposedHoldout": {
+      "name": "PROPOSED_PHASE35_ADAPTIVE",
+      "eligibleHazards": 84,
+      "warningLeadTimeAdequacyRate": 1,
+      "adequacyClusterBootstrap95CI": [
+        1,
+        1
+      ],
+      "adequateCount": 84,
+      "lateWarningRate": 0,
+      "missedWarningRate": 0,
+      "excessivelyEarlyRate": 0,
+      "hazardDetectionCoverage": 1,
+      "falseWarnings": 0,
+      "duplicateWarnings": 8,
+      "precision": 1,
+      "recall": 1,
+      "f1Score": 1,
+      "alertsPerKm": 0.67,
+      "medianLeadDistanceM": 297.5,
+      "medianLeadTimeSec": 17.55,
+      "latency": {
+        "medianMs": 1.547,
+        "p95Ms": 2.865,
+        "p99Ms": 4.137
+      }
+    }
+  }
+}

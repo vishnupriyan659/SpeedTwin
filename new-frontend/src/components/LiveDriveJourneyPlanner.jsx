@@ -100,21 +100,29 @@ export default function LiveDriveJourneyPlanner({
   // Debounced autocomplete for origin
   useEffect(() => {
     if (activeField !== 'origin') return undefined;
+    let cancelled = false;
     const t = setTimeout(async () => {
       const list = await searchNavigationPlaces(originQuery);
-      setOriginSuggestions(list);
+      if (!cancelled) setOriginSuggestions(list);
     }, 180);
-    return () => clearTimeout(t);
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+    };
   }, [originQuery, activeField]);
 
   // Debounced autocomplete for destination
   useEffect(() => {
     if (activeField !== 'dest') return undefined;
+    let cancelled = false;
     const t = setTimeout(async () => {
       const list = await searchNavigationPlaces(destQuery);
-      setDestSuggestions(list);
+      if (!cancelled) setDestSuggestions(list);
     }, 180);
-    return () => clearTimeout(t);
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+    };
   }, [destQuery, activeField]);
 
   const handleUseCurrentGps = useCallback(() => {

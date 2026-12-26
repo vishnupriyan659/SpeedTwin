@@ -29,6 +29,40 @@ export default defineConfig(() => {
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
           }
+          // Generate sw-precache-manifest.json listing approved static JS/CSS/icon shell assets
+          // (strictly excluding sourcemaps or large demo media) so the PWA Service Worker
+          // precaches all lazy-loaded navigation chunks for genuine offline startup & reload.
+          if (fs.existsSync(distDir)) {
+            const assetsDir = path.resolve(distDir, 'assets');
+            const precacheList: string[] = [
+              '/',
+              '/index.html',
+              '/offline-fallback.html',
+              '/manifest.webmanifest',
+              '/icons/icon-192.svg',
+              '/icons/icon-512.svg',
+            ];
+            if (fs.existsSync(assetsDir)) {
+              for (const file of fs.readdirSync(assetsDir)) {
+                if (/\.(js|mjs|css)$/i.test(file) && !file.endsWith('.map')) {
+                  precacheList.push(`/assets/${file}`);
+                }
+              }
+            }
+            fs.writeFileSync(
+              path.resolve(distDir, 'sw-precache-manifest.json'),
+              JSON.stringify(
+                {
+                  version: 'v11.4.0',
+                  generatedAt: new Date().toISOString(),
+                  assetsCount: precacheList.length,
+                  assets: precacheList,
+                },
+                null,
+                2
+              )
+            );
+          }
         },
       },
     ],
@@ -60,6 +94,23 @@ export default defineConfig(() => {
       dedupe: ['react', 'react-dom'],
       alias: {
         '@': path.resolve(configDir, '.'),
+      },
+    },
+    build: {
+      chunkSizeWarningLimit: 900,
+      rollupOptions: {
+        output: {
+          manualChunks(id: string) {
+            if (!id.includes('node_modules')) return undefined;
+            if (id.includes('maplibre-gl')) return 'vendor-maplibre';
+            if (id.includes('recharts') || id.includes('d3-')) return 'vendor-recharts';
+            if (id.includes('three') || id.includes('@react-three')) return 'vendor-three';
+            if (id.includes('jspdf') || id.includes('html2canvas')) return 'vendor-pdf';
+            if (id.includes('motion') || id.includes('framer-motion')) return 'vendor-motion';
+            if (id.includes('@turf')) return 'vendor-turf';
+            return undefined;
+          },
+        },
       },
     },
     server: {

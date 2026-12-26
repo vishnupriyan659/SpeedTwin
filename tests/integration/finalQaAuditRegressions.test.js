@@ -117,7 +117,7 @@ describe('SpeedTwin Final Independent Backend QA Audit — Bug-Fix Regression & 
     expect(h.body.apiVersion).toBe('v10.0.0-phases0to9');
     expect(h.body.database.cloudPrimaryConnected).toBe(false);
     expect(h.body.database.isFallbackDatabase).toBe(true);
-    expect(h.body.services.registeredEndpointsCount).toBe(132);
+    expect(h.body.services.registeredEndpointsCount).toBe(215);
   });
 
   it('BUG-QA-04, 05, 08, 10, 11, 12, 15: verifies non-null frozen baseline, real AuditLog persistence, INSUFFICIENT_SAMPLE KB gate, terminal candidate lock, ModelConfiguration persistence & rollback', async () => {

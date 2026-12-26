@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { getDatabaseStatus } from '../config/database.js';
+import { getPublicDatabaseStatus } from '../config/database.js';
 import { env } from '../config/env.js';
 import { requireReviewerRole, uploadMiddleware, imageUploadMiddleware } from '../middleware/security.js';
 import {
@@ -144,12 +144,23 @@ import {
   calculateRouteController,
   getNavigationRouteController,
   analyseRouteSafetyController,
+  getRouteSafetyProfileController,
+  getRouteUpcomingHazardsController,
   getOfflineRoutePackController,
   startNavigationSessionController,
+  getNavigationSessionController,
+  pauseNavigationSessionController,
+  resumeNavigationSessionController,
+  completeNavigationSessionController,
+  stopNavigationSessionController,
+  deleteNavigationSessionController,
   updateNavigationPositionController,
   rerouteNavigationSessionController,
   replayNavigationStepController,
-  endNavigationSessionController
+  endNavigationSessionController,
+  listNavigationDemoScenariosController,
+  controlNavigationDemoReplayController,
+  getNavigationBenchmarkController
 } from '../controllers/navigationController.js';
 import {
   listRoadDesignAssessmentsController,
@@ -174,12 +185,105 @@ import {
   getComprehensiveValidationController,
   downloadFieldTemplateByTypeController
 } from '../controllers/phase4to9Controller.js';
+import {
+  getV11ValidationOverviewController,
+  getV11ValidationDomainsController,
+  getV11SpeedValidationController,
+  getV11RoadAuditValidationController,
+  getV11SpeedGuardValidationController,
+  getV11SignAuditValidationController,
+  getV11NightSightValidationController,
+  getV11BudgetValidationController,
+  getV11InterventionsValidationController,
+  getV11BaselinesController,
+  getV11UncertaintyController,
+  getV11EvidenceQualityController,
+  getV11ReproducibilityController,
+  listV11ObservationsController,
+  createV11ObservationController,
+  reviewV11ObservationController,
+  importV11ObservationsController,
+  evaluateV11ValidationController,
+  exportV11ValidationController
+} from '../controllers/v11ValidationController.js';
+import {
+  getPhase2DatasetRegistryController,
+  importPhase2DatasetController,
+  rollbackPhase2DatasetImportController,
+  getPhase2EnrichmentCoverageController,
+  getPhase2CrashIntelligenceController,
+  getPhase2HistoricalWeatherController,
+  getPhase2InspectionPlannerController,
+  downloadCitStudentCsvTemplateController,
+  syncOfflineFieldQueueController,
+  getPhase2ExperimentsController,
+  getPhase2AcademicDemoController
+} from '../controllers/v11Phase2Controller.js';
+
+import {
+  getOfflineCorridorPackageController,
+  estimateOfflineRoutePackageController,
+  verifyOfflinePackageController,
+  getOfflineLicensingMatrixController,
+  syncOfflineObservationsController,
+  getOfflineNavigationBenchmarkController
+} from '../controllers/v11OfflineController.js';
+
+import {
+  listFieldExperimentsController,
+  createFieldExperimentController,
+  transitionFieldExperimentController,
+  uploadFieldExperimentGpsBatchController,
+  recordFieldHazardEncounterController,
+  deleteUserOwnedObservationController,
+  getPhase5DashboardController,
+  getPhase5AblationStudyController,
+  getPhase5ImpactFrameworkController,
+  evaluateHazardMatchingController,
+  computeInterReviewerAgreementController,
+  exportAnonymisedPhase5ReportController,
+  getPhase5SpeedValidationController
+} from '../controllers/v11Phase5Controller.js';
+
+import {
+  listPhase6LibraryController,
+  listPhase6InterventionsController,
+  createPhase6InterventionController,
+  freezePhase6BaselineController,
+  appendPhase6MonitoringController,
+  getPhase6MatchedControlController,
+  evaluatePhase6InterventionController,
+  transitionPhase6LifecycleController,
+  getPhase6RecommendationsController,
+  comparePhase6BudgetStrategiesController,
+  simulatePhase6WhatIfScenarioController,
+  listPhase6ModelsController,
+  createPhase6CandidateModelController,
+  shadowEvaluatePhase6ModelController,
+  promotePhase6ModelController,
+  rollbackPhase6ModelController,
+  getPhase6DriftReportController,
+  getPhase6InspectionPrioritiesController,
+  getPhase6HackathonDemoController,
+  getPhase6ExperimentsController,
+  exportPhase6ScientificReportController
+} from '../controllers/v11Phase6Controller.js';
 
 const router = Router();
 
 // Health & System
+function countRegisteredRoutes(expressRouter) {
+  let count = 0;
+  for (const layer of expressRouter.stack || []) {
+    if (layer.route?.methods) {
+      count += Object.values(layer.route.methods).filter(Boolean).length;
+    }
+  }
+  return count;
+}
+
 router.get('/health', (_req, res) => {
-  const dbStatus = getDatabaseStatus();
+  const dbStatus = getPublicDatabaseStatus();
   res.json({
     success: true,
     status: 'ok',
@@ -189,16 +293,12 @@ router.get('/health', (_req, res) => {
     phase: 'V10-Phase-1',
     backendRelease: 'V10-Phases-0-9',
     pilot: 'SpeedTwin — Villupuram Rural Safety Pilot',
-    database: {
-      ...dbStatus,
-      cloudPrimaryConnected: dbStatus.mode === 'primary_mongodb',
-      isFallbackDatabase: dbStatus.mode !== 'primary_mongodb'
-    },
+    database: dbStatus,
     services: {
       tomtomConfigured: Boolean(env.TOMTOM_API_KEY),
       overpassEnabled: true,
       openMeteoWeatherAndElevationEnabled: true,
-      registeredEndpointsCount: 132
+      registeredEndpointsCount: countRegisteredRoutes(router)
     },
     demoMode: env.DEMO_MODE,
     allowSyntheticDemo: env.ALLOW_SYNTHETIC_DEMO
@@ -380,19 +480,29 @@ router.post('/auth/login', loginUserController);
 router.get('/auth/me', getCurrentUserController);
 router.post('/auth/logout', logoutUserController);
 
-// Phases 1-3 — Destination-Based Navigation, Dynamic Route Safety Analysis & Live Drive Sessions
+// Phases 1-3 & V11 Phase 3 — Destination-Based Predictive Navigation, Dynamic Route Safety & Live Sessions
 router.get('/nav/geocode', geocodeController);
 router.get('/nav/autocomplete', autocompleteController);
 router.get('/nav/reverse', reverseGeocodeController);
 router.post('/nav/routes', calculateRouteController);
 router.get('/nav/routes/:routeId', getNavigationRouteController);
 router.post('/nav/routes/:routeId/analyse', analyseRouteSafetyController);
+router.get('/nav/routes/:routeId/safety-profile', getRouteSafetyProfileController);
+router.get('/nav/routes/:routeId/upcoming-hazards', getRouteUpcomingHazardsController);
 router.get('/nav/routes/:routeId/offline-pack', getOfflineRoutePackController);
+router.post('/nav/sessions', startNavigationSessionController);
 router.post('/nav/sessions/start', startNavigationSessionController);
+router.get('/nav/sessions/:sessionCode', getNavigationSessionController);
+router.post('/nav/sessions/:sessionCode/location', updateNavigationPositionController);
 router.post('/nav/sessions/:sessionCode/update', updateNavigationPositionController);
+router.post('/nav/sessions/:sessionCode/pause', pauseNavigationSessionController);
+router.post('/nav/sessions/:sessionCode/resume', resumeNavigationSessionController);
 router.post('/nav/sessions/:sessionCode/reroute', rerouteNavigationSessionController);
 router.post('/nav/sessions/:sessionCode/replay-step', replayNavigationStepController);
+router.post('/nav/sessions/:sessionCode/complete', completeNavigationSessionController);
+router.post('/nav/sessions/:sessionCode/stop', stopNavigationSessionController);
 router.post('/nav/sessions/:sessionCode/end', endNavigationSessionController);
+router.delete('/nav/sessions/:sessionCode', deleteNavigationSessionController);
 
 // Phases 4-7 — RoadAudit Persistence/Elevation, SpeedGuard Heatmap, SignAudit Conflicts, NightSight Comparison
 router.get('/v9/roadaudit/assessments', listRoadDesignAssessmentsController);
@@ -430,5 +540,90 @@ router.post('/v10/self-learning/adaptive-candidates/:id/rollback', validateObjec
 // Phase 9 — Comprehensive 7-Domain Scientific Validation & 7 Field Collection CSV Templates
 router.get('/v10/validation/comprehensive', getComprehensiveValidationController);
 router.get('/v10/field/templates/:type.csv', downloadFieldTemplateByTypeController);
+
+// SpeedTwin V11 Phase 1 — Scientific Validation, Statistical Evaluation, Baselines, Sensitivity & Universal Field Evidence
+router.get('/v11/validation/overview', getV11ValidationOverviewController);
+router.get('/v11/validation/domains', getV11ValidationDomainsController);
+router.get('/v11/validation/speed', getV11SpeedValidationController);
+router.get('/v11/validation/roadaudit', getV11RoadAuditValidationController);
+router.get('/v11/validation/speedguard', getV11SpeedGuardValidationController);
+router.get('/v11/validation/signaudit', getV11SignAuditValidationController);
+router.get('/v11/validation/nightsight', getV11NightSightValidationController);
+router.get('/v11/validation/budget', getV11BudgetValidationController);
+router.get('/v11/validation/interventions', getV11InterventionsValidationController);
+router.get('/v11/validation/baselines', getV11BaselinesController);
+router.get('/v11/validation/uncertainty', getV11UncertaintyController);
+router.get('/v11/validation/evidence-quality', getV11EvidenceQualityController);
+router.get('/v11/validation/reproducibility', getV11ReproducibilityController);
+router.get('/v11/validation/observations', listV11ObservationsController);
+router.post('/v11/validation/observations', createV11ObservationController);
+router.patch('/v11/validation/observations/:id/review', requireReviewerRole, reviewV11ObservationController);
+router.post('/v11/validation/import', requireReviewerRole, uploadMiddleware.single('file'), importV11ObservationsController);
+router.post('/v11/validation/evaluate', requireReviewerRole, evaluateV11ValidationController);
+router.get('/v11/validation/export', exportV11ValidationController);
+
+// SpeedTwin V11 Phase 2 — Real-World Dataset Registry, Enrichment, Crashes, Weather, Inspection Planner & Experiments
+router.get('/v11/phase2/datasets', getPhase2DatasetRegistryController);
+router.post('/v11/phase2/datasets/import', requireReviewerRole, importPhase2DatasetController);
+router.post('/v11/phase2/datasets/rollback/:importToken', requireReviewerRole, rollbackPhase2DatasetImportController);
+router.get('/v11/phase2/enrichment/coverage', getPhase2EnrichmentCoverageController);
+router.get('/v11/phase2/crashes/intelligence', getPhase2CrashIntelligenceController);
+router.get('/v11/phase2/weather/historical', getPhase2HistoricalWeatherController);
+router.get('/v11/phase2/inspection-planner', getPhase2InspectionPlannerController);
+router.get('/v11/phase2/field/cit-template.csv', downloadCitStudentCsvTemplateController);
+router.post('/v11/phase2/field/offline-sync', syncOfflineFieldQueueController);
+router.get('/v11/phase2/experiments', getPhase2ExperimentsController);
+router.get('/v11/phase2/academic-demo', getPhase2AcademicDemoController);
+
+// SpeedTwin V11 Phase 3 — Predictive Navigation Benchmarks & Deterministic Demo Scenarios
+router.get('/v11/navigation/demo-scenarios', listNavigationDemoScenariosController);
+router.post('/v11/navigation/demo-scenarios/replay', controlNavigationDemoReplayController);
+router.get('/v11/navigation/benchmark', getNavigationBenchmarkController);
+
+// SpeedTwin V11 Phase 4 — Offline Rural Safety Navigation Packages, Licensing, Secure Sync & Benchmarks
+router.get('/v11/offline/packages/corridor/:corridorIdOrSlug', getOfflineCorridorPackageController);
+router.get('/v11/offline/packages/route/:routeId/estimate', estimateOfflineRoutePackageController);
+router.post('/v11/offline/packages/verify', verifyOfflinePackageController);
+router.get('/v11/offline/licensing-matrix', getOfflineLicensingMatrixController);
+router.post('/v11/offline/sync/observations', syncOfflineObservationsController);
+router.get('/v11/offline/benchmark', getOfflineNavigationBenchmarkController);
+
+// SpeedTwin V11 Phase 5 — Real-World Field Validation, Experiments, QC, Ablation, Impact & Anonymised Export
+router.get('/v11/field-validation/experiments', listFieldExperimentsController);
+router.post('/v11/field-validation/experiments', createFieldExperimentController);
+router.post('/v11/field-validation/experiments/:experimentId/gps-batch', uploadFieldExperimentGpsBatchController);
+router.post('/v11/field-validation/experiments/:experimentId/hazards', recordFieldHazardEncounterController);
+router.post('/v11/field-validation/experiments/:experimentId/:action', transitionFieldExperimentController);
+router.delete('/v11/field-validation/observations/:id', deleteUserOwnedObservationController);
+router.get('/v11/field-validation/dashboard', getPhase5DashboardController);
+router.get('/v11/field-validation/speed', getPhase5SpeedValidationController);
+router.get('/v11/field-validation/ablation', getPhase5AblationStudyController);
+router.get('/v11/field-validation/impact', getPhase5ImpactFrameworkController);
+router.post('/v11/field-validation/hazards/evaluate', evaluateHazardMatchingController);
+router.post('/v11/field-validation/inter-reviewer-agreement', computeInterReviewerAgreementController);
+router.get('/v11/field-validation/export', exportAnonymisedPhase5ReportController);
+
+// SpeedTwin V11 Phase 6 — Self-Learning Rural Road Safety Digital Twin, Counterfactual Evaluation & Human-Supervised Governance
+router.get('/v11/digital-twin/library', listPhase6LibraryController);
+router.get('/v11/digital-twin/interventions', listPhase6InterventionsController);
+router.post('/v11/digital-twin/interventions', requireReviewerRole, createPhase6InterventionController);
+router.post('/v11/digital-twin/interventions/:interventionId/freeze-baseline', requireReviewerRole, freezePhase6BaselineController);
+router.post('/v11/digital-twin/interventions/:interventionId/monitoring', requireReviewerRole, appendPhase6MonitoringController);
+router.get('/v11/digital-twin/interventions/:interventionId/control-match', getPhase6MatchedControlController);
+router.post('/v11/digital-twin/interventions/:interventionId/evaluate', requireReviewerRole, evaluatePhase6InterventionController);
+router.post('/v11/digital-twin/interventions/:interventionId/transition', requireReviewerRole, transitionPhase6LifecycleController);
+router.get('/v11/digital-twin/recommendations/:segmentCode', getPhase6RecommendationsController);
+router.post('/v11/digital-twin/budget/compare', comparePhase6BudgetStrategiesController);
+router.post('/v11/digital-twin/scenarios/simulate', simulatePhase6WhatIfScenarioController);
+router.get('/v11/digital-twin/models', listPhase6ModelsController);
+router.post('/v11/digital-twin/models/candidates', requireReviewerRole, createPhase6CandidateModelController);
+router.post('/v11/digital-twin/models/:modelId/shadow-evaluate', requireReviewerRole, shadowEvaluatePhase6ModelController);
+router.post('/v11/digital-twin/models/:modelId/promote', requireReviewerRole, promotePhase6ModelController);
+router.post('/v11/digital-twin/models/:modelId/rollback', requireReviewerRole, rollbackPhase6ModelController);
+router.get('/v11/digital-twin/drift', getPhase6DriftReportController);
+router.get('/v11/digital-twin/inspection-priorities', getPhase6InspectionPrioritiesController);
+router.get('/v11/digital-twin/demo', getPhase6HackathonDemoController);
+router.get('/v11/digital-twin/experiments', getPhase6ExperimentsController);
+router.get('/v11/digital-twin/export', exportPhase6ScientificReportController);
 
 export default router;

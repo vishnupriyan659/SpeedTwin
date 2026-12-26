@@ -1,0 +1,44 @@
+{
+  "fixtureVersion": "speedtwin-v11-phase3-demo-scenarios-1.0",
+  "journeySourceType": "SIMULATED_JOURNEY",
+  "isEmpiricalEligible": false,
+  "scientificNotice": "Deterministic demonstration and regression-benchmark scenarios derived from genuine cached NH-332 and SH-58 OpenStreetMap (ODbL 1.0) corridor geometry. Strictly excluded from empirical road-safety validation.",
+  "exampleValidationJourneys": [
+    {
+      "id": "JRN-AMBATTUR-TIRUVALLUR",
+      "name": "Ambattur to Tiruvallur (Peri-urban to Rural Corridor)",
+      "origin": { "label": "Ambattur, Tamil Nadu", "latitude": 13.1143, "longitude": 80.1548 },
+      "destination": { "label": "Tiruvallur, Tamil Nadu", "latitude": 13.1431, "longitude": 79.9086 }
+    },
+    {
+      "id": "JRN-NH332-KOLIYANUR-VALAVANUR",
+      "name": "Koliyanur to Valavanur (NH-332 Primary Rural Pilot)",
+      "origin": { "label": "Koliyanur, Villupuram, Tamil Nadu", "latitude": 11.9372, "longitude": 79.5078 },
+      "destination": { "label": "Valavanur, Villupuram, Tamil Nadu", "latitude": 11.9166, "longitude": 79.5742 }
+    },
+    {
+      "id": "JRN-SH58-CHENGALPATTU-THIRUKAZHUKUNDRAM",
+      "name": "Chengalpattu to Thirukazhukundram (SH-58 Primary Rural Pilot)",
+      "origin": { "label": "Chengalpattu, Tamil Nadu", "latitude": 12.6775, "longitude": 79.9982 },
+      "destination": { "label": "Thirukazhukundram, Tamil Nadu", "latitude": 12.6202, "longitude": 80.0612 }
+    },
+    {
+      "id": "JRN-KUNDRATHUR-RURAL",
+      "name": "Kundrathur / CIT Campus Rural Corridor",
+      "origin": { "label": "Chennai Institute of Technology, Kundrathur", "latitude": 12.9718, "longitude": 80.0432 },
+      "destination": { "label": "Sriperumbudur Rural Approach", "latitude": 12.9675, "longitude": 79.9419 }
+    }
+  ],
+  "deterministicScenarios": [
+    { "code": "A", "scenarioId": "SCEN-A-NH332-VILLAGE", "corridor": "NH-332", "focus": "Rural highway transition into Koliyanur village entrance" },
+    { "code": "B", "scenarioId": "SCEN-B-NH332-SCHOOL", "corridor": "NH-332", "focus": "Approaching mapped school proximity area with bilingual EN/TA alerts" },
+    { "code": "C", "scenarioId": "SCEN-C-SH58-CURVE", "corridor": "SH-58", "focus": "Sharp horizontal curve candidate approach" },
+    { "code": "D", "scenarioId": "SCEN-D-SH58-NIGHT-RAIN", "corridor": "SH-58", "focus": "Nighttime + active rainfall & reduced atmospheric visibility" },
+    { "code": "E", "scenarioId": "SCEN-E-HIGHSPEED-KINEMATIC", "corridor": "NH-332", "focus": "High-speed 88 km/h approach requiring early kinematic advance warning" },
+    { "code": "F", "scenarioId": "SCEN-F-LOW-GPS-ACCURACY", "corridor": "NH-332", "focus": "Degraded ±82m GPS accuracy -> LOW_CONFIDENCE numeric suppression" },
+    { "code": "G", "scenarioId": "SCEN-G-PARALLEL-SERVICE-ROAD", "corridor": "NH-332", "focus": "Parallel service road ambiguity -> AMBIGUOUS false-snap guard" },
+    { "code": "H", "scenarioId": "SCEN-H-DEVIATION-REROUTE", "corridor": "SH-58", "focus": "Sustained off-route deviation -> route version increment & alert cancellation" },
+    { "code": "I", "scenarioId": "SCEN-I-MISSING-EVIDENCE", "corridor": "SH-58", "focus": "Missing speed limit & lighting -> honest CAUTION_ONLY & missingEvidence" },
+    { "code": "J", "scenarioId": "SCEN-J-COMBINED-CLUSTER", "corridor": "NH-332", "focus": "School + bus stop + junction cluster -> grouped fatigue-prevented alert" }
+  ]
+}

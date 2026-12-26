@@ -119,10 +119,16 @@ export async function createCorridor(req, res, next) {
         .replace(/^_|_$/g, '')
         .slice(0, 48);
 
-      const osmData = await fetchOverpassBbox(bbox, {
-        cacheKey,
-        forceRefresh: Boolean(fetchLiveOsm)
-      });
+      let osmData;
+      try {
+        osmData = await fetchOverpassBbox(bbox, {
+          cacheKey,
+          forceRefresh: Boolean(fetchLiveOsm)
+        });
+      } catch (osmErr) {
+        osmErr.statusCode = 503;
+        throw osmErr;
+      }
       provenanceMode = osmData.provenanceMode || 'REAL_DATA';
 
       const stitched = stitchCorridorCenterline(osmData.features.primaryHighways, highwayRef || null);

@@ -569,7 +569,53 @@ export default function BudgetOptimiserSection({ strategyData, corridorDrafts })
           )}
         </div>
 
-        {corridorDrafts.length === 0 ? (
+        {hasValidBackendResult && Array.isArray(budget.backendOptimisation?.selectedAllocations) ? (
+          budget.backendOptimisation.selectedAllocations.length === 0 ? (
+            <div className="py-8 text-center text-xs text-[#8FA8AE]">
+              No eligible interventions fit within the selected budget ({formatINRCompact(budget.budgetINR)}) on{' '}
+              {strategyData.corridor.code}. Increase the budget ceiling to evaluate allocations.
+            </div>
+          ) : (
+            <div className="mt-3 overflow-x-auto st-scroll">
+              <table className="w-full min-w-[760px] border-collapse text-left text-xs tabular-nums">
+                <thead>
+                  <tr className="border-b border-white/8 text-[11px] text-[#8FA8AE]">
+                    <th className="py-2 pr-3 font-semibold">Segment</th>
+                    <th className="px-3 py-2 font-semibold">Category</th>
+                    <th className="px-3 py-2 font-semibold">Optimised Treatment</th>
+                    <th className="px-3 py-2 font-semibold">Estimated Cost (₹ INR)</th>
+                    <th className="px-3 py-2 font-semibold">Marginal Benefit</th>
+                    <th className="pl-3 py-2 font-semibold">Assumption Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/6">
+                  {budget.backendOptimisation.selectedAllocations.map((alloc, idx) => (
+                    <tr key={`${alloc.segmentCode}-${alloc.treatmentId}-${idx}`} className="hover:bg-white/[0.025]">
+                      <td className="py-2.5 pr-3 font-display font-bold text-[#F5FAFA]">
+                        {alloc.segmentCode}
+                      </td>
+                      <td className="px-3 py-2.5 text-[#CFE0E4] capitalize">
+                        {String(alloc.category || 'engineering').replace(/_/g, ' ')}
+                      </td>
+                      <td className="px-3 py-2.5 font-medium text-[#E2EEF0]">
+                        {alloc.treatmentName || alloc.treatmentId}
+                      </td>
+                      <td className="px-3 py-2.5 font-display font-bold text-[#5DF2BC]">
+                        {formatINR(alloc.costINR ?? alloc.estimatedCostINR ?? 0)}
+                      </td>
+                      <td className="px-3 py-2.5 text-[#7DD3FC]">
+                        {alloc.marginalRelativeBenefit != null ? `+${alloc.marginalRelativeBenefit}` : '—'}
+                      </td>
+                      <td className="pl-3 py-2.5 text-[11px] text-[#9BB3B9]">
+                        {alloc.assumptionStatus || 'Indicative engineering estimate'}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )
+        ) : corridorDrafts.length === 0 ? (
           <div className="py-8 text-center text-xs text-[#8FA8AE]">
             No manual intervention drafts created for {strategyData.corridor.code} yet. Draft
             interventions on priority segments in the Intervention Planner to test indicative manual

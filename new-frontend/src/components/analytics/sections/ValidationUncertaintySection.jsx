@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ResponsiveContainer,
   BarChart,
@@ -8,14 +8,67 @@ import {
   CartesianGrid,
   Tooltip,
 } from 'recharts';
-import { FlaskConical, Info, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { FlaskConical, Info, AlertTriangle, CheckCircle2, RefreshCw } from 'lucide-react';
 import { EXACT_EMPTY_MESSAGES } from '../../../adapters/analyticsAdapter.js';
+import { isBackendConfigured, speedtwinApi } from '../../../services/speedtwinApiClient.js';
 import { useAppStore } from '../../../store/useAppStore.js';
 
 export default function ValidationUncertaintySection({ analytics }) {
   const { validation, summary, corridor, segments } = analytics;
   const setAnalyticsSelectedSegment = useAppStore((s) => s.setAnalyticsSelectedSegment);
   const setAnalyticsHoveredSegment = useAppStore((s) => s.setAnalyticsHoveredSegment);
+  const backendLive = isBackendConfigured();
+  const [systemRuns, setSystemRuns] = useState([]);
+  const [chennaiVal, setChennaiVal] = useState(null);
+  const [loadingVal, setLoadingVal] = useState(false);
+  const [runningVal, setRunningVal] = useState(false);
+  const [valError, setValError] = useState(null);
+
+  const loadValidation = async () => {
+    if (!backendLive) return;
+    setLoadingVal(true);
+    setValError(null);
+    const [sysRes, chRes] = await Promise.all([
+      speedtwinApi.validation.summary(),
+      speedtwinApi.validation.chennaiSpeed(),
+    ]);
+    setLoadingVal(false);
+    if (sysRes.ok) {
+      const list = Array.isArray(sysRes.data?.results)
+        ? sysRes.data.results
+        : Array.isArray(sysRes.data?.runs)
+          ? sysRes.data.runs
+          : [];
+      setSystemRuns(list);
+    } else if (sysRes.error) {
+      setValError(sysRes.error);
+    }
+    if (chRes.ok && chRes.data) {
+      setChennaiVal(chRes.data.validation || chRes.data);
+    }
+  };
+
+  useEffect(() => {
+    if (!backendLive) return;
+    loadValidation();
+  }, [backendLive]);
+
+  const handleRunValidation = async () => {
+    if (!backendLive) return;
+    setRunningVal(true);
+    setValError(null);
+    const res = await speedtwinApi.validation.run(corridor?.id);
+    setRunningVal(false);
+    if (!res.ok) {
+      setValError(res.error || 'Failed to execute scientific validation run (sign in as Engineer if required).');
+      return;
+    }
+    loadValidation();
+  };
+
+  const latestSysRun = systemRuns[0] || null;
+  const sysSpeedMetrics = latestSysRun?.speedValidation || latestSysRun?.metrics?.speed || null;
+  const chMetrics = chennaiVal?.metrics || chennaiVal?.summary || chennaiVal || null;
 
   // Highest uncertainty segments from existing preview uncertaintySpreadKmh
   const widestUncertaintySegments = [...segments]
@@ -27,16 +80,37 @@ export default function ValidationUncertaintySection({ analytics }) {
     <div className="space-y-5">
       {/* Scope & Epistemic Governance Header */}
       <section className="rounded-2xl border border-white/10 bg-[#05202A]/90 p-5">
-        <div className="flex items-center gap-2 text-xs font-semibold text-[#5DF2BC]">
-          <FlaskConical className="h-4 w-4" />
-          <span>Model validation &amp; uncertainty intervals</span>
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="max-w-3xl">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#5DF2BC]">
+              <FlaskConical className="h-4 w-4" />
+              <span>Model validation &amp; uncertainty intervals</span>
+            </div>
+            <h2 className="mt-1 font-display text-lg font-extrabold text-[#F5FAFA]">
+              Validation Governance &amp; Segment Uncertainty Intervals
+            </h2>
+            <p className="mt-1 text-sm leading-relaxed text-[#B7CCD1]">
+              {validation.corridorScopeNote}
+            </p>
+          </div>
+          {backendLive && (
+            <button
+              type="button"
+              onClick={handleRunValidation}
+              disabled={runningVal || loadingVal}
+              className="st-interactive inline-flex items-center gap-1.5 rounded-xl border border-[#5DF2BC]/35 bg-[#5DF2BC]/12 px-3.5 py-2 text-xs font-semibold text-[#5DF2BC] hover:bg-[#5DF2BC]/20 disabled:opacity-60 cursor-pointer"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${runningVal || loadingVal ? 'animate-spin' : ''}`} />
+              <span>{runningVal ? 'Running Validation...' : 'Run Backend Validation'}</span>
+            </button>
+          )}
         </div>
-        <h2 className="mt-1 font-display text-lg font-extrabold text-[#F5FAFA]">
-          Validation Governance &amp; Segment Uncertainty Intervals
-        </h2>
-        <p className="mt-1 max-w-3xl text-sm leading-relaxed text-[#B7CCD1]">
-          {validation.corridorScopeNote}
-        </p>
+
+        {valError && (
+          <div className="mt-3 rounded-xl border border-[#FF4D61]/40 bg-[#FF4D61]/10 px-3.5 py-2 text-xs text-[#FFB3BC]">
+            {valError}
+          </div>
+        )}
 
         <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-[#FFB547]/28 bg-[#FFB547]/8 px-3.5 py-2.5 text-xs text-[#F5FAFA]">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#FFB547]" />
@@ -57,14 +131,16 @@ export default function ValidationUncertaintySection({ analytics }) {
               <span className="text-xs font-semibold text-[#5DF2BC]">
                 System-wide scope (not corridor-specific)
               </span>
-              <span className="text-[11px] text-[#9BB3B9]">Additional data required</span>
+              <span className="text-[11px] text-[#9BB3B9]">
+                {latestSysRun ? `${systemRuns.length} run(s) logged` : 'Additional data required'}
+              </span>
             </div>
             <h3 className="mt-1.5 font-display text-base font-bold text-[#F5FAFA]">
               Independent Model Validation
             </h3>
             <div className="mt-3 rounded-xl border border-white/10 bg-[#03161D]/80 p-4">
               <div className="font-display text-sm font-bold text-[#FFB547]">
-                {EXACT_EMPTY_MESSAGES.VALIDATION_UNAVAILABLE}
+                {latestSysRun?.status || latestSysRun?.overallStatus || EXACT_EMPTY_MESSAGES.VALIDATION_UNAVAILABLE}
               </div>
               <p className="mt-1.5 text-xs leading-relaxed text-[#9BB3B9]">
                 System-wide validation evaluates SpeedTwin screening benchmarks against independent
@@ -76,17 +152,34 @@ export default function ValidationUncertaintySection({ analytics }) {
 
             <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4 tabular-nums">
               {[
-                { label: 'Latest Date', value: 'Unavailable' },
-                { label: 'Sample Count', value: 'Unavailable' },
-                { label: 'MAE (km/h)', value: 'Unavailable' },
-                { label: 'RMSE (km/h)', value: 'Unavailable' },
+                {
+                  label: 'Latest Date',
+                  value: latestSysRun?.createdAt ? String(latestSysRun.createdAt).slice(0, 10) : 'Unavailable',
+                },
+                {
+                  label: 'Sample Count',
+                  value:
+                    sysSpeedMetrics?.sampleCount != null
+                      ? String(sysSpeedMetrics.sampleCount)
+                      : latestSysRun?.sampleCount != null
+                        ? String(latestSysRun.sampleCount)
+                        : '0 (Pending)',
+                },
+                {
+                  label: 'MAE (km/h)',
+                  value: sysSpeedMetrics?.maeKmh != null ? `${sysSpeedMetrics.maeKmh}` : 'Unavailable',
+                },
+                {
+                  label: 'RMSE (km/h)',
+                  value: sysSpeedMetrics?.rmseKmh != null ? `${sysSpeedMetrics.rmseKmh}` : 'Unavailable',
+                },
               ].map((m) => (
                 <div
                   key={m.label}
                   className="rounded-lg border border-white/8 bg-[#03161D]/65 p-2.5"
                 >
                   <div className="text-[11px] text-[#8FA8AE]">{m.label}</div>
-                  <div className="mt-0.5 font-display text-xs font-bold text-[#7D989F]">
+                  <div className="mt-0.5 font-display text-xs font-bold text-[#E2EEF0]">
                     {m.value}
                   </div>
                 </div>
@@ -102,14 +195,16 @@ export default function ValidationUncertaintySection({ analytics }) {
               <span className="text-xs font-semibold text-[#38BDF8]">
                 Separate urban pilot scope
               </span>
-              <span className="text-[11px] text-[#9BB3B9]">Service currently unavailable</span>
+              <span className="text-[11px] text-[#9BB3B9]">
+                {backendLive && chennaiVal ? 'Connected (GET /api/chennai/speed-validation)' : 'Service currently unavailable'}
+              </span>
             </div>
             <h3 className="mt-1.5 font-display text-base font-bold text-[#F5FAFA]">
               Chennai Speed Validation Study
             </h3>
             <div className="mt-3 rounded-xl border border-white/10 bg-[#03161D]/80 p-4">
               <div className="font-display text-sm font-bold text-[#FFB547]">
-                {EXACT_EMPTY_MESSAGES.VALIDATION_UNAVAILABLE}
+                {chennaiVal?.status || chMetrics?.validationStatus || EXACT_EMPTY_MESSAGES.VALIDATION_UNAVAILABLE}
               </div>
               <p className="mt-1.5 text-xs leading-relaxed text-[#9BB3B9]">
                 Maintained strictly separate from rural national and state highway corridors (
@@ -120,16 +215,30 @@ export default function ValidationUncertaintySection({ analytics }) {
 
             <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 tabular-nums">
               {[
-                { label: 'Model Comparison', value: 'Unavailable' },
-                { label: 'Urban Sample n', value: 'Unavailable' },
-                { label: 'Residual Error', value: 'Unavailable' },
+                {
+                  label: 'Model Comparison',
+                  value: chMetrics?.comparisonModel || (chennaiVal ? 'TomTom Holdout' : 'Unavailable'),
+                },
+                {
+                  label: 'Urban Sample n',
+                  value:
+                    chMetrics?.sampleSize != null
+                      ? String(chMetrics.sampleSize)
+                      : chMetrics?.observationCount != null
+                        ? String(chMetrics.observationCount)
+                        : '0 (Pending)',
+                },
+                {
+                  label: 'Residual MAE',
+                  value: chMetrics?.maeKmh != null ? `${chMetrics.maeKmh} km/h` : 'Unavailable',
+                },
               ].map((m) => (
                 <div
                   key={m.label}
                   className="rounded-lg border border-white/8 bg-[#03161D]/65 p-2.5"
                 >
                   <div className="text-[10px] text-[#8FA8AE]">{m.label}</div>
-                  <div className="mt-0.5 font-display text-xs font-bold text-[#7D989F]">
+                  <div className="mt-0.5 font-display text-xs font-bold text-[#E2EEF0]">
                     {m.value}
                   </div>
                 </div>

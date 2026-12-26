@@ -1,0 +1,7 @@
+# SpeedTwin V11 Phase 5 — Manual Ground-Truth Field Observation Template (CSV)
+# SAFETY: Operate ONLY via non-driving passenger or safe off-carriageway stationary observer.
+# PRIVACY: Do NOT enter personal names, phone numbers, faces, or vehicle licence plates.
+# ISOLATION: Set isSyntheticExample=true ONLY for illustrative test rows (excluded from empirical stats).
+corridorCode,stableSegmentCode,domain,observationType,latitude,longitude,observedAt,directionOfTravel,vehicleCategory,measurementValue,measurementUnit,gpsAccuracyMetres,dayNightCondition,weather,groundTruthSource,consentGranted,isSyntheticExample,notes
+NH-332,NH332K-S005,SPEED_INTELLIGENCE,POSTED_SPEED_LIMIT,11.9301,79.5125,2026-12-22T09:30:00Z,FORWARD,CAR_LMV,50,km/h,6.5,DAYTIME,DRY_CLEAR,PHYSICAL_SIGN_PASSENGER_AUDIT,true,true,SYNTHETIC EXAMPLE — REPLACE WITH REAL FIELD OBSERVATION
+SH-58,SH58C-S012,SIGN_AUDIT,SCHOOL_ZONE_VERIFICATION,12.6618,80.0142,2026-12-22T10:00:00Z,FORWARD,CAR_LMV,1,boolean,7.2,DAYTIME,DRY_CLEAR,PHYSICAL_SCHOOL_GATE_CHECK,true,true,SYNTHETIC EXAMPLE — REPLACE WITH REAL FIELD OBSERVATION

@@ -1,0 +1,218 @@
+{
+  "info": {
+    "name": "SpeedTwin V11 Phase 3 — Predictive Rural Safety Navigation API",
+    "_postman_id": "speedtwin-v11-phase3-nav-collection",
+    "description": "Complete Postman collection for SpeedTwin V11 Phase 3 Predictive Speed Management and Intelligent Rural Navigation endpoints (origin-to-destination routing, dynamic safety profile, upcoming hazards, real-time map matching, full session lifecycle, deterministic demo scenarios A–J, scientific benchmark, and licence-clean Phase 4 offline pack). No secrets included.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "sessionOwner", "value": "postman-driver-01" },
+    { "key": "routeId", "value": "" },
+    { "key": "sessionCode", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Geocoding & Routing",
+      "item": [
+        {
+          "name": "Geocode Location (Ambattur, Tamil Nadu)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/nav/geocode?q=Ambattur%2C%20Tamil%20Nadu&limit=5"
+          }
+        },
+        {
+          "name": "Autocomplete Place (Koliyanur)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/nav/autocomplete?q=Koliyanur&limit=5"
+          }
+        },
+        {
+          "name": "Reverse Geocode (NH-332 Point)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/nav/reverse?lat=11.9348&lng=79.5145"
+          }
+        },
+        {
+          "name": "Calculate Route (Ambattur -> Tiruvallur) with Alternatives & Safety Analysis",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/nav/routes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"origin\": { \"label\": \"Ambattur, Tamil Nadu\", \"latitude\": 13.1143, \"longitude\": 80.1548 },\n  \"destination\": { \"label\": \"Tiruvallur, Tamil Nadu\", \"latitude\": 13.1431, \"longitude\": 79.9086 },\n  \"vehicleCategory\": \"car\",\n  \"includeAlternatives\": true,\n  \"autoAnalyseSafety\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Route Safety Profile & Alternative Comparison",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/nav/routes/{{routeId}}/safety-profile"
+          }
+        },
+        {
+          "name": "Get Upcoming Route-Relative Hazards",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/nav/routes/{{routeId}}/upcoming-hazards?distanceAlongRouteM=200&lookAheadM=800&speedKmh=65"
+          }
+        },
+        {
+          "name": "Get Licence-Clean Offline Pack (Phase 4 Prep)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/nav/routes/{{routeId}}/offline-pack"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Live Navigation Session Lifecycle",
+      "item": [
+        {
+          "name": "Start Consented Navigation Session (Tamil Voice)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-speedtwin-session", "value": "{{sessionOwner}}" }
+            ],
+            "url": "{{baseUrl}}/nav/sessions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"routeId\": \"{{routeId}}\",\n  \"mode\": \"LIVE_GPS_MODE\",\n  \"vehicleCategory\": \"car\",\n  \"preferredLanguage\": \"ta-IN\",\n  \"consentGranted\": true,\n  \"persistHistoryConsented\": false\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Session State",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "x-speedtwin-session", "value": "{{sessionOwner}}" }],
+            "url": "{{baseUrl}}/nav/sessions/{{sessionCode}}"
+          }
+        },
+        {
+          "name": "Send GPS Location Update (Predictive Guidance + Voice Events)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-speedtwin-session", "value": "{{sessionOwner}}" }
+            ],
+            "url": "{{baseUrl}}/nav/sessions/{{sessionCode}}/location",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"latitude\": 11.9348,\n  \"longitude\": 79.5145,\n  \"accuracyMetres\": 9,\n  \"speedKmh\": 64,\n  \"headingDeg\": 112\n}"
+            }
+          }
+        },
+        {
+          "name": "Pause Session",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "x-speedtwin-session", "value": "{{sessionOwner}}" }],
+            "url": "{{baseUrl}}/nav/sessions/{{sessionCode}}/pause"
+          }
+        },
+        {
+          "name": "Resume Session",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "x-speedtwin-session", "value": "{{sessionOwner}}" }],
+            "url": "{{baseUrl}}/nav/sessions/{{sessionCode}}/resume"
+          }
+        },
+        {
+          "name": "Reroute Session After Deviation",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-speedtwin-session", "value": "{{sessionOwner}}" }
+            ],
+            "url": "{{baseUrl}}/nav/sessions/{{sessionCode}}/reroute",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"latitude\": 11.9320,\n  \"longitude\": 79.5200,\n  \"forceReroute\": false\n}"
+            }
+          }
+        },
+        {
+          "name": "Complete Session",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "x-speedtwin-session", "value": "{{sessionOwner}}" }],
+            "url": "{{baseUrl}}/nav/sessions/{{sessionCode}}/complete"
+          }
+        },
+        {
+          "name": "Stop Session",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "x-speedtwin-session", "value": "{{sessionOwner}}" }],
+            "url": "{{baseUrl}}/nav/sessions/{{sessionCode}}/stop"
+          }
+        },
+        {
+          "name": "Delete Session & Consented History (Privacy)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "x-speedtwin-session", "value": "{{sessionOwner}}" }],
+            "url": "{{baseUrl}}/nav/sessions/{{sessionCode}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Deterministic Demo Scenarios (A–J) & Scientific Benchmark",
+      "item": [
+        {
+          "name": "List All 10 Demo Scenarios (A–J)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/v11/navigation/demo-scenarios"
+          }
+        },
+        {
+          "name": "Run Scenario E (High-Speed Kinematic Warning, Tamil)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/v11/navigation/demo-scenarios?scenario=E&lang=ta-IN"
+          }
+        },
+        {
+          "name": "Interactive Replay Control (Seek / Pause / Speed)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/v11/navigation/demo-scenarios/replay",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"J\",\n  \"action\": \"seek\",\n  \"seekStepIndex\": 2,\n  \"speedMultiplier\": 2,\n  \"language\": \"ta-IN\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Run Phase 3 vs Baselines Scientific Benchmark",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/v11/navigation/benchmark"
+          }
+        },
+        {
+          "name": "Run Phase 3.5 Multi-Baseline Stress Benchmark (Dev / Regression / Frozen Holdout)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/v11/navigation/benchmark?suite=phase35"
+          }
+        }
+      ]
+    }
+  ]
+}

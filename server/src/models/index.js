@@ -65,3 +65,10 @@ export {
   EffectivenessKnowledgeBase,
   AdaptiveModelCandidate
 } from './v10/SelfLearningModels.js';
+export { ScientificEvidenceObservation } from './v11/ScientificEvidenceObservation.js';
+export { DatasetRegistryRecord } from './v11/DatasetRegistryRecord.js';
+export { FieldValidationExperiment } from './v11/FieldValidationExperiment.js';
+export {
+  Phase6InterventionCase,
+  Phase6ModelVersion
+} from './v11/Phase6DigitalTwinModels.js';

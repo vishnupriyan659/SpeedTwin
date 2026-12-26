@@ -1,0 +1,4 @@
+# SpeedTwin V11 Phase 5 — Independent Field Hazard Encounter Log Template (CSV)
+# SAFETY: Passenger-logged only. Never ask driver to tap phone while moving.
+experimentId,corridorCode,hazardCategory,latitude,longitude,observedAt,gpsAccuracyMetres,travelDirection,systemAlertTriggered,warningLeadDistanceM,warningLeadTimeSec,onlineState,groundTruthSource,notes
+EXP-EXAMPLE-01,NH-332,SCHOOL_PROXIMITY,11.9302,79.5184,2026-12-22T09:35:00Z,8.0,FORWARD,true,240,16.0,OFFLINE,PASSENGER_FIELD_ANNOTATION,SYNTHETIC EXAMPLE — EXCLUDED FROM EMPIRICAL EVALUATION

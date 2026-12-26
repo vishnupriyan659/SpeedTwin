@@ -74,6 +74,22 @@ export function isBackendConfigured() {
   return Boolean(getApiBaseUrl());
 }
 
+/**
+ * Distinguishes connected backend mode from explicit opt-in preview mode and
+ * unconfigured production deployments (which must surface an explicit unavailable notice
+ * instead of silently masquerading as connected data).
+ */
+export function isPreviewDemoAllowed() {
+  const isProd = Boolean(import.meta.env?.PROD);
+  if (!isProd) return true;
+  return String(import.meta.env?.VITE_ENABLE_PREVIEW_DEMO || '').toLowerCase() === 'true';
+}
+
+export function getBackendConnectivityMode() {
+  if (isBackendConfigured()) return 'CONNECTED_BACKEND';
+  return isPreviewDemoAllowed() ? 'EXPLICIT_PREVIEW_DEMO' : 'PRODUCTION_BACKEND_UNCONFIGURED';
+}
+
 export function isValidMongoObjectId(id) {
   return typeof id === 'string' && OBJECT_ID_REGEX.test(id.trim());
 }
@@ -297,9 +313,22 @@ export const speedtwinApi = {
     },
     analyse: (corridorId) =>
       apiRequest(API_ENDPOINTS.corridors.analyse(corridorId), { method: 'POST', timeoutMs: 45000 }),
+    create: (payload) =>
+      apiRequest(API_ENDPOINTS.corridors.list, { method: 'POST', body: payload, timeoutMs: 45000 }),
+    createCustom: (payload) =>
+      apiRequest('/api/live/custom-corridor', { method: 'POST', body: payload, timeoutMs: 45000 }),
+    toggleSyntheticDemo: (corridorId, enabled) =>
+      apiRequest(`/api/corridors/${corridorId}/synthetic-demo`, {
+        method: 'POST',
+        body: { enabled: Boolean(enabled) },
+      }),
     commandCentre: (corridorId) => apiRequest(API_ENDPOINTS.corridors.commandCentre(corridorId)),
     exportReport: (corridorId, format) =>
       apiRequest(API_ENDPOINTS.validation.exportCorridor(corridorId, format), { timeoutMs: 30000 }),
+    roadAuditReport: (corridorId) =>
+      apiRequest(API_ENDPOINTS.roadAudit.report(corridorId), { timeoutMs: 30000 }),
+    signAuditExport: (corridorId, format = 'pdf') =>
+      apiRequest(API_ENDPOINTS.signAudit.export(corridorId, format), { timeoutMs: 30000 }),
   },
 
   // 4. Speed Intelligence
@@ -385,6 +414,18 @@ export const speedtwinApi = {
 
   // 9. Strategy & Implementation Tracker (Backed by Phase 8 Self-Learning InterventionTracker)
   strategy: {
+    interventions: () => apiRequest(API_ENDPOINTS.strategy.interventions),
+    scenarios: (corridorId = null) =>
+      apiRequest(
+        corridorId && isValidMongoObjectId(corridorId)
+          ? `${API_ENDPOINTS.strategy.scenarios}?corridorId=${encodeURIComponent(corridorId)}`
+          : API_ENDPOINTS.strategy.scenarios
+      ),
+    evaluateScenario: (payload) =>
+      apiRequest(API_ENDPOINTS.strategy.evaluateScenario, { method: 'POST', body: payload }),
+    budgetPlans: (corridorId) => apiRequest(API_ENDPOINTS.strategy.budget(corridorId)),
+    optimiseBudget: (payload) =>
+      apiRequest(API_ENDPOINTS.strategy.optimiseBudget, { method: 'POST', body: payload }),
     listImplementations: (corridorId) => apiRequest(API_ENDPOINTS.strategy.implementationTracker(corridorId)),
     createImplementation: (payload) =>
       apiRequest(API_ENDPOINTS.strategy.createImplementation, { method: 'POST', body: payload }),
@@ -416,7 +457,7 @@ export const speedtwinApi = {
     auditHistory: () => apiRequest(API_ENDPOINTS.digitalTwin.auditHistory),
   },
 
-  // 11. Validation & 7 Field CSV Templates (Phase 9)
+  // 11. Validation, Crashes, Verification & Settings
   validation: {
     comprehensive: (corridorId = null) =>
       apiRequest(
@@ -425,6 +466,49 @@ export const speedtwinApi = {
           : API_ENDPOINTS.validation.comprehensive
       ),
     summary: () => apiRequest(API_ENDPOINTS.validation.summary),
+    run: (corridorId = null) =>
+      apiRequest('/api/validation/run', {
+        method: 'POST',
+        body: corridorId && isValidMongoObjectId(corridorId) ? { corridorId } : {},
+        timeoutMs: 30000,
+      }),
+    chennaiSpeed: () => apiRequest(API_ENDPOINTS.validation.chennaiSpeed),
+    speedV10: () => apiRequest('/api/v10/validation/speed'),
     downloadCsvTemplate: (domainKey) => apiRequest(API_ENDPOINTS.validation.csvTemplate(domainKey)),
+  },
+
+  crashes: {
+    list: (corridorId = null) =>
+      apiRequest(
+        corridorId && isValidMongoObjectId(corridorId)
+          ? `/api/v9/crashes?corridorId=${encodeURIComponent(corridorId)}`
+          : '/api/v9/crashes'
+      ),
+    importRecords: (payload) =>
+      apiRequest('/api/v9/crashes/import', { method: 'POST', body: payload }),
+  },
+
+  verification: {
+    list: (corridorId = null) =>
+      apiRequest(
+        corridorId && isValidMongoObjectId(corridorId)
+          ? `${API_ENDPOINTS.validation.verification}?corridorId=${encodeURIComponent(corridorId)}`
+          : API_ENDPOINTS.validation.verification
+      ),
+    confirm: (taskId, payload) =>
+      apiRequest(`/api/verification/${encodeURIComponent(taskId)}/confirm`, {
+        method: 'POST',
+        body: payload,
+      }),
+    dismiss: (taskId, payload = {}) =>
+      apiRequest(`/api/verification/${encodeURIComponent(taskId)}/dismiss`, {
+        method: 'POST',
+        body: payload,
+      }),
+  },
+
+  settings: {
+    get: () => apiRequest('/api/settings'),
+    update: (payload) => apiRequest('/api/settings', { method: 'PUT', body: payload }),
   },
 };

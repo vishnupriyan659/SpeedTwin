@@ -31,6 +31,7 @@ import {
   isValidMongoObjectId,
 } from './analyticsAdapter.js';
 import { getAuthToken, getAnonymousSessionId } from '../services/speedtwinApiClient.js';
+import { mapConceptIdsToBackendTreatments } from '../services/treatmentIdMapper.js';
 
 export const STRATEGY_DATA_MODES = {
   PREVIEW: 'preview',
@@ -806,7 +807,9 @@ export function buildScenarioEvaluateRequest({
           ? null
           : modifications.postedSpeedKmh,
     },
-    selectedTreatmentIds: Array.isArray(selectedTreatmentIds) ? selectedTreatmentIds : [],
+    selectedTreatmentIds: mapConceptIdsToBackendTreatments(
+      Array.isArray(selectedTreatmentIds) ? selectedTreatmentIds : []
+    ),
     effectivenessPosition: Number.isFinite(Number(effectivenessPosition))
       ? Number(effectivenessPosition)
       : 0.5,
