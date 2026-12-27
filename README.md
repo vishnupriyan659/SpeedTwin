@@ -130,6 +130,49 @@ The [navigation benchmark](docs/V11_NAVIGATION_BENCHMARK_RESULTS.md) replayed 44
 | Warnings meeting the lead-time target | 0% with a fixed 150 m trigger | 60% |
 
 **What still needs testing.** Some simulated warnings still came too late. The next step is to check warning timing and speed estimates on real journeys. All seven field-validation domains await evidence. Guidance is advisory, and the tests do not establish a reduction in crashes.
+### Core Novelty and Innovation
+
+SpeedTwin brings progressive speed guidance, road infrastructure assessment and intervention planning together through a shared road-segment digital twin.
+
+- Predictive hazard warnings give drivers advance notice of upcoming risks.
+- Context-aware speed guidance considers road geometry, traffic, weather and roadside activity.
+- Offline navigation supports rural areas with inconsistent internet connectivity.
+- Evidence-aware assessments distinguish verified information, estimated values and missing data.
+- Budget optimisation helps road authorities prioritise practical safety improvements.
+- A governed learning workflow allows verified intervention outcomes to inform future recommendations.
+
+The key innovation is connecting immediate driver safety with long-term infrastructure improvement through the same platform.
+
+### Road Safety Impact and Scientific Evaluation
+
+SpeedTwin aims to reduce unsafe approach speeds and improve safety around schools, village junctions, sharp curves and pedestrian conflict zones.
+
+| Safety indicator | Evaluation method |
+| --- | --- |
+| Operating speed | Compare observed 85th-percentile speeds before and after interventions |
+| Hazard warning effectiveness | Measure warning distance, lead time and missed alerts |
+| Speed compliance | Compare observed speeds against verified speed limits |
+| Pedestrian safety | Measure yielding behaviour and approach speeds near crossings |
+| Intervention effectiveness | Compare treated and comparable untreated road segments |
+| Crash and injury reduction | Evaluate authorised crash records and traffic exposure over longer monitoring periods |
+
+The prototype has demonstrated improved map matching and warning timing in controlled simulations. Its field-research workflow supports independent observation review, baseline comparisons, uncertainty estimation and statistical evaluation.
+
+Historical crash evidence and its geographic limitations are documented in the [Crash Evidence Report](docs/V11_HISTORICAL_CRASH_EVIDENCE.md). The [Field Data Collection Protocol](docs/V11_FIELD_DATA_COLLECTION_PROTOCOL.md) provides the methodology for subsequent physical validation.
+
+### Feasibility, Pilot Readiness and Scalability
+
+SpeedTwin is designed for deployment by highway departments, district road safety authorities, transport planners and research institutions.
+
+The proposed deployment begins with selected rural corridors, followed by field verification, prioritised engineering treatments and monitored evaluation.
+
+Its software-first architecture uses existing smartphones, geospatial datasets and cloud infrastructure, reducing the need for specialised roadside hardware.
+
+The budget optimiser supports demonstration intervention budgets from ₹50,000 to ₹10 lakh and custom budgets. Actual deployment and infrastructure costs depend on local requirements and engineering approval.
+
+The platform supports route analysis across Tamil Nadu wherever suitable routing data is available. Its reusable architecture provides a practical path towards wider adoption across India.
+
+Relevant methodology: [Budget Optimisation](docs/V11_PHASE6_BUDGET_OPTIMISATION.md).
 
 ## 7. Demo and pitch
 
