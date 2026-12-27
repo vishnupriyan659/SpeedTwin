@@ -54,12 +54,52 @@ The screenshots below show the current SpeedTwin interface, including demonstrat
 
 ![Digital Twin preview showing the eleven steps and the satellite map](./speedtwin-twin.webp)
 
-## 3. How it works
+## 3. System Architecture and Methodology
 
-1. The React and Vite frontend sends the selected origin and destination to the Node.js and Express API through `POST /api/nav/routes`.
-2. The backend divides the route into segments and combines available road geometry, nearby features, traffic and weather data.
-3. MapLibre displays the route. Live Drive matches position updates to the route and checks for upcoming hazards.
-4. MongoDB stores corridor records, evidence and intervention plans. Socket.IO supports live updates. Users can save an offline package before losing connectivity and sync queued changes after reconnecting.
+### System Architecture
+
+```mermaid
+flowchart TD
+    U["Drivers and Road Safety Engineers"] --> F["React Frontend + MapLibre"]
+    F <--> A["Node.js and Express API"]
+    D["OSM, TomTom and Open-Meteo"] --> A
+    A <--> S["Road Safety Intelligence Engine"]
+    S <--> M["MongoDB Atlas"]
+    S --> V["Scientific Validation and Digital Twin"]
+    F <--> O["Offline Navigation and IndexedDB"]
+```
+
+### Technology Stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | React, Vite, TypeScript |
+| Backend | Node.js, Express.js |
+| Database | MongoDB Atlas |
+| Geospatial visualisation | MapLibre, OpenStreetMap |
+| Routing and traffic | TomTom |
+| Weather intelligence | Open-Meteo |
+| Real-time communication | Socket.IO |
+| Offline functionality | PWA, Service Workers, IndexedDB |
+| Automated testing | Vitest, Playwright |
+
+### Methodology
+
+1. **Route generation:** Generate a route using the user's origin and destination.
+
+2. **Dynamic segmentation:** Divide roads into short segments of approximately 100 metres, adjusted where necessary.
+
+3. **Data enrichment:** Collect available road geometry, traffic, weather and roadside hazard information.
+
+4. **Risk assessment:** Analyse speed references, curves, junctions, schools, signage and stopping-distance concerns.
+
+5. **Predictive guidance:** Generate context-aware speed advisories and upcoming hazard warnings using route and position information.
+
+6. **Intervention planning:** Recommend potential engineering improvements and compare treatment strategies within a defined budget.
+
+7. **Scientific evaluation:** Compare baseline and proposed methods using reproducible simulations, statistical metrics and uncertainty assessment.
+
+8. **Governed learning:** Use independently verified field outcomes and human approval to support future model improvements.
 
 ## 4. Setup and run
 
