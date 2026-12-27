@@ -1,4 +1,29 @@
-# SpeedTwin V11 — Rural Road & Highway Safety Digital Twin
+<div align="center">
+
+# 🚦 SpeedTwin V11
+
+### Detect the Risk. Adapt the Speed. Prevent the Crash.
+
+**Rural Road & Highway Safety Digital Twin**
+
+<img src="final-frontend/public/assets/aistudio/Tamil_Nadu_Highway_Junction_Preview_2d8b4cdd.png" width="100%" alt="SpeedTwin conceptual road safety illustration">
+
+<sub>Illustrative concept visual</sub>
+
+<br>
+
+[![Live Prototype](https://img.shields.io/badge/Launch-Live_Prototype-E75480?style=for-the-badge)](https://speedtwin.vercel.app/)
+![React](https://img.shields.io/badge/React-Frontend-61DAFB?style=for-the-badge)
+![Node.js](https://img.shields.io/badge/Node.js-Backend-339933?style=for-the-badge)
+![MongoDB](https://img.shields.io/badge/MongoDB-Database-47A248?style=for-the-badge)
+
+**Team KRATOS | Chennai Institute of Technology**
+
+**Road Safety Hackathon 2027 — Track 01: Safer Speeds**
+
+</div>
+
+---# SpeedTwin V11 — Rural Road & Highway Safety Digital Twin
 
 **Detect the Risk. Adapt the Speed. Prevent the Crash.**
 
@@ -37,7 +62,17 @@ Rural roads and undivided highways in India experience disproportionately severe
 7. **Self-Learning Rural Safety Digital Twin:** Frozen pre-intervention baselines (`POST /api/v10/self-learning/interventions`), lifecycle tracking, strict `VERIFIED_FIELD_DATA` vs `SIMULATED_DEMO` isolation, cosine similar-road matcher, drift detection, human-approved parameter candidates with rollback, and 7-domain Scientific Validation (`GET /api/v10/validation/comprehensive` + 7 field CSV templates).
 
 ---
+### Prototype Showcase
 
+Development screenshots showing the earlier V11 interface.
+
+| Corridor Risk Intelligence | Digital Twin |
+|---|---|
+| ![Overview](docs/screenshots/v11-phase0-local-1920-overview.png) | ![Digital Twin](docs/screenshots/v11-phase05-1920-digital-twin.png) |
+
+| Predictive Navigation | Scientific Validation |
+|---|---|
+| ![Live Drive](docs/screenshots/v11-phase0-local-1920-live-drive.png) | ![Validation](docs/screenshots/v11-phase0-local-1920-validation.png) |
 ## 3. Architecture
 
 ```text
@@ -110,40 +145,119 @@ npm.cmd run test:intervention-learning
 
 ---
 
-## 6. Verified Results & Honest Limitations
+## 6. Technical Results, Scientific Validation & Limitations
 
-- **API Verification:** 132 / 132 backend endpoints audited in isolation with 0 HTTP 500 errors and full RBAC/validation checks.
-- **Performance Optimisations (Phase 0 & 0.5):**
-  - Cold Ambattur → Tiruvallur route + safety analysis reduced from `16.57 s` to `7.80 s` (warm cached `< 50 ms`).
-  - Frontend entry JS bundle reduced by **86.5%** via code splitting (`4,023.67 kB` → `543.21 kB`; `159.87 kB` gzip).
-  - Lazy TensorFlow.js loading cut backend cold startup from `~14 s` to `< 1 s`.
-- **Honest Limitations:**
-  - All 7 scientific validation domains currently stand at `NOT_EVALUATED` (`0` independent field speed observations, `0` authorised historical crash records, `0` verified post-implementation outcomes on Atlas).
-  - SignAudit AI uses generic pretrained COCO-SSD + Tesseract OCR; dedicated IRC:67 Indian traffic sign detection is planned for future phases.
-  - Navigation was verified using live routing providers and deterministic simulated GPS traces; physical smartphone road-driving validation has not yet been conducted.
-  - Live Vercel preview (`https://speed-twin.vercel.app/`) requires a deployed public backend (`render.yaml`) and `VITE_SPEEDTWIN_API_BASE_URL` configuration to exit preview mode (see [`docs/V11_PHASE_0_5_INTEGRATION_REPORT.md`](docs/V11_PHASE_0_5_INTEGRATION_REPORT.md)).
+SpeedTwin V11 has undergone backend testing, frontend integration
+testing, predictive navigation benchmarking, offline functionality
+verification and responsive layout testing.
+
+### 6.1 Final Prototype Verification
+
+| Evaluation | Result |
+|---|---|
+| Registered Backend API Endpoints | 215 |
+| Backend Unit and Integration Tests | 143/143 Passed |
+| Backend Test Files | 31/31 Passed |
+| Final Frontend Integration Tests | 4/4 Passed |
+| Offline Navigation Tests | 2/2 Passed |
+| Field Validation Workspace Tests | 1/1 Passed |
+| Self-Learning Digital Twin Tests | 1/1 Passed |
+| TypeScript Verification | Passed |
+| Production Build | Passed |
+| MongoDB Atlas Connectivity | Verified locally |
+| Responsive Compatibility | Desktop, Tablet and Mobile |
+
+These results are documented in the final integration report.
+Backend automated tests used an isolated in-memory MongoDB database.
+
+### 6.2 Scientific Experiments and Baseline Comparison
+
+| Evaluation Metric | Conventional Baseline | SpeedTwin V11 |
+|---|---:|---:|
+| Simulated GPS Map-Matching Accuracy | 90.91% | 100% |
+| Parallel-Road False-Snap Rate | 100% | 0% |
+| Incorrect Numeric Guidance under Degraded GPS Accuracy | 100% | 0% |
+| Hazard Warning Lead-Time Adequacy | 0% | 60% |
+| Duplicate Hazard Cluster Alerts | 1 | 0 |
+
+The navigation experiments were conducted using 44 simulated GPS
+fixes across 10 predefined scenarios. These results establish
+performance under controlled experimental conditions.
+
+### 6.3 Pilot Corridors and Scalability
+
+- NH-332: Koliyanur – Valavanur, 76 analysed segments.
+- SH-58: Chengalpattu – Thirukazhukundram, 106 analysed segments.
+- Total stored rural pilot road segments: 182.
+
+Live destination-based routing was also tested using journeys beyond
+these two pilot corridors, including Ambattur to Tiruvallur and
+CIT Kundrathur to Sriperumbudur.
+
+SpeedTwin is designed to scale across mapped rural roads, village
+roads and highways in Tamil Nadu and India, subject to routing
+provider availability, data coverage and local engineering verification.
+
+### 6.4 Additional V11 Capabilities
+
+- Predictive hazard warnings and GPS map matching.
+- Tamil and English voice guidance.
+- Route alternatives and automatic rerouting.
+- Offline navigation packages and reconnection synchronisation.
+- Scientific evidence collection and statistical evaluation.
+- Intervention monitoring and model version governance.
+- Budget-constrained road safety improvement planning.
+- Evidence provenance and transparent uncertainty reporting.
+
+### 6.5 Scientific Limitations
+
+- Physical smartphone road-driving trials remain pending.
+- All seven empirical validation domains remain NOT_EVALUATED
+  pending independent field observations.
+- Simulated benchmark results do not establish real-world crash
+  reduction or nationwide navigation accuracy.
+- SignAudit AI uses generic object detection and OCR with human
+  verification. Dedicated IRC:67 classification requires further
+  model development and validation.
+- NightSight uses weather, terrain and image-based proxies where
+  direct field measurements are unavailable.
+- Engineering interventions and regulatory speed-limit decisions
+  require authorised professional review and approval.
+
+### 6.6 Reproducible Evidence
+
+- [Final Integration Report](docs/V11_FINAL_INTEGRATION_REPORT.md)
+- [Frontend Integration Matrix](docs/V11_FINAL_FRONTEND_INTEGRATION_MATRIX.md)
+- [Scientific Methodology](docs/V11_SCIENTIFIC_METHODOLOGY.md)
+- [Navigation Benchmark Results](docs/V11_NAVIGATION_BENCHMARK_RESULTS.md)
+- [Field Data Collection Protocol](docs/V11_FIELD_DATA_COLLECTION_PROTOCOL.md)
+- [Manual Testing Guide](docs/V11_FINAL_MANUAL_TESTING_GUIDE.md)
+- [Master Postman Collection](docs/postman/SpeedTwin_V11_Master_Complete.postman_collection.json)
 
 ---
 
-## 7. Demo, Live Deployment & Documentation Links
+## 7. Demo, Pitch and Deployment Links
 
-- **Live Frontend Deployment:** `https://speed-twin.vercel.app/` *(currently preview-only pending public backend URL configuration)*
-- **Demo Video:** _[Pending recording — add YouTube / Drive link before final submission]_
-- **Pitch Deck:** _[Pending upload — add Slides / PDF link before final submission]_
-- **V11 Audit & Engineering Reports (`docs/`):**
-  - [`docs/V11_PHASE0_MASTER_AUDIT.md`](docs/V11_PHASE0_MASTER_AUDIT.md)
-  - [`docs/V11_PHASE_0_5_INTEGRATION_REPORT.md`](docs/V11_PHASE_0_5_INTEGRATION_REPORT.md)
-  - [`docs/V11_FEATURE_STATUS_MATRIX.md`](docs/V11_FEATURE_STATUS_MATRIX.md)
-  - [`docs/V11_API_TEST_REPORT.md`](docs/V11_API_TEST_REPORT.md)
-  - [`docs/V11_HACKATHON_READINESS.md`](docs/V11_HACKATHON_READINESS.md)
-  - [`docs/V11_MANUAL_TESTING_GUIDE.md`](docs/V11_MANUAL_TESTING_GUIDE.md)
+| Resource | Access Link |
+|---|---|
+| Live Prototype | [Launch SpeedTwin](https://speedtwin.vercel.app/) |
+| Source Code | [GitHub Repository](https://github.com/vishnupriyan659/SpeedTwin) |
+| Demo Video | [Watch Demo](PASTE_DEMO_VIDEO_LINK_HERE) |
+| Pitch Presentation | [View Presentation](PASTE_PPT_LINK_HERE) |
 
 ---
 
 ## 8. Team Contributions
 
-Based on verified repository commit history (expand role descriptions before final submission):
+**Team KRATOS — Chennai Institute of Technology**
 
-- **`vishnupriyan659`** — Core MERN architecture, V7–V10 backend modules, Tailwind/UI visual verification & V11 Phase 0 / 0.5 stability audits.
-- **`vakeer56`** — Repository structure refactor, LAN network access & CORS configuration, Docker/Compose setup.
-- **`Harshini V` (`itsharshini07-code`)** — Independent frontend theme exploration on branch `origin/graphite-lime-theme`.
+| Team Member | Individual Contribution |
+|---|---|
+| Harshini V — Team Lead | Frontend development, interactive maps, navigation interface, responsive layouts and user experience |
+| Vishnu Priyan P | Backend architecture, API development, MongoDB integration, road safety algorithms, scientific validation and automated testing |
+| Varun M | Road safety research, dataset selection, evidence review and application deployment |
+| Sayeeda Banu S | Research, idea development, innovation refinement, documentation and pitch presentation |
+
+---
+
+**SpeedTwin V11 — Detect the Risk. Adapt the Speed. Prevent the Crash.**
