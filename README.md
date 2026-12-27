@@ -44,11 +44,21 @@ Rural roads and undivided highways in India experience disproportionately severe
 4. **Road Signage & Maintenance:** Uninventoried, faded, obstructed, or missing IRC:67 warning and regulatory signs.
 5. **Night Visibility & Stopping Sight Distance:** Unlit rural conflict zones, adverse rainfall/fog visibility drops, and headlight reach deficits against required stopping sight distance (SSD).
 
-**Primary Rural Demonstration Corridors (Tamil Nadu):**
-- **NH-332 (ex-NH-36) Koliyanur – Valavanur:** 7.43 km, **76** contiguous ~100 m segments.
-- **SH-58 Chengalpattu – Thirukazhukundram:** 10.454 km, **106** contiguous ~100 m segments.
-- **Supplementary Urban Scalability Pilot:** Chennai hubs (Anna Salai, Ambattur, Guindy, etc., backend-ready).
+### Geographic Coverage
 
+SpeedTwin is designed for rural roads, village roads, state highways
+and national highways across Tamil Nadu.
+
+Users can search for an origin and destination, generate routes,
+analyse road segments and identify upcoming safety concerns using
+available geospatial and routing data.
+
+NH-332 and SH-58 serve as detailed pilot corridors for demonstrating
+and evaluating the system.
+
+The platform is designed for nationwide scalability across India,
+subject to routing availability, local data coverage and engineering
+verification.
 ---
 
 ## 2. Solution Overview (Seven Integrated Innovations)
@@ -234,15 +244,15 @@ without rebuilding the entire system for each location.
 - [Master Postman Collection](docs/postman/SpeedTwin_V11_Master_Complete.postman_collection.json)
 
 ---
-
 ## 7. Demo, Pitch and Deployment Links
 
 | Resource | Access Link |
 |---|---|
 | Live Prototype | [Launch SpeedTwin](https://speedtwin.vercel.app/) |
 | Source Code | [GitHub Repository](https://github.com/vishnupriyan659/SpeedTwin) |
-| Demo Video | [Watch Demo](PASTE_DEMO_VIDEO_LINK_HERE) |
-| Pitch Presentation | [View Presentation](PASTE_PPT_LINK_HERE) |
+| Demo Video & Pitch Presentation | [View Submission Materials](https://drive.google.com/drive/folders/148xAmVhR5P6To7gVRfGlT2j2PMKDwqxF) |
+
+---
 
 ---
 
