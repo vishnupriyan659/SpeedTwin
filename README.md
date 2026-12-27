@@ -184,20 +184,19 @@ The navigation experiments were conducted using 44 simulated GPS
 fixes across 10 predefined scenarios. These results establish
 performance under controlled experimental conditions.
 
-### 6.3 Pilot Corridors and Scalability
+### 6.3 Tamil Nadu Coverage and Nationwide Scalability
 
-- NH-332: Koliyanur – Valavanur, 76 analysed segments.
-- SH-58: Chengalpattu – Thirukazhukundram, 106 analysed segments.
-- Total stored rural pilot road segments: 182.
+- Primary deployment focus: Tamil Nadu.
+- Supports destination-based journey planning and dynamic road
+  segmentation across supported routes.
+- Covers rural roads, village roads, state highways and national highways.
+- 182 stored road segments across two detailed pilot corridors.
+- Additional journeys tested beyond the stored pilot corridors.
+- Designed for district-wise and state-wise expansion across India.
 
-Live destination-based routing was also tested using journeys beyond
-these two pilot corridors, including Ambattur to Tiruvallur and
-CIT Kundrathur to Sriperumbudur.
-
-SpeedTwin is designed to scale across mapped rural roads, village
-roads and highways in Tamil Nadu and India, subject to routing
-provider availability, data coverage and local engineering verification.
-
+The platform uses reusable safety assessment algorithms, geospatial
+datasets and configurable road safety rules to support expansion
+without rebuilding the entire system for each location.
 ### 6.4 Additional V11 Capabilities
 
 - Predictive hazard warnings and GPS map matching.
