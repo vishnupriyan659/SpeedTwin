@@ -85,50 +85,7 @@ The screenshots below show the current SpeedTwin interface, including demonstrat
 
 The final frontend connects drivers and engineering workspaces to a shared segment model. The offline package and local observation queue extend that workflow when mobile data is unavailable.
 
-```mermaid
-flowchart TD
-    U["Drivers, Field Officers & Road Safety Engineers"] --> F["React 19 + Vite 8 + MapLibre GL 5.24.1 (final-frontend)"]
-    F <--> SW["PWA Service Worker + 9-Store IndexedDB (Offline Packs & Field Queue)"]
-    F <-->|"REST HTTPS/JSON + In-Memory JWT + Socket.IO"| API["Express 4 API Gateway (215 Endpoints · Helmet · RBAC · Rate Limit)"]
-
-    subgraph EXT["External Geospatial, Routing & Weather Providers"]
-        OSM["OpenStreetMap / Overpass / OSRM (ODbL 1.0)"]
-        TT["TomTom Search, Routing & Traffic Flow v4"]
-        OM["Open-Meteo Weather, ERA5 & DEM Elevation (CC BY 4.0)"]
-        ESRI["Esri Satellite & OpenFreeMap Vector Tiles"]
-    end
-
-    OSM --> API
-    TT --> API
-    OM --> API
-    ESRI -.->|"Online Map Tiles Only"| F
-
-    subgraph ENG["SpeedTwin V11 Intelligence & Validation Services"]
-        NAV["Predictive Navigation, 5-State GPS Map Matching & Adaptive Kinematic Warnings"]
-        CORE["Core Safety Modules: Speed Intelligence, RoadAudit, SpeedGuard, SignAudit AI (TF.js/OCR), NightSight"]
-        RISK["Dynamic Segmentation, Epistemic Uncertainty Gate & MCKP / Lower-CI Budget Optimiser"]
-        VAL["Scientific Validation Engine (Phases 1, 2, 5): Statistical CIs, Ablations & VoI Planner"]
-        TWIN["Governed Self-Learning Digital Twin (Phase 6): SHA-256 Baselines, DiD, Shrinkage & Rollback"]
-    end
-
-    API <--> NAV
-    API <--> CORE
-    API <--> RISK
-    API <--> VAL
-    API <--> TWIN
-
-    subgraph DB["Persistence Layer (Full TLS Verification)"]
-        ATLAS[("MongoDB Atlas Primary (53 Collections · NH-332 & SH-58)")]
-        MEM[("Embedded MongoDB Dev Fallback / Isolated E2E Memory DB")]
-    end
-
-    NAV <--> ATLAS
-    CORE <--> ATLAS
-    RISK <--> ATLAS
-    VAL <--> ATLAS
-    TWIN <--> ATLAS
-    API -.->|"Development fallback / isolated testing"| MEM
-```
+![SpeedTwin V11 System Architecture](docs/speedtwin-architecture.png)
 
 ### Technology Stack
 
